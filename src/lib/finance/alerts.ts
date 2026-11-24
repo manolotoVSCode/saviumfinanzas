@@ -1,5 +1,5 @@
 import { Category, Transaction } from '@/types/finance';
-import { groupAnnualPayments, isAnnualCategory } from './annualPayments';
+import { DIAS_ANUAL_VENCIDO, groupAnnualPayments, isAnnualCategory } from './annualPayments';
 import { diasDesdeRevision, estadoRevision } from './familia';
 import { finMesAnterior, toFechaISO } from './fechas';
 import { agruparCiclos } from './subscriptions';
@@ -82,7 +82,7 @@ export const ALERT_RULES = {
   /** Pago anual: avisar cuando falten ≤ N días desde hoy. */
   annualDaysAhead: 15,
   /** Pago anual vencido: solo si el vencimiento cae ≤ N días antes del corte de datos (fin del mes anterior); lo vencido en el mes en curso está pendiente de importar. */
-  annualDaysOverdue: 30,
+  annualDaysOverdue: DIAS_ANUAL_VENCIDO,
   /** Suscripción: subida mínima del último cobro respecto al anterior. */
   subscriptionIncreaseRatio: 1.01,
   /** Categoría: gasto del último mes cerrado respecto a la media de los 12 meses anteriores a ese. */

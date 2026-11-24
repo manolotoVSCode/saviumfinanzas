@@ -1,5 +1,4 @@
-import { sumarMeses } from '../cxp';
-import { parseFechaLocal, toFechaISO } from '../fechas';
+import { parseFechaLocal, sumarMeses, toFechaISO } from '../fechas';
 import { fechaParaKm, kmEstimado } from './kilometraje';
 import { LecturaKm, REGLAS, Vencimiento } from './tipos';
 

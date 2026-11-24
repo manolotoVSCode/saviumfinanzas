@@ -1,8 +1,11 @@
 import { Account, Category, Transaction } from '@/types/finance';
 import { CurrencyCode } from './dashboardMetrics';
-import { finMesAnterior, parseFechaLocal } from './fechas';
+import { anualesVigentes, groupAnnualPayments } from './annualPayments';
+import { finMesAnterior, parseFechaLocal, sumarMeses } from './fechas';
+import { evaluarVencimientos } from './vencimientos/cierre';
+import type { Decision, LecturaKm, Vencimiento } from './vencimientos/tipos';
 
-export type CxPTipo = 'Suscripción' | 'Pago anual' | 'Recurrente mensual' | 'Tarjeta de crédito' | 'Préstamo' | 'Provisión';
+export type CxPTipo = 'Suscripción' | 'Pago anual' | 'Recurrente mensual' | 'Tarjeta de crédito' | 'Préstamo' | 'Provisión' | 'Vencimiento';
 
 export interface CxPRow {
   id: string;
@@ -44,14 +47,6 @@ export const ETIQUETA_FRECUENCIA: Record<ProvisionFrecuencia, string> = {
   trimestral: 'Trimestral', semestral: 'Semestral', anual: 'Anual',
 };
 
-/** Suma meses sin desbordar: 31-ene + 1 mes = 28/29-feb, no 3-mar. */
-export const sumarMeses = (d: Date, meses: number): Date => {
-  const r = new Date(d.getFullYear(), d.getMonth() + meses, 1);
-  const ultimoDia = new Date(r.getFullYear(), r.getMonth() + 1, 0).getDate();
-  r.setDate(Math.min(d.getDate(), ultimoDia));
-  return r;
-};
-
 /** Fecha que toma una provisión recurrente tras pagar la de `fecha`; null si es de pago único. */
 export const siguienteFechaProvision = (fecha: Date, frecuencia: ProvisionFrecuencia): Date | null =>
   frecuencia === 'unica' ? null : sumarMeses(fecha, MESES_POR_FRECUENCIA[frecuencia]);
@@ -71,6 +66,10 @@ export interface CxPInput {
   categories: Category[];
   accounts: Account[];
   subscriptions: CxPSubscription[];
+  /** Vencimientos de activos y personales (opcional: sin ellos, solo lo detectado). */
+  vencimientos?: { lista: Vencimiento[]; decisiones: Decision[]; lecturas: LecturaKm[] };
+  /** Ids de anuales detectados que el usuario desactivó. */
+  anualesInactivos?: Set<string>;
   /** Provisiones manuales (opcional: la vista móvil no las usa). */
   provisiones?: CxPProvision[];
   /** Días hacia adelante (30, 60, 90). */
@@ -85,10 +84,11 @@ const DIA_MS = 1000 * 60 * 60 * 24;
 /**
  * Cuentas por pagar estimadas en el horizonte: suscripciones, pagos anuales,
  * recurrentes, tarjetas y préstamos. Devuelve las filas con su divisa (no
- * convierte) ordenadas por fecha estimada. Un único `now` para las cinco fuentes.
+ * convierte) ordenadas por fecha estimada. Un único `now` para todas las fuentes.
  */
 export const computeCxP = ({
-  transactions, categories, accounts, subscriptions, provisiones = [], horizonte, baseCurrency, now = new Date(),
+  transactions, categories, accounts, subscriptions, provisiones = [], vencimientos = { lista: [], decisiones: [], lecturas: [] },
+  anualesInactivos = new Set(), horizonte, baseCurrency, now = new Date(),
 }: CxPInput): CxPRow[] => {
   const limite = new Date(now);
   limite.setDate(now.getDate() + horizonte);
@@ -115,34 +115,30 @@ export const computeCxP = ({
       detalle: s.frecuencia,
     }));
 
-  // 2) Pagos anuales próximos (categorías anuales, next payment = last + 1 año)
-  const cxpAnuales: CxPRow[] = [];
+  // Vencimientos: sus movimientos se retiran de lo detectado (anuales y recurrentes) para no contar dos veces.
+  const { ocurrencias, reclamados } = evaluarVencimientos({
+    vencimientos: vencimientos.lista, decisiones: vencimientos.decisiones, lecturas: vencimientos.lecturas, transacciones: transactions, hasta: limite, now,
+  });
+  const libres = transactions.filter((t) => !reclamados.has(t.id));
+
+  // 2) Pagos anuales detectados: uno por concepto, con su próxima fecha aunque ya haya pasado.
   const anualCats = categories.filter((c) => {
     const s = `${c.categoria} ${c.subcategoria}`.toLowerCase();
     const esPrestamo = s.includes('préstamo') || s.includes('prestamo') || s.includes('hipoteca');
     return c.frecuencia_seguimiento === 'anual' && c.tipo === 'Gastos' && !esPrestamo;
   });
-  anualCats.forEach((cat) => {
-    const txs = transactions
-      .filter((t) => t.subcategoriaId === cat.id && t.gasto > 0)
-      .sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime());
-    if (!txs.length) return;
-    const last = txs[0];
-    const nextDate = new Date(last.fecha);
-    nextDate.setFullYear(nextDate.getFullYear() + 1);
-    // Si ya pasó, rodar hacia adelante en incrementos anuales
-    while (nextDate < now) nextDate.setFullYear(nextDate.getFullYear() + 1);
-    if (nextDate <= limite) {
-      cxpAnuales.push({
-        id: `anual-${cat.id}`,
-        concepto: `${cat.categoria} · ${cat.subcategoria}`,
-        tipo: 'Pago anual',
-        monto: Number(last.gasto),
-        divisa: (last.divisa as CurrencyCode) || baseCurrency,
-        fechaEstimada: nextDate,
-        detalle: 'Estimado según último pago',
-      });
-    }
+  const vigentes = anualesVigentes(groupAnnualPayments(anualCats, transactions), { inactivos: anualesInactivos, reclamados, now });
+  const cxpAnuales: CxPRow[] = vigentes.filter((g) => g.nextPayment <= limite).map((g) => {
+    const varios = vigentes.filter((o) => o.categoryId === g.categoryId).length > 1;
+    return {
+      id: `anual-${g.id}`,
+      concepto: [g.categoryName, g.subcategoryName, ...(varios ? [g.concept] : [])].join(' · '),
+      tipo: 'Pago anual',
+      monto: Number(g.lastAmount),
+      divisa: (g.divisa as CurrencyCode) || baseCurrency,
+      fechaEstimada: g.nextPayment,
+      detalle: 'Estimado según último pago',
+    };
   });
 
   // 3) Recurrentes — obligaciones fijas ineludibles agrupadas POR SUBCATEGORÍA.
@@ -168,7 +164,7 @@ export const computeCxP = ({
 
   // Agrupar por subcategoría + divisa (mismo servicio en distintos países = recurrentes distintos)
   const bySubcat = new Map<string, { txs: Transaction[]; cat: Category; divisa: string }>();
-  transactions.forEach((t) => {
+  libres.forEach((t) => {
     if (!t.subcategoriaId || !(t.gasto > 0)) return;
     const fecha = new Date(t.fecha);
     if (fecha < desde) return;
@@ -319,7 +315,27 @@ export const computeCxP = ({
       }
     });
 
-  return [...cxpSuscripciones, ...cxpAnuales, ...cxpRecurrentes, ...cxpTarjetas, ...cxpPrestamos, ...cxpProvisiones].sort(
+  // 7) Vencimientos sin cubrir. Los dudosos no: su movimiento ya existe.
+  const porId = new Map(vencimientos.lista.map((v) => [v.id, v]));
+  const cxpVencimientos: CxPRow[] = ocurrencias.flatMap((o) => {
+    const v = porId.get(o.vencimientoId)!;
+    const fechaEstimada = parseFechaLocal(o.fecha);
+    const pendiente = o.estado === 'proximo' || o.estado === 'pendiente_importar' || o.estado === 'vencido';
+    if (!pendiente || (v.clase !== 'pago' && v.clase !== 'mantenimiento') || !o.importe || fechaEstimada > limite) return [];
+    const mantenimiento = v.clase === 'mantenimiento';
+    const detalle = o.estado === 'proximo' ? (mantenimiento ? 'Mantenimiento' : 'Vence el pago') : mantenimiento ? 'Pendiente de hacer' : null;
+    return [{
+      id: `venc-${v.id}-${o.ocurrencia}`,
+      concepto: v.concepto,
+      tipo: 'Vencimiento' as const,
+      monto: Number(o.importe),
+      divisa: (v.divisa as CurrencyCode) || baseCurrency,
+      fechaEstimada,
+      detalle: detalle === null ? 'Sin ver el pago en lo importado' : detalle + (o.firme ? '' : ' · estimado'),
+    }];
+  });
+
+  return [...cxpSuscripciones, ...cxpAnuales, ...cxpRecurrentes, ...cxpTarjetas, ...cxpPrestamos, ...cxpProvisiones, ...cxpVencimientos].sort(
     (a, b) => a.fechaEstimada.getTime() - b.fechaEstimada.getTime()
   );
 };

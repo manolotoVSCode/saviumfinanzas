@@ -16,6 +16,7 @@ import { computeCxP, CxPSubscription } from './cxp';
 import { aportesCuenta, investmentReturn, totalesInversiones, valorActualInversion } from './investmentReturn';
 import type { Investment, InvestmentValuation } from '@/types/investments';
 import { criptoAlerts } from './alerts';
+import type { Decision, Vencimiento } from './vencimientos/tipos';
 
 // Contrato con la app iOS: ver shared/fixtures/README.md.
 const TOL = 6; // decimales de tolerancia (1e-6)
@@ -30,12 +31,12 @@ const dia = (d: Date) => toFechaISO(d);
 
 type TxFixture = {
   id: string; fecha: string; ingreso?: number; gasto?: number; divisa?: string;
-  subcategoriaId?: string; tipo?: string; categoria?: string;
+  subcategoriaId?: string; tipo?: string; categoria?: string; comentario?: string;
 };
 
 /** Igual que mapTransactions: `fecha` a medianoche local. */
 const tx = (f: TxFixture): Transaction => ({
-  id: f.id, cuentaId: 'a1', fecha: parseFechaLocal(f.fecha), comentario: '',
+  id: f.id, cuentaId: 'a1', fecha: parseFechaLocal(f.fecha), comentario: f.comentario ?? '',
   ingreso: f.ingreso ?? 0, gasto: f.gasto ?? 0, monto: (f.ingreso ?? 0) - (f.gasto ?? 0),
   subcategoriaId: f.subcategoriaId ?? 'c1', divisa: (f.divisa ?? 'MXN') as CurrencyCode,
   tipo: f.tipo as TransactionType | undefined, categoria: f.categoria,
@@ -93,6 +94,7 @@ type CasoCxP = {
   transacciones?: TxFixture[]; cuentas?: CuentaFixture[];
   esperado?: { id: string; concepto: string; tipo: string; monto: number; divisa: string; fecha: string; detalle: string }[];
   esperadoIds?: string[];
+  vencimientos?: Vencimiento[]; decisiones?: Decision[]; anualesInactivos?: string[];
 };
 
 describe('fixtures compartidos · por pagar', () => {
@@ -106,6 +108,8 @@ describe('fixtures compartidos · por pagar', () => {
         accounts: (caso.cuentas ?? []).map((a) => ({
           ...a, tipo: a.tipo as AccountType, divisa: a.divisa as CurrencyCode, saldoInicial: 0, vendida: a.vendida ?? false,
         }) as Account),
+        vencimientos: { lista: caso.vencimientos ?? [], decisiones: caso.decisiones ?? [], lecturas: [] },
+        anualesInactivos: new Set(caso.anualesInactivos ?? []),
         horizonte: caso.horizonte,
         baseCurrency: cxp.monedaBase as CurrencyCode,
         now: ahora(cxp.now),

@@ -25,7 +25,7 @@
         { "id": "t1", "fecha": "2025-09-25", "gasto": 12000, "divisa": "USD", "subcategoriaId": "seg" }
       ],
       "esperado": [
-        { "id": "anual-seg", "concepto": "Seguros · Coche", "tipo": "Pago anual", "monto": 12000, "divisa": "USD", "fecha": "2026-09-25", "detalle": "Estimado según último pago" }
+        { "id": "anual-seg-", "concepto": "Seguros · Coche", "tipo": "Pago anual", "monto": 12000, "divisa": "USD", "fecha": "2026-09-25", "detalle": "Estimado según último pago" }
       ]
     },
     {
@@ -86,7 +86,199 @@
       "cuentas": [
         { "id": "tc", "nombre": "Visa", "tipo": "Tarjeta de Crédito", "saldoActual": -1234.5, "divisa": "MXN" }
       ],
-      "esperadoIds": ["sub-s1", "anual-seg", "card-tc"]
+      "esperadoIds": ["sub-s1", "anual-seg-", "card-tc"]
+    },
+    {
+      "nombre": "dos anuales en una subcategoría: salen los dos, con su concepto",
+      "horizonte": 30,
+      "categorias": [
+        { "id": "seg", "categoria": "Seguros", "subcategoria": "Coche", "tipo": "Gastos", "frecuencia_seguimiento": "anual" }
+      ],
+      "transacciones": [
+        { "id": "1", "fecha": "2025-09-25", "gasto": 8000, "divisa": "MXN", "subcategoriaId": "seg", "comentario": "MOTO 2025" },
+        { "id": "2", "fecha": "2025-10-05", "gasto": 20000, "divisa": "MXN", "subcategoriaId": "seg", "comentario": "COCHE 2025" }
+      ],
+      "esperado": [
+        { "id": "anual-seg-moto", "concepto": "Seguros · Coche · MOTO 2025", "tipo": "Pago anual", "monto": 8000, "divisa": "MXN", "fecha": "2026-09-25", "detalle": "Estimado según último pago" },
+        { "id": "anual-seg-coche", "concepto": "Seguros · Coche · COCHE 2025", "tipo": "Pago anual", "monto": 20000, "divisa": "MXN", "fecha": "2026-10-05", "detalle": "Estimado según último pago" }
+      ]
+    },
+    {
+      "nombre": "anual abandonado: el grupo viejo con otro texto no rueda",
+      "horizonte": 30,
+      "categorias": [
+        { "id": "seg", "categoria": "Seguros", "subcategoria": "Coche", "tipo": "Gastos", "frecuencia_seguimiento": "anual" }
+      ],
+      "transacciones": [
+        { "id": "1", "fecha": "2024-09-25", "gasto": 8000, "divisa": "MXN", "subcategoriaId": "seg", "comentario": "MOTO VIEJA" },
+        { "id": "2", "fecha": "2025-09-25", "gasto": 8500, "divisa": "MXN", "subcategoriaId": "seg", "comentario": "MOTO NUEVA" }
+      ],
+      "esperado": [
+        { "id": "anual-seg-moto nueva", "concepto": "Seguros · Coche", "tipo": "Pago anual", "monto": 8500, "divisa": "MXN", "fecha": "2026-09-25", "detalle": "Estimado según último pago" }
+      ]
+    },
+    {
+      "nombre": "anual vencido: cuenta con su fecha hasta 30 días antes del corte",
+      "horizonte": 30,
+      "categorias": [
+        { "id": "seg", "categoria": "Seguros", "subcategoria": "Coche", "tipo": "Gastos", "frecuencia_seguimiento": "anual" }
+      ],
+      "transacciones": [
+        { "id": "1", "fecha": "2025-08-01", "gasto": 10, "divisa": "MXN", "subcategoriaId": "seg", "comentario": "A" },
+        { "id": "2", "fecha": "2025-07-31", "gasto": 20, "divisa": "MXN", "subcategoriaId": "seg", "comentario": "B" }
+      ],
+      "esperado": [
+        { "id": "anual-seg-a", "concepto": "Seguros · Coche", "tipo": "Pago anual", "monto": 10, "divisa": "MXN", "fecha": "2026-08-01", "detalle": "Estimado según último pago" }
+      ]
+    },
+    {
+      "nombre": "anual inactivo fuera",
+      "horizonte": 30,
+      "categorias": [
+        { "id": "seg", "categoria": "Seguros", "subcategoria": "Coche", "tipo": "Gastos", "frecuencia_seguimiento": "anual" }
+      ],
+      "transacciones": [
+        { "id": "1", "fecha": "2025-09-25", "gasto": 10, "divisa": "MXN", "subcategoriaId": "seg", "comentario": "A" }
+      ],
+      "anualesInactivos": ["seg-a"],
+      "esperado": []
+    },
+    {
+      "nombre": "préstamo anual: sigue su propia regla",
+      "horizonte": 30,
+      "categorias": [
+        { "id": "pre", "categoria": "Deudas", "subcategoria": "Préstamo anual", "tipo": "Gastos", "frecuencia_seguimiento": "anual" }
+      ],
+      "transacciones": [
+        { "id": "1", "fecha": "2026-08-20", "gasto": 900, "divisa": "MXN", "subcategoriaId": "pre", "comentario": "P" }
+      ],
+      "esperado": [
+        { "id": "loan-pre", "concepto": "Deudas · Préstamo anual", "tipo": "Préstamo", "monto": 900, "divisa": "MXN", "fecha": "2026-09-20", "detalle": "Cuota estimada" }
+      ]
+    },
+    {
+      "nombre": "un vencimiento sustituye a su anual detectado",
+      "horizonte": 30,
+      "categorias": [
+        { "id": "seg", "categoria": "Seguros", "subcategoria": "Coche", "tipo": "Gastos", "frecuencia_seguimiento": "anual" }
+      ],
+      "transacciones": [
+        { "id": "1", "fecha": "2025-09-25", "gasto": 8000, "divisa": "MXN", "subcategoriaId": "seg", "comentario": "MOTO 2025" }
+      ],
+      "vencimientos": [
+        { "id": "m", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Seguro de la moto", "ancla": "fija", "fecha": "2026-09-25", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 7800, "importe_de": null, "divisa": "MXN", "categoria_ids": ["seg"], "texto": "moto", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2025-01-01T00:00:00Z" }
+      ],
+      "esperado": [
+        { "id": "venc-m-2026-09-25", "concepto": "Seguro de la moto", "tipo": "Vencimiento", "monto": 8000, "divisa": "MXN", "fecha": "2026-09-25", "detalle": "Vence el pago · estimado" }
+      ]
+    },
+    {
+      "nombre": "importe firme sin «estimado»",
+      "horizonte": 30,
+      "vencimientos": [
+        { "id": "m", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "M", "ancla": "fija", "fecha": "2026-09-25", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 7800, "importe_de": "2026-09-25", "divisa": "MXN", "categoria_ids": ["seg"], "texto": null, "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2025-01-01T00:00:00Z" }
+      ],
+      "esperado": [
+        { "id": "venc-m-2026-09-25", "concepto": "M", "tipo": "Vencimiento", "monto": 7800, "divisa": "MXN", "fecha": "2026-09-25", "detalle": "Vence el pago" }
+      ]
+    },
+    {
+      "nombre": "vencido y pendiente de importar cuentan; sin confirmar no",
+      "horizonte": 30,
+      "vencimientos": [
+        { "id": "a", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "A", "ancla": "fija", "fecha": "2026-08-31", "cada_meses": null, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 1, "importe_de": null, "divisa": "MXN", "categoria_ids": ["seg"], "texto": null, "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2025-01-01T00:00:00Z" },
+        { "id": "b", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "B", "ancla": "fija", "fecha": "2026-09-01", "cada_meses": null, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 2, "importe_de": null, "divisa": "MXN", "categoria_ids": ["seg"], "texto": null, "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2025-01-01T00:00:00Z" },
+        { "id": "c", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "C", "ancla": "fija", "fecha": "2026-06-01", "cada_meses": null, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 3, "importe_de": null, "divisa": "MXN", "categoria_ids": ["seg"], "texto": null, "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2025-01-01T00:00:00Z" }
+      ],
+      "esperado": [
+        { "id": "venc-a-2026-08-31", "concepto": "A", "tipo": "Vencimiento", "monto": 1, "divisa": "MXN", "fecha": "2026-08-31", "detalle": "Sin ver el pago en lo importado" },
+        { "id": "venc-b-2026-09-01", "concepto": "B", "tipo": "Vencimiento", "monto": 2, "divisa": "MXN", "fecha": "2026-09-01", "detalle": "Sin ver el pago en lo importado" }
+      ]
+    },
+    {
+      "nombre": "mensual: cada ocurrencia del horizonte",
+      "horizonte": 90,
+      "vencimientos": [
+        { "id": "m", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "M", "ancla": "fija", "fecha": "2026-09-30", "cada_meses": 1, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 5, "importe_de": null, "divisa": "MXN", "categoria_ids": [], "texto": null, "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2025-01-01T00:00:00Z" }
+      ],
+      "esperadoIds": ["venc-m-2026-09-30", "venc-m-2026-10-30", "venc-m-2026-11-30"]
+    },
+    {
+      "nombre": "mantenimiento con costo, cita y sin caducar",
+      "horizonte": 30,
+      "vencimientos": [
+        { "id": "k", "activo_id": null, "clase": "mantenimiento", "tipo": "otro", "concepto": "K", "ancla": "ultima_vez", "fecha": "2025-03-01", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 4000, "importe_de": null, "divisa": "MXN", "categoria_ids": [], "texto": null, "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2025-01-01T00:00:00Z" },
+        { "id": "l", "activo_id": null, "clase": "mantenimiento", "tipo": "otro", "concepto": "L", "ancla": "ultima_vez", "fecha": "2025-12-01", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": "2026-10-01", "importe": 50, "importe_de": null, "divisa": "MXN", "categoria_ids": [], "texto": null, "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2025-01-01T00:00:00Z" }
+      ],
+      "esperado": [
+        { "id": "venc-k-2026-03-01", "concepto": "K", "tipo": "Vencimiento", "monto": 4000, "divisa": "MXN", "fecha": "2026-03-01", "detalle": "Pendiente de hacer · estimado" },
+        { "id": "venc-l-2026-12-01", "concepto": "L", "tipo": "Vencimiento", "monto": 50, "divisa": "MXN", "fecha": "2026-10-01", "detalle": "Mantenimiento · estimado" }
+      ]
+    },
+    {
+      "nombre": "no salen: sin importe, documento, cobro, en pausa, archivado ni por confirmar",
+      "horizonte": 30,
+      "categorias": [
+        { "id": "seg", "categoria": "Seguros", "subcategoria": "Coche", "tipo": "Gastos", "frecuencia_seguimiento": "anual" }
+      ],
+      "transacciones": [
+        { "id": "1", "fecha": "2026-09-10", "gasto": 999, "divisa": "MXN", "subcategoriaId": "seg", "comentario": "X" }
+      ],
+      "vencimientos": [
+        { "id": "a", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "A", "ancla": "fija", "fecha": "2026-10-01", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": null, "importe_de": null, "divisa": "MXN", "categoria_ids": [], "texto": null, "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2025-01-01T00:00:00Z" },
+        { "id": "b", "activo_id": null, "clase": "documento", "tipo": "otro", "concepto": "B", "ancla": "fija", "fecha": "2026-10-01", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 1, "importe_de": null, "divisa": "MXN", "categoria_ids": [], "texto": null, "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2025-01-01T00:00:00Z" },
+        { "id": "c", "activo_id": null, "clase": "cobro", "tipo": "otro", "concepto": "C", "ancla": "fija", "fecha": "2026-10-01", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 1, "importe_de": null, "divisa": "MXN", "categoria_ids": [], "texto": null, "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2025-01-01T00:00:00Z" },
+        { "id": "d", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "D", "ancla": "fija", "fecha": "2026-10-01", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 1, "importe_de": null, "divisa": "MXN", "categoria_ids": [], "texto": null, "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": false, "archivado": false, "created_at": "2025-01-01T00:00:00Z" },
+        { "id": "e", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "E", "ancla": "fija", "fecha": "2026-10-01", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 1, "importe_de": null, "divisa": "MXN", "categoria_ids": [], "texto": null, "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": true, "created_at": "2025-01-01T00:00:00Z" },
+        { "id": "f", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "F", "ancla": "fija", "fecha": "2026-10-01", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 1, "importe_de": null, "divisa": "MXN", "categoria_ids": ["seg"], "texto": "x", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2025-01-01T00:00:00Z" }
+      ],
+      "esperado": []
+    },
+    {
+      "nombre": "un vencimiento sustituye a su recurrente, aunque la serie esté a medias",
+      "horizonte": 30,
+      "categorias": [
+        { "id": "tra", "categoria": "Transporte", "subcategoria": "Seguro", "tipo": "Gastos", "frecuencia_seguimiento": null }
+      ],
+      "transacciones": [
+        { "id": "1", "fecha": "2026-06-20", "gasto": 500, "divisa": "MXN", "subcategoriaId": "tra", "comentario": "SEGURO MES" },
+        { "id": "2", "fecha": "2026-07-20", "gasto": 500, "divisa": "MXN", "subcategoriaId": "tra", "comentario": "SEGURO MES" },
+        { "id": "3", "fecha": "2026-08-20", "gasto": 500, "divisa": "MXN", "subcategoriaId": "tra", "comentario": "SEGURO MES" }
+      ],
+      "vencimientos": [
+        { "id": "s", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "S", "ancla": "fija", "fecha": "2026-08-20", "cada_meses": 1, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 500, "importe_de": null, "divisa": "MXN", "categoria_ids": ["tra"], "texto": "seguro", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2025-01-01T00:00:00Z" }
+      ],
+      "esperado": [
+        { "id": "venc-s-2026-09-20", "concepto": "S", "tipo": "Vencimiento", "monto": 500, "divisa": "MXN", "fecha": "2026-09-20", "detalle": "Vence el pago · estimado" }
+      ]
+    },
+    {
+      "nombre": "otro recurrente de la misma subcategoría no se toca",
+      "horizonte": 30,
+      "categorias": [
+        { "id": "tra", "categoria": "Transporte", "subcategoria": "Seguro", "tipo": "Gastos", "frecuencia_seguimiento": null }
+      ],
+      "transacciones": [
+        { "id": "1", "fecha": "2026-07-20", "gasto": 300, "divisa": "MXN", "subcategoriaId": "tra", "comentario": "GRUA" },
+        { "id": "2", "fecha": "2026-08-20", "gasto": 300, "divisa": "MXN", "subcategoriaId": "tra", "comentario": "GRUA" }
+      ],
+      "vencimientos": [
+        { "id": "s", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "S", "ancla": "fija", "fecha": "2027-03-20", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 500, "importe_de": null, "divisa": "MXN", "categoria_ids": ["tra"], "texto": "seguro", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2025-01-01T00:00:00Z" }
+      ],
+      "esperado": [
+        { "id": "rec-tra-MXN", "concepto": "Transporte · Seguro", "tipo": "Recurrente mensual", "monto": 300, "divisa": "MXN", "fecha": "2026-09-20", "detalle": "mensual · prom. últimos 2" }
+      ]
+    },
+    {
+      "nombre": "marcado como hecho: deja de contar",
+      "horizonte": 30,
+      "vencimientos": [
+        { "id": "m", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "M", "ancla": "fija", "fecha": "2026-09-25", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 10, "importe_de": null, "divisa": "MXN", "categoria_ids": [], "texto": null, "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2025-01-01T00:00:00Z" }
+      ],
+      "decisiones": [
+        { "id": "d", "vencimiento_id": "m", "ocurrencia": "2026-09-25", "tipo": "hecho", "fecha_real": "2026-09-14", "transaccion_id": null }
+      ],
+      "esperado": []
     }
   ]
 }

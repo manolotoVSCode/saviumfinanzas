@@ -84,7 +84,7 @@ describe('detalleCriptoFamilia', () => {
 describe('pagosRecurrentesFamilia', () => {
   const grupo = (o: Partial<AnnualPaymentGroup>): AnnualPaymentGroup => ({
     id: 'seg-seguro auto', categoryId: 'seg', categoryName: 'Seguros', subcategoryName: 'Auto', concept: 'SEGURO AUTO',
-    lastAmount: 12000, lastDate: new Date(2026, 0, 5), nextPayment: new Date(2027, 0, 5),
+    lastAmount: 12000, lastDate: new Date(2026, 0, 5), lastId: 't1', divisa: 'USD', nextPayment: new Date(2027, 0, 5),
     history: [{ date: new Date(2026, 0, 5), amount: 12000, comment: 'SEGURO AUTO' }], totalPaid: 12000, ...o,
   });
 

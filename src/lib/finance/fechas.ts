@@ -30,3 +30,11 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
 /** Date local → 'YYYY-MM-DD' con getters locales. Inverso de parseFechaLocal; Transaction.fecha se escribe así. */
 export const toFechaISO = (d: Date): string =>
   `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+
+/** Suma meses sin desbordar: 31-ene + 1 mes = 28/29-feb, no 3-mar. */
+export const sumarMeses = (d: Date, meses: number): Date => {
+  const r = new Date(d.getFullYear(), d.getMonth() + meses, 1);
+  const ultimoDia = new Date(r.getFullYear(), r.getMonth() + 1, 0).getDate();
+  r.setDate(Math.min(d.getDate(), ultimoDia));
+  return r;
+};

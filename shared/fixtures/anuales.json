@@ -1,0 +1,43 @@
+{
+  "now": "2026-09-15T12:00:00",
+  "normalizacion": [
+    { "texto": "Póliza AUTO", "esperado": "póliza auto" },
+    { "texto": "SEGURO ÑANDÚ 2026", "esperado": "seguro ñandú" },
+    { "texto": "PAGO 12/03 TENENCIA", "esperado": "pago tenencia" },
+    { "texto": "a  b   c", "esperado": "a b c" },
+    { "texto": "*REF#123-45*", "esperado": "ref12345" },
+    { "texto": "PINGÜINO", "esperado": "pingino" },
+    { "texto": "😀 seguro", "esperado": "seguro" },
+    { "texto": "UNO DOS TRES CUATRO CINCO SEIS SIETE", "esperado": "uno dos tres cuatro cinco seis" },
+    { "texto": "TEXTO DE  TREINTA CON ESPACIO FINAL", "esperado": "texto de treinta con espacio f" },
+    { "texto": "20261 refs", "esperado": "1 refs" },
+    { "texto": "ÍNDICE ÁÉÓ", "esperado": "índice áéó" },
+    { "texto": "ñandu", "esperado": "nandu" },
+    { "texto": "   x", "esperado": "x" },
+    { "texto": "12/3/2026 cargo", "esperado": "cargo" },
+    { "texto": "É_guion_bajo", "esperado": "é_guion_bajo" }
+  ],
+  "categorias": [
+    { "id": "seg", "categoria": "Seguros", "subcategoria": "Coche", "tipo": "Gastos", "frecuencia_seguimiento": "anual" },
+    { "id": "caf", "categoria": "Ocio", "subcategoria": "Café", "tipo": "Gastos" }
+  ],
+  "transacciones": [
+    { "id": "a1", "fecha": "2024-09-20", "gasto": 90, "divisa": "MXN", "subcategoriaId": "seg", "comentario": "SEGURO A 2024" },
+    { "id": "a2", "fecha": "2025-09-20", "gasto": 100, "divisa": "USD", "subcategoriaId": "seg", "comentario": "SEGURO A 2025" },
+    { "id": "b1", "fecha": "2025-08-01", "gasto": 50, "divisa": "MXN", "subcategoriaId": "seg", "comentario": "SEGURO B" },
+    { "id": "c1", "fecha": "2025-07-31", "gasto": 60, "divisa": "MXN", "subcategoriaId": "seg", "comentario": "SEGURO C" },
+    { "id": "d1", "fecha": "2025-10-01", "gasto": 70, "divisa": "MXN", "subcategoriaId": "seg", "comentario": "SEGURO D" },
+    { "id": "x", "fecha": "2025-10-01", "gasto": 70, "divisa": "MXN", "subcategoriaId": "caf", "comentario": "CAFE" }
+  ],
+  "gruposEsperados": [
+    { "id": "seg-seguro c", "lastId": "c1", "divisa": "MXN", "lastAmount": 60, "nextPayment": "2026-07-31" },
+    { "id": "seg-seguro b", "lastId": "b1", "divisa": "MXN", "lastAmount": 50, "nextPayment": "2026-08-01" },
+    { "id": "seg-seguro a", "lastId": "a2", "divisa": "USD", "lastAmount": 100, "nextPayment": "2026-09-20" },
+    { "id": "seg-seguro d", "lastId": "d1", "divisa": "MXN", "lastAmount": 70, "nextPayment": "2026-10-01" }
+  ],
+  "vigentes": [
+    { "nombre": "vence a 31 días del corte: conserva hasta 30", "inactivos": [], "reclamados": [], "esperado": ["seg-seguro b", "seg-seguro a", "seg-seguro d"] },
+    { "nombre": "sin inactivos ni reclamados", "inactivos": ["seg-seguro d"], "reclamados": ["a2"], "esperado": ["seg-seguro b"] },
+    { "nombre": "reclamar un pago viejo no oculta el grupo", "inactivos": [], "reclamados": ["a1"], "esperado": ["seg-seguro b", "seg-seguro a", "seg-seguro d"] }
+  ]
+}

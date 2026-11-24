@@ -58,15 +58,15 @@ describe('computeCxP · pagos anuales', () => {
       tx({ subcategoriaId: 'seg', gasto: 12000, divisa: 'USD', fecha: new Date(2025, 8, 25) }),
     ] });
     expect(rows).toHaveLength(1);
-    expect(rows[0]).toMatchObject({ id: 'anual-seg', concepto: 'Seguros · Coche', tipo: 'Pago anual', monto: 12000, divisa: 'USD' });
+    expect(rows[0]).toMatchObject({ id: 'anual-seg-', concepto: 'Seguros · Coche', tipo: 'Pago anual', monto: 12000, divisa: 'USD' });
     expect(rows[0].fechaEstimada).toEqual(new Date(2026, 8, 25));
   });
 
-  it('rueda hacia adelante en años si la proyección ya pasó', () => {
+  it('abandonado: si venció mucho antes del corte ya no rueda', () => {
     const rows = computeCxP({ ...base, categories: [seguro], transactions: [
       tx({ subcategoriaId: 'seg', gasto: 100, fecha: new Date(2024, 8, 20) }),
     ] });
-    expect(rows[0].fechaEstimada).toEqual(new Date(2026, 8, 20));
+    expect(rows).toEqual([]);
   });
 
   it('respeta el horizonte: 30 días lo excluye, 60 lo incluye', () => {

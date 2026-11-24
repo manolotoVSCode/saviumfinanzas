@@ -1,4 +1,5 @@
 import { Category, Transaction } from '@/types/finance';
+import { finMesAnterior } from './fechas';
 
 export interface AnnualPaymentGroup {
   /** `${categoryId}-${conceptoNormalizado}` — estable entre sesiones (se usa en localStorage). */
@@ -10,13 +11,19 @@ export interface AnnualPaymentGroup {
   concept: string;
   lastAmount: number;
   lastDate: Date;
+  /** Id y divisa del último pago. */
+  lastId: string;
+  divisa: string;
   /** Un año después del último pago. */
   nextPayment: Date;
   history: Array<{ date: Date; amount: number; comment: string }>;
   totalPaid: number;
 }
 
-/** Normaliza el comentario para agrupar pagos del mismo concepto en distintos años. */
+/**
+ * Normaliza el comentario para agrupar pagos del mismo concepto en distintos años. Es un contrato con la app iOS
+ * y con los ids guardados en anuales_inactivos: no cambiar sin migrar (fixture shared/fixtures/anuales.json).
+ */
 export const normalizeAnnualConcept = (comment: string): string =>
   comment
     .toLowerCase()
@@ -65,6 +72,8 @@ export const groupAnnualPayments = (categories: Category[], transactions: Transa
         concept: last.comentario,
         lastAmount: last.gasto,
         lastDate,
+        lastId: last.id,
+        divisa: last.divisa,
         nextPayment,
         history: group.map(t => ({ date: new Date(t.fecha), amount: t.gasto, comment: t.comentario })),
         totalPaid: group.reduce((sum, t) => sum + t.gasto, 0),
@@ -73,6 +82,18 @@ export const groupAnnualPayments = (categories: Category[], transactions: Transa
   });
 
   return groups.sort((a, b) => a.nextPayment.getTime() - b.nextPayment.getTime());
+};
+
+/** Un anual sin pagar deja de contar si venció más de estos días antes del corte de importación. */
+export const DIAS_ANUAL_VENCIDO = 30;
+
+/** Los que siguen contando: ni desactivados, ni cubiertos por un vencimiento, ni abandonados (p. ej. porque cambió su texto). */
+export const anualesVigentes = (
+  grupos: AnnualPaymentGroup[], { inactivos, reclamados, now }: { inactivos: Set<string>; reclamados: Set<string>; now: Date },
+): AnnualPaymentGroup[] => {
+  const corte = finMesAnterior(now);
+  const minimo = new Date(corte.getFullYear(), corte.getMonth(), corte.getDate() - DIAS_ANUAL_VENCIDO);
+  return grupos.filter(g => !inactivos.has(g.id) && !reclamados.has(g.lastId) && g.nextPayment >= minimo);
 };
 
 /** Ids de pagos anuales marcados inactivos (localStorage, por dispositivo; lo escribe AnnualPaymentsTracker). */
