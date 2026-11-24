@@ -54,6 +54,13 @@ describe('cobertura', () => {
     expect(pos('transacciones')).toBeLessThan(pos('transaction_pendings'));
     expect(pos('inversiones')).toBeLessThan(pos('investment_valuations'));
     expect(pos('cuentas')).toBeLessThan(pos('classification_rules'));
+    expect(pos('activos')).toBeGreaterThanOrEqual(0);
+    expect(pos('activos')).toBeLessThan(pos('activo_kilometrajes'));
+    expect(pos('activos')).toBeLessThan(pos('activo_reglas'));
+    expect(pos('activos')).toBeLessThan(pos('vencimientos'));
+    expect(pos('vencimientos')).toBeLessThan(pos('vencimiento_decisiones'));
+    expect(pos('transacciones')).toBeLessThan(pos('vencimiento_decisiones'));
+    expect(TABLAS_RESPALDO.find(t => (t.nombre as string) === 'anuales_inactivos')).toMatchObject({ clave: 'id' });
   });
 });
 

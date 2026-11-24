@@ -14,6 +14,172 @@ export type Database = {
   }
   public: {
     Tables: {
+      activo_kilometrajes: {
+        Row: {
+          activo_id: string
+          created_at: string
+          fecha: string
+          id: string
+          km: number
+          km_anual: number | null
+          user_id: string
+        }
+        Insert: {
+          activo_id: string
+          created_at?: string
+          fecha: string
+          id?: string
+          km: number
+          km_anual?: number | null
+          user_id: string
+        }
+        Update: {
+          activo_id?: string
+          created_at?: string
+          fecha?: string
+          id?: string
+          km?: number
+          km_anual?: number | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "activo_kilometrajes_activo_id_user_id_fkey"
+            columns: ["activo_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "activos"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
+      }
+      activo_reglas: {
+        Row: {
+          activo_id: string
+          categoria_id: string
+          created_at: string
+          id: string
+          sentido: string
+          texto: string | null
+          user_id: string
+        }
+        Insert: {
+          activo_id: string
+          categoria_id: string
+          created_at?: string
+          id?: string
+          sentido: string
+          texto?: string | null
+          user_id: string
+        }
+        Update: {
+          activo_id?: string
+          categoria_id?: string
+          created_at?: string
+          id?: string
+          sentido?: string
+          texto?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "activo_reglas_activo_id_user_id_fkey"
+            columns: ["activo_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "activos"
+            referencedColumns: ["id", "user_id"]
+          },
+          {
+            foreignKeyName: "activo_reglas_categoria_id_fkey"
+            columns: ["categoria_id"]
+            isOneToOne: false
+            referencedRelation: "categorias"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      activos: {
+        Row: {
+          archivado: boolean
+          aseguradora: string | null
+          beneficiarios: string | null
+          como_reclamar: string | null
+          created_at: string
+          cuenta_id: string | null
+          cuenta_predial: string | null
+          descripcion: string | null
+          donde_documentos: string | null
+          entidad: string | null
+          id: string
+          nombre: string
+          notas: string | null
+          numero_serie: string | null
+          placa: string | null
+          poliza: string | null
+          poliza_hasta: string | null
+          suma_asegurada: number | null
+          suma_divisa: string
+          tipo: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          archivado?: boolean
+          aseguradora?: string | null
+          beneficiarios?: string | null
+          como_reclamar?: string | null
+          created_at?: string
+          cuenta_id?: string | null
+          cuenta_predial?: string | null
+          descripcion?: string | null
+          donde_documentos?: string | null
+          entidad?: string | null
+          id?: string
+          nombre: string
+          notas?: string | null
+          numero_serie?: string | null
+          placa?: string | null
+          poliza?: string | null
+          poliza_hasta?: string | null
+          suma_asegurada?: number | null
+          suma_divisa?: string
+          tipo: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          archivado?: boolean
+          aseguradora?: string | null
+          beneficiarios?: string | null
+          como_reclamar?: string | null
+          created_at?: string
+          cuenta_id?: string | null
+          cuenta_predial?: string | null
+          descripcion?: string | null
+          donde_documentos?: string | null
+          entidad?: string | null
+          id?: string
+          nombre?: string
+          notas?: string | null
+          numero_serie?: string | null
+          placa?: string | null
+          poliza?: string | null
+          poliza_hasta?: string | null
+          suma_asegurada?: number | null
+          suma_divisa?: string
+          tipo?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "activos_cuenta_id_fkey"
+            columns: ["cuenta_id"]
+            isOneToOne: false
+            referencedRelation: "cuentas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       alert_dismissals: {
         Row: {
           alert_key: string
@@ -58,6 +224,27 @@ export type Database = {
           id?: string
           simbolo?: string
           nivel_arriba?: number | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      anuales_inactivos: {
+        Row: {
+          created_at: string
+          grupo_id: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          grupo_id: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          grupo_id?: string
+          id?: string
           user_id?: string
         }
         Relationships: []
@@ -958,6 +1145,149 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "transacciones"
             referencedColumns: ["id"]
+          },
+        ]
+      }
+      vencimiento_decisiones: {
+        Row: {
+          created_at: string
+          fecha_real: string | null
+          id: string
+          ocurrencia: string
+          tipo: string
+          transaccion_id: string | null
+          user_id: string
+          vencimiento_id: string
+        }
+        Insert: {
+          created_at?: string
+          fecha_real?: string | null
+          id?: string
+          ocurrencia: string
+          tipo: string
+          transaccion_id?: string | null
+          user_id: string
+          vencimiento_id: string
+        }
+        Update: {
+          created_at?: string
+          fecha_real?: string | null
+          id?: string
+          ocurrencia?: string
+          tipo?: string
+          transaccion_id?: string | null
+          user_id?: string
+          vencimiento_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vencimiento_decisiones_transaccion_id_fkey"
+            columns: ["transaccion_id"]
+            isOneToOne: false
+            referencedRelation: "transacciones"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "vencimiento_decisiones_vencimiento_id_user_id_fkey"
+            columns: ["vencimiento_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "vencimientos"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
+      }
+      vencimientos: {
+        Row: {
+          activa: boolean
+          activo_id: string | null
+          ancla: string
+          archivado: boolean
+          avisos: number[]
+          cada_km: number | null
+          cada_meses: number | null
+          categoria_ids: string[]
+          cita: string | null
+          clase: string
+          concepto: string
+          created_at: string
+          divisa: string
+          enlace: string | null
+          fecha: string
+          id: string
+          importe: number | null
+          importe_de: string | null
+          pronto_pago: string | null
+          pronto_pago_de: string | null
+          proveedor: string | null
+          texto: string | null
+          tipo: string
+          ultimo_km: number | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          activa?: boolean
+          activo_id?: string | null
+          ancla?: string
+          archivado?: boolean
+          avisos?: number[]
+          cada_km?: number | null
+          cada_meses?: number | null
+          categoria_ids?: string[]
+          cita?: string | null
+          clase: string
+          concepto: string
+          created_at?: string
+          divisa?: string
+          enlace?: string | null
+          fecha: string
+          id?: string
+          importe?: number | null
+          importe_de?: string | null
+          pronto_pago?: string | null
+          pronto_pago_de?: string | null
+          proveedor?: string | null
+          texto?: string | null
+          tipo: string
+          ultimo_km?: number | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          activa?: boolean
+          activo_id?: string | null
+          ancla?: string
+          archivado?: boolean
+          avisos?: number[]
+          cada_km?: number | null
+          cada_meses?: number | null
+          categoria_ids?: string[]
+          cita?: string | null
+          clase?: string
+          concepto?: string
+          created_at?: string
+          divisa?: string
+          enlace?: string | null
+          fecha?: string
+          id?: string
+          importe?: number | null
+          importe_de?: string | null
+          pronto_pago?: string | null
+          pronto_pago_de?: string | null
+          proveedor?: string | null
+          texto?: string | null
+          tipo?: string
+          ultimo_km?: number | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vencimientos_activo_id_user_id_fkey"
+            columns: ["activo_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "activos"
+            referencedColumns: ["id", "user_id"]
           },
         ]
       }
