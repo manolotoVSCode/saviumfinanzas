@@ -1,3 +1,4 @@
+import { venc } from './vencimientos/pruebas';
 import { describe, expect, it } from 'vitest';
 import { Category, Transaction } from '@/types/finance';
 import { annualPaymentAlerts, categorySpikeAlerts, computeAlerts, familiaRevisionAlerts, subscriptionIncreaseAlerts } from './alerts';
@@ -196,5 +197,22 @@ describe('familiaRevisionAlerts', () => {
       revisionFamilia: { revisadoAt: new Date(2026, 0, 1).toISOString() },
     });
     expect(alerts.map(a => a.type)).toEqual(['familia_revision']);
+  });
+});
+
+describe('vencimientos en computeAlerts', () => {
+  const now = new Date(2026, 8, 15);
+  const anual = cat({ id: 'seg', categoria: 'Seguros', subcategoria: 'Coche', frecuencia_seguimiento: 'anual' });
+  const pago = tx({ id: 'p1', subcategoriaId: 'seg', gasto: 100, comentario: 'SEGURO', fecha: new Date(2025, 8, 20) });
+  const base = { categories: [anual], transactions: [pago], subscriptions: [], inactiveAnnualIds: new Set<string>(), now };
+  const evaluacion = { ocurrencias: [{ vencimientoId: 'v', ocurrencia: '2026-09-20', fecha: '2026-09-20', estado: 'proximo' as const, candidatos: [], cubiertoPor: null, hechoEl: null, importe: 100, firme: true, importeCubierto: null }], reclamados: new Set(['p1']) };
+  const vencimientos = { lista: [venc({ id: 'v' })], evaluacion };
+
+  it('el pago reclamado no sale también como anual detectado', () => {
+    expect(computeAlerts(base).map(a => a.type)).toEqual(['pago_anual']);
+    expect(computeAlerts({ ...base, vencimientos }).map(a => a.type)).toEqual(['vencimiento']);
+  });
+  it('sin avisar (lectora) tampoco sale el anual', () => {
+    expect(computeAlerts({ ...base, vencimientos, avisarVencimientos: false })).toEqual([]);
   });
 });

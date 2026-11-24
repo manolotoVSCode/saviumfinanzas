@@ -1,4 +1,4 @@
-import { CalendarClock, CreditCard, TrendingUp, HeartHandshake, Bitcoin, ListChecks } from 'lucide-react';
+import { CalendarClock, CreditCard, TrendingUp, HeartHandshake, Bitcoin, ListChecks, CalendarCheck } from 'lucide-react';
 import { useAlerts } from '@/hooks/useAlerts';
 import { AlertType } from '@/lib/finance/alerts';
 import { Card, CardContent } from '@/components/ui/card';
@@ -12,6 +12,7 @@ const ICONO: Record<AlertType, typeof CalendarClock> = {
   familia_revision: HeartHandshake,
   cripto_umbral: Bitcoin,
   checklist: ListChecks,
+  vencimiento: CalendarCheck,
 };
 
 /**

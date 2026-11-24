@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
@@ -10,8 +10,11 @@ import { useExchangeRates } from './useExchangeRates';
 import { financeQueryKeys, STALE_TIME } from '@/lib/finance/queryKeys';
 import { Alert, computeAlerts, CriptoAlertasInput, RevisionFamilia } from '@/lib/finance/alerts';
 import { CurrencyCode } from '@/lib/finance/dashboardMetrics';
-import { readInactiveAnnualIds } from '@/lib/finance/annualPayments';
+import { evaluarVencimientos } from '@/lib/finance/vencimientos/cierre';
+import { esAdmin } from '@/lib/admin';
 import { fetchChecklist } from './useChecklist';
+import { useVencimientos } from './useVencimientos';
+import { useAnualesInactivos } from './useAnualesInactivos';
 
 const fetchDismissals = async (): Promise<string[]> => {
   const { data, error } = await supabase.from('alert_dismissals').select('alert_key');
@@ -29,7 +32,7 @@ export const fetchRevisionFamilia = async (): Promise<RevisionFamilia | null> =>
 /**
  * Alertas calculadas en cliente (pagos anuales próximos, suscripciones que
  * suben, categorías disparadas, revisión de la información familiar, criptos que pasan su umbral,
- * tareas del Checklist vencidas)
+ * tareas del Checklist vencidas, vencimientos del titular)
  * menos las descartadas por el usuario.
  */
 export const useAlerts = () => {
@@ -37,7 +40,7 @@ export const useAlerts = () => {
   const queryClient = useQueryClient();
   const QK = financeQueryKeys(user?.id);
   const { categories, transactions, loading: financeLoading } = useFinanceDataSupabase();
-  const [inactiveAnnual] = useState(readInactiveAnnualIds);
+  const { inactivos: inactiveAnnual } = useAnualesInactivos();
 
   const { subscriptions, loading: subsLoading } = useSubscriptionServices();
   const dismissalsQuery = useQuery({
@@ -98,9 +101,18 @@ export const useAlerts = () => {
   });
   const checklist = checklistQuery.data;
 
+  // Vencimientos: los avisos son solo del titular; sus pagos dejan de salir como anuales detectados para todos.
+  const { vencimientos: lista, decisiones, lecturas } = useVencimientos();
+  const vencimientos = useMemo(() => {
+    if (lista.length === 0) return null;
+    const now = new Date();
+    return { lista, evaluacion: evaluarVencimientos({ vencimientos: lista, decisiones, lecturas, transacciones: transactions, hasta: now, now }) };
+  }, [lista, decisiones, lecturas, transactions]);
+  const avisarVencimientos = esAdmin(user?.id);
+
   const allAlerts = useMemo(
-    () => computeAlerts({ categories, transactions, subscriptions, inactiveAnnualIds: inactiveAnnual, revisionFamilia, cripto, checklist }),
-    [categories, transactions, subscriptions, inactiveAnnual, revisionFamilia, cripto, checklist]
+    () => computeAlerts({ categories, transactions, subscriptions, inactiveAnnualIds: inactiveAnnual, revisionFamilia, cripto, checklist, vencimientos, avisarVencimientos }),
+    [categories, transactions, subscriptions, inactiveAnnual, revisionFamilia, cripto, checklist, vencimientos, avisarVencimientos]
   );
 
   const dismissed = useMemo(() => new Set(dismissalsQuery.data ?? []), [dismissalsQuery.data]);

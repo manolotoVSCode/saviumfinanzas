@@ -4,8 +4,11 @@ import { diasDesdeRevision, estadoRevision } from './familia';
 import { finMesAnterior, toFechaISO } from './fechas';
 import { agruparCiclos } from './subscriptions';
 import { ChecklistItem, checklistAlerts } from './checklist';
+import { vencimientoAlerts } from './vencimientos/alertas';
+import type { Evaluacion } from './vencimientos/cierre';
+import type { Vencimiento } from './vencimientos/tipos';
 
-export type AlertType = 'pago_anual' | 'suscripcion_sube' | 'categoria_disparada' | 'familia_revision' | 'cripto_umbral' | 'checklist';
+export type AlertType = 'pago_anual' | 'suscripcion_sube' | 'categoria_disparada' | 'familia_revision' | 'cripto_umbral' | 'checklist' | 'vencimiento';
 
 export interface Alert {
   /** Clave estable de la ocurrencia; un descarte se guarda por clave. */
@@ -47,6 +50,10 @@ export interface AlertsInput {
   cripto?: CriptoAlertasInput | null;
   /** Tareas del Checklist; avisan las que pasaron su fecha sin completarse. */
   checklist?: ChecklistItem[];
+  /** Vencimientos ya evaluados; null = sin tablas, cargando o error. */
+  vencimientos?: { lista: Vencimiento[]; evaluacion: Evaluacion } | null;
+  /** false: no se avisa de los vencimientos (solo al titular), pero sus pagos tampoco salen como anuales detectados. */
+  avisarVencimientos?: boolean;
   now?: Date;
 }
 
@@ -96,12 +103,12 @@ export const ALERT_RULES = {
 const MONTH_NAMES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const dayMs = 24 * 60 * 60 * 1000;
 
-export const annualPaymentAlerts = (categories: Category[], transactions: Transaction[], inactive: Set<string>, now: Date): Alert[] => {
+export const annualPaymentAlerts = (categories: Category[], transactions: Transaction[], inactive: Set<string>, now: Date, reclamados: Set<string> = new Set()): Alert[] => {
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const corte = finMesAnterior(now);
   const corteDia = new Date(corte.getFullYear(), corte.getMonth(), corte.getDate());
   return groupAnnualPayments(categories, transactions)
-    .filter(g => !inactive.has(g.id))
+    .filter(g => !inactive.has(g.id) && !reclamados.has(g.lastId))
     .flatMap(g => {
       const due = new Date(g.nextPayment.getFullYear(), g.nextPayment.getMonth(), g.nextPayment.getDate());
       const days = Math.round((due.getTime() - today.getTime()) / dayMs);
@@ -113,16 +120,15 @@ export const annualPaymentAlerts = (categories: Category[], transactions: Transa
         if (diasAntesDelCorte < 0 || diasAntesDelCorte > ALERT_RULES.annualDaysOverdue) return [];
       }
       const when = days < 0 ? `venció hace ${-days} día${days === -1 ? '' : 's'}` : days === 0 ? 'vence hoy' : `vence en ${days} día${days === 1 ? '' : 's'}`;
-      const currency = g.history[0] ? transactions.find(t => t.comentario === g.history[0].comment && t.subcategoriaId === g.categoryId)?.divisa ?? 'MXN' : 'MXN';
       return [{
         key: `pago_anual:${g.id}:${toFechaISO(due)}`,
         type: 'pago_anual' as const,
         title: g.concept,
         detail: `${g.subcategoryName} · ${when} (último pago ${g.lastDate.getDate()} de ${MONTH_NAMES[g.lastDate.getMonth()]} de ${g.lastDate.getFullYear()})`,
         amount: g.lastAmount,
-        currency,
+        currency: g.divisa,
         date: due,
-        href: '/pagos-anuales',
+        href: '/vencimientos',
         severity: days <= 0 ? 'alta' as const : 'media' as const,
       }];
     });
@@ -315,9 +321,10 @@ export const criptoAlerts = ({ criptos, precios, umbrales, aUSD }: CriptoAlertas
     });
 };
 
-export const computeAlerts = ({ categories, transactions, subscriptions, inactiveAnnualIds, revisionFamilia = null, cripto = null, checklist = [], now = new Date() }: AlertsInput): Alert[] => [
+export const computeAlerts = ({ categories, transactions, subscriptions, inactiveAnnualIds, revisionFamilia = null, cripto = null, checklist = [], vencimientos = null, avisarVencimientos = true, now = new Date() }: AlertsInput): Alert[] => [
   ...checklistAlerts(checklist, now),
-  ...annualPaymentAlerts(categories, transactions, inactiveAnnualIds, now),
+  ...(vencimientos && avisarVencimientos ? vencimientoAlerts({ vencimientos: vencimientos.lista, evaluacion: vencimientos.evaluacion, now }) : []),
+  ...annualPaymentAlerts(categories, transactions, inactiveAnnualIds, now, vencimientos?.evaluacion.reclamados),
   ...subscriptionIncreaseAlerts(subscriptions, transactions),
   ...categorySpikeAlerts(categories, transactions, now),
   ...familiaRevisionAlerts(revisionFamilia, now),
