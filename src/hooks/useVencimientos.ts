@@ -44,7 +44,7 @@ export const useVencimientos = () => {
     queryFn: () => fetchVencimientos(datosId!),
     staleTime: STALE_TIME,
     enabled: !!datosId,
-    retry: false,
+    retry: 1,
   });
   const datos = query.data ?? VACIO;
 

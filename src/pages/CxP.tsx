@@ -40,7 +40,7 @@ const CxP = () => {
   const { subscriptions } = useSubscriptionServices();
   const { provisiones, addProvision, updateProvision, deleteProvision, markAsPaid } = useProvisionesCxP();
 
-  const { vencimientos: lista, decisiones, lecturas, loading: cargandoVencimientos } = useVencimientos();
+  const { vencimientos: lista, decisiones, lecturas, loading: cargandoVencimientos, error: errorVencimientos } = useVencimientos();
   const vencimientos = useMemo(() => ({ lista, decisiones, lecturas }), [lista, decisiones, lecturas]);
   const { inactivos: anualesInactivos, loading: cargandoInactivos } = useAnualesInactivos();
 
@@ -151,6 +151,8 @@ const CxP = () => {
           </Select>
           </div>
         } />
+
+        {errorVencimientos && <p role="alert" className="text-sm text-destructive">No se pudieron cargar los vencimientos: el total puede no incluirlos.</p>}
 
         {/* KPIs */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">

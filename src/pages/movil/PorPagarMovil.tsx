@@ -20,7 +20,7 @@ const PorPagarMovil = () => {
   const { subscriptions, loading: loadingSubs } = useSubscriptionServices();
   const { convertCurrency } = useExchangeRates();
   const { currency, profileCurrency } = useMobileCurrency();
-  const { vencimientos: lista, decisiones, lecturas, loading: loadingVenc } = useVencimientos();
+  const { vencimientos: lista, decisiones, lecturas, loading: loadingVenc, error: errorVenc } = useVencimientos();
   const vencimientos = useMemo(() => ({ lista, decisiones, lecturas }), [lista, decisiones, lecturas]);
   const { inactivos: anualesInactivos, loading: loadingInactivos } = useAnualesInactivos();
   const [horizonte, setHorizonte] = useState<Horizonte>(30);
@@ -47,6 +47,7 @@ const PorPagarMovil = () => {
         <p className="text-sm text-muted-foreground mb-1">Por pagar en {horizonte} días</p>
         <Importe amount={total} currency={currency} principal className="text-destructive" />
         <p className="text-sm text-muted-foreground mt-1">{rows.length} concepto{rows.length !== 1 ? 's' : ''}</p>
+        {errorVenc && <p role="alert" className="text-sm text-destructive mt-1">No se pudieron cargar los vencimientos: el total puede no incluirlos.</p>}
       </div>
 
       <div className="flex gap-2" role="group" aria-label="Horizonte">

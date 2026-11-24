@@ -36,7 +36,6 @@ create table public.activo_kilometrajes (
   km         integer not null check (km >= 0),
   km_anual   integer check (km_anual > 0),
   created_at timestamptz not null default now(),
-  unique (activo_id, fecha),
   foreign key (activo_id, user_id) references public.activos (id, user_id) on delete cascade
 );
 
@@ -101,19 +100,17 @@ create table public.vencimiento_decisiones (
   foreign key (vencimiento_id, user_id) references public.vencimientos (id, user_id) on delete cascade,
   constraint decisiones_movimiento check ((tipo = 'hecho') = (transaccion_id is null))
 );
-create unique index vencimiento_decisiones_cierre on public.vencimiento_decisiones (vencimiento_id, ocurrencia)
-  where tipo in ('vinculado', 'hecho');
-create unique index vencimiento_decisiones_rechazo on public.vencimiento_decisiones (vencimiento_id, ocurrencia, transaccion_id)
-  where tipo = 'rechazado';
+-- Sin índices únicos a propósito: el cálculo usa la primera decisión de cada ocurrencia, y con ellos restaurar una
+-- copia fallaría si algo se deshizo y se volvió a decidir (mismo contenido, otro id).
+create index idx_vencimiento_decisiones_vencimiento on public.vencimiento_decisiones (vencimiento_id);
 create index idx_vencimiento_decisiones_transaccion on public.vencimiento_decisiones (transaccion_id);
 
 -- Antes vivía en localStorage ('inactive_annual_payments'), distinto en cada navegador.
 create table public.anuales_inactivos (
-  id         uuid primary key default gen_random_uuid(),
   user_id    uuid not null references auth.users (id) on delete cascade,
   grupo_id   text not null,
   created_at timestamptz not null default now(),
-  unique (user_id, grupo_id)
+  primary key (user_id, grupo_id)
 );
 
 -- El activo manda sobre el `archivado` de sus vencimientos.

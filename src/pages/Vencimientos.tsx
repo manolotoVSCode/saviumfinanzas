@@ -20,7 +20,7 @@ import { esAdmin } from '@/lib/admin';
 import { groupAnnualPayments } from '@/lib/finance/annualPayments';
 import { CurrencyCode } from '@/lib/finance/dashboardMetrics';
 import { evaluarVencimientos } from '@/lib/finance/vencimientos/cierre';
-import { desdeDetectado, FilaVencimiento, filasPorFecha, PagoHistorial, totalAnual } from '@/lib/finance/vencimientos/presentacion';
+import { cierresPorFijar, desdeDetectado, FilaVencimiento, filasPorFecha, PagoHistorial, totalAnual } from '@/lib/finance/vencimientos/presentacion';
 
 /** Formulario abierto: alta (id null) o edición. */
 interface Formulario { id: string | null; inicial: VencimientoNuevo; siguiente: string | null }
@@ -47,7 +47,7 @@ const Vencimientos = () => {
   const datos = useMemo(() => {
     const now = new Date();
     return {
-      vencimientos, decisiones, inactivos, now, grupos: groupAnnualPayments(categories, transactions),
+      vencimientos, inactivos, now, grupos: groupAnnualPayments(categories, transactions),
       evaluacion: evaluarVencimientos({ vencimientos, decisiones, lecturas, transacciones: transactions, hasta: now, now }),
     };
   }, [vencimientos, decisiones, lecturas, inactivos, categories, transactions]);
@@ -68,11 +68,17 @@ const Vencimientos = () => {
     setFormulario({ id, inicial, siguiente: abierta?.ocurrencia ?? null });
   };
 
-  const guardar = (v: VencimientoNuevo) => intentar(() => (formulario!.id ? actualizar({ id: formulario!.id, ...v }) : crear(v)), () => setFormulario(null));
+  /** Antes de cambiar un vencimiento se fija lo que se cerró solo: si no, el cambio podría reabrirlo. */
+  const cambiar = async (id: string, cambios: Partial<VencimientoNuevo>) => {
+    const fijar = cierresPorFijar(id, datos.evaluacion);
+    if (fijar.length > 0) await decidir(fijar);
+    await actualizar({ id, ...cambios });
+  };
+  const guardar = (v: VencimientoNuevo) => intentar(() => (formulario!.id ? cambiar(formulario!.id, v) : crear(v)), () => setFormulario(null));
 
   const confirmarHecho = (fecha: string, nueva: string | null) => intentar(() => {
     const { vencimiento, ocurrencia } = hecho!;
-    return nueva ? actualizar({ id: vencimiento!.id, fecha: nueva })
+    return nueva ? cambiar(vencimiento!.id, { fecha: nueva })
       : decidir([{ vencimiento_id: vencimiento!.id, ocurrencia: ocurrencia!.ocurrencia, tipo: 'hecho', fecha_real: fecha, transaccion_id: null }]);
   }, () => setHecho(null));
 

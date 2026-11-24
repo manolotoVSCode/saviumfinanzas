@@ -11,6 +11,8 @@ public enum AnualesDetectados {
         public let divisa: String
         public let monto: Double
         public let proximo: Date
+        /// Días ISO del último pago y del próximo, y cuántos pagos tiene.
+        let ultimoDia: String, proximoDia: String, pagos: Int
     }
 
     static let diasVencido = 30
@@ -42,8 +44,10 @@ public enum AnualesDetectados {
                 .sorted { a, b in a.element.fecha != b.element.fecha ? a.element.fecha > b.element.fecha : a.offset < b.offset }.map(\.element)
             var orden: [String] = []
             var ultimo: [String: Transaccion] = [:]
+            var pagos: [String: Int] = [:]
             for t in suyos {
                 let clave = normalizar(t.comentario)
+                pagos[clave, default: 0] += 1
                 if ultimo[clave] == nil { orden.append(clave); ultimo[clave] = t }
             }
             for clave in orden {
@@ -52,16 +56,30 @@ public enum AnualesDetectados {
                 // setFullYear de JavaScript: 29-feb + 1 año = 1-mar.
                 let proximo = p.m == 2 && p.d == 29 ? String(format: "%04d-03-01", p.y + 1) : String(format: "%04d-%02d-%02d", p.y + 1, p.m, p.d)
                 salida.append(Grupo(id: "\(cat.id)-\(clave)", categoria: cat, concepto: t.comentario, lastId: t.id, divisa: t.divisa, monto: t.gasto,
-                                    proximo: Fechas.diaLocal(proximo, calendario: calendario)!))
+                                    proximo: Fechas.diaLocal(proximo, calendario: calendario)!, ultimoDia: String(t.fecha.prefix(10)), proximoDia: proximo, pagos: pagos[clave]!))
             }
         }
         return salida.enumerated().sorted { a, b in a.element.proximo != b.element.proximo ? a.element.proximo < b.element.proximo : a.offset < b.offset }.map(\.element)
+    }
+
+    /// Grupos que continúan con otro texto (ver renombrados en annualPayments.ts).
+    static func renombrados(_ grupos: [Grupo]) -> Set<String> {
+        var salida = Set<String>()
+        for n in grupos where n.pagos == 1 {
+            let viejos = grupos.filter { g in
+                g.id != n.id && g.categoria.id == n.categoria.id && g.divisa == n.divisa && g.ultimoDia < n.ultimoDia
+                    && abs(n.monto / g.monto - 1) <= 0.35 && abs(DiasISO.entre(n.ultimoDia, g.proximoDia)) <= 60
+            }
+            if viejos.count == 1 { salida.insert(viejos[0].id) }
+        }
+        return salida
     }
 
     /// Ni desactivados, ni cubiertos por un vencimiento, ni abandonados.
     public static func vigentes(_ grupos: [Grupo], inactivos: Set<String>, reclamados: Set<String>, now: Date, calendario: Calendar) -> [Grupo] {
         let corte = Fechas.isoLocal(Fechas.finMesAnterior(now, calendario: calendario), calendario: calendario)
         let minimo = Fechas.diaLocal(DiasISO.sumar(corte, -diasVencido), calendario: calendario)!
-        return grupos.filter { !inactivos.contains($0.id) && !reclamados.contains($0.lastId) && $0.proximo >= minimo }
+        let otros = renombrados(grupos.filter { !reclamados.contains($0.lastId) })
+        return grupos.filter { !inactivos.contains($0.id) && !otros.contains($0.id) && !reclamados.contains($0.lastId) && $0.proximo >= minimo }
     }
 }

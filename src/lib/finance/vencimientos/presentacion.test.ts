@@ -4,13 +4,13 @@ import { groupAnnualPayments } from '../annualPayments';
 import { parseFechaLocal } from '../fechas';
 import { evaluarVencimientos } from './cierre';
 import { dec, mov, venc } from './pruebas';
-import { desdeDetectado, filasPorFecha, grupoDeVencimiento, insigniaVencimientos, totalAnual } from './presentacion';
+import { cierresPorFijar, desdeDetectado, filasPorFecha, grupoDeVencimiento, insigniaVencimientos, totalAnual } from './presentacion';
 import { Decision, Vencimiento } from './tipos';
 
 const NOW = parseFechaLocal('2027-04-20'); // corte 2027-03-31
 const cats = [{ id: 's1', categoria: 'Seguros', subcategoria: 'Coche', tipo: 'Gastos', frecuencia_seguimiento: 'anual' }] as Category[];
 const datos = (vencimientos: Vencimiento[], transacciones: Transaction[] = [], decisiones: Decision[] = [], inactivos: string[] = []) => ({
-  vencimientos, decisiones, inactivos: new Set(inactivos), now: NOW, grupos: groupAnnualPayments(cats, transacciones),
+  vencimientos, inactivos: new Set(inactivos), now: NOW, grupos: groupAnnualPayments(cats, transacciones),
   evaluacion: evaluarVencimientos({ vencimientos, transacciones, decisiones, lecturas: [], hasta: NOW, now: NOW }),
 });
 const pago = (over: Partial<Vencimiento> = {}) => venc({ importe: 1000, cada_meses: 12, categoria_ids: ['s1'], texto: 'seguro', ...over });
@@ -74,8 +74,14 @@ describe('desdeDetectado', () => {
   const g = (comentario: string) => groupAnnualPayments(cats, [mov('t', '2026-05-10', 50, { comentario, divisa: 'USD' })])[0];
   it('copia fecha, importe, divisa y subcategoría, y deja solo las palabras estables', () => {
     expect(desdeDetectado(g('Póliza AUTO 2026 REF#123 12/03'))).toMatchObject({
-      clase: 'pago', ancla: 'fija', fecha: '2027-05-10', cada_meses: 12, importe: 50, divisa: 'USD', categoria_ids: ['s1'], texto: 'poliza auto ref', concepto: 'Póliza AUTO 2026 REF#123 12/03',
+      clase: 'pago', ancla: 'fija', fecha: '2027-05-10', cada_meses: 12, importe: 50, divisa: 'USD', categoria_ids: ['s1'], texto: 'poliza auto', concepto: 'Póliza AUTO 2026 REF#123 12/03',
     });
+  });
+  it('ignora lo que queda fuera del corte y lo que cambia de un año a otro', () => {
+    expect(desdeDetectado(g('SEGURO AUTO GRUPO NACIONAL PROVINCIAL FOLIO EFGH')).texto).toBe('seguro auto grupo nacional');
+    const dos = groupAnnualPayments(cats, [mov('t', '2025-05-10', 50, { comentario: 'SEGURO (AXA) 2025' }), mov('u', '2026-05-10', 50, { comentario: 'SEGURO AXA 2026' })]);
+    expect(dos).toHaveLength(1);
+    expect(desdeDetectado(dos[0]).texto).toBe('seguro axa');
   });
   it('sin palabras, sin texto', () => expect(desdeDetectado(g('12345')).texto).toBeNull());
   it('el vencimiento creado reclama el pago del que sale', () => {
@@ -96,4 +102,9 @@ describe('grupoDeVencimiento', () => {
     expect(grupoDeVencimiento(pago({ texto: 'poliza auto', categoria_ids: ['s9'] }), grupos)).toBeNull();
     expect(grupoDeVencimiento(pago({ texto: 'poliza auto', divisa: 'USD' }), grupos)).toBeNull();
   });
+});
+
+it('cierresPorFijar: lo que se cerró solo, para que editar no lo reabra', () => {
+  const d = datos([pago({ id: 'a' })], [mov('t', '2026-03-20', 1000, { comentario: 'SEGURO' }), mov('u', '2027-03-20', 1000, { comentario: 'SEGURO' })], [dec({ id: 'x', vencimiento_id: 'a', ocurrencia: '2026-03-31', tipo: 'vinculado', transaccion_id: 't' })]);
+  expect(cierresPorFijar('a', d.evaluacion)).toEqual([{ vencimiento_id: 'a', ocurrencia: '2027-03-31', tipo: 'vinculado', fecha_real: null, transaccion_id: 'u' }]);
 });

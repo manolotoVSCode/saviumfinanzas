@@ -87,13 +87,28 @@ export const groupAnnualPayments = (categories: Category[], transactions: Transa
 /** Un anual sin pagar deja de contar si venció más de estos días antes del corte de importación. */
 export const DIAS_ANUAL_VENCIDO = 30;
 
+/**
+ * Grupos que continúan con otro texto: un pago nuevo (sin historia), de la misma subcategoría y divisa, importe
+ * parecido y cerca de la fecha que tocaba. Si encaja con varios, no se sabe y siguen todos.
+ */
+const renombrados = (grupos: AnnualPaymentGroup[]): Set<string> => {
+  const salida = new Set<string>();
+  for (const n of grupos.filter(g => g.history.length === 1)) {
+    const viejos = grupos.filter(g => g.id !== n.id && g.categoryId === n.categoryId && g.divisa === n.divisa && g.lastDate < n.lastDate &&
+      Math.abs(n.lastAmount / g.lastAmount - 1) <= 0.35 && Math.abs(n.lastDate.getTime() - g.nextPayment.getTime()) <= 60 * 86_400_000);
+    if (viejos.length === 1) salida.add(viejos[0].id);
+  }
+  return salida;
+};
+
 /** Los que siguen contando: ni desactivados, ni cubiertos por un vencimiento, ni abandonados (p. ej. porque cambió su texto). */
 export const anualesVigentes = (
   grupos: AnnualPaymentGroup[], { inactivos, reclamados, now }: { inactivos: Set<string>; reclamados: Set<string>; now: Date },
 ): AnnualPaymentGroup[] => {
   const corte = finMesAnterior(now);
   const minimo = new Date(corte.getFullYear(), corte.getMonth(), corte.getDate() - DIAS_ANUAL_VENCIDO);
-  return grupos.filter(g => !inactivos.has(g.id) && !reclamados.has(g.lastId) && g.nextPayment >= minimo);
+  const otros = renombrados(grupos.filter(g => !reclamados.has(g.lastId)));
+  return grupos.filter(g => !inactivos.has(g.id) && !otros.has(g.id) && !reclamados.has(g.lastId) && g.nextPayment >= minimo);
 };
 
 /** Ids de pagos anuales marcados inactivos (localStorage, por dispositivo; lo escribe AnnualPaymentsTracker). */

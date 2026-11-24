@@ -20,6 +20,8 @@ export interface OcurrenciaEvaluada {
   importe: number | null;
   firme: boolean;
   importeCubierto: number | null;
+  /** Decisión que la cerró; null = se cerró sola o sigue abierta. */
+  decisionId: string | null;
 }
 
 export interface Evaluacion {
@@ -75,11 +77,32 @@ const enMargen = (v: Vencimiento, importe: number, referencia: number | null): b
 /** Ocurrencia de ancla fija en proceso. */
 interface Fija {
   c: Criterio; ocurrencia: string; fecha: string; historica: boolean; candidatos: Mov[];
-  dudosa: boolean; cubiertoPor: Mov | null; hechoEl: string | null; referencia: number | null; firme: boolean;
+  dudosa: boolean; cubiertoPor: Mov | null; hechoEl: string | null; referencia: number | null; firme: boolean; decisionId: string | null;
+  /** Ya hecha o en pausa: no se cierra, pero el movimiento que le toca no debe cerrar otra. */
+  muda: boolean;
+  absorbido: Mov | null;
 }
 
 const permutaciones = (n: number): number[][] =>
   n === 0 ? [[]] : permutaciones(n - 1).flatMap(p => Array.from({ length: n }, (_, i) => [...p.slice(0, i), n - 1, ...p.slice(i)]));
+
+/** Decisiones de cierre por ocurrencia. Si cambió la fecha del vencimiento, valen para la más cercana; las demás quedan sueltas. */
+const repartirDecisiones = (v: Vencimiento, fechas: string[], cierres: Decision[]): { porOcurrencia: Map<string, Decision>; sueltas: Decision[] } => {
+  const porOcurrencia = new Map<string, Decision>();
+  const sueltas: Decision[] = [];
+  const resto = cierres.filter(d => {
+    if (!fechas.includes(d.ocurrencia) || porOcurrencia.has(d.ocurrencia)) return true;
+    porOcurrencia.set(d.ocurrencia, d);
+    return false;
+  });
+  for (const d of resto.sort((a, b) => a.ocurrencia.localeCompare(b.ocurrencia) || a.id.localeCompare(b.id))) {
+    const cerca = fechas.reduce((m, f) => (Math.abs(diasEntre(f, d.ocurrencia)) < Math.abs(diasEntre(m, d.ocurrencia)) ? f : m));
+    const limite = v.cada_meses ? Math.floor((v.cada_meses * 30) / 2) : REGLAS.diasDespues;
+    if (porOcurrencia.has(cerca) || Math.abs(diasEntre(cerca, d.ocurrencia)) > limite) sueltas.push(d);
+    else porOcurrencia.set(cerca, d);
+  }
+  return { porOcurrencia, sueltas };
+};
 
 /** Único reparto óptimo entre ocurrencias y movimientos; null si no lo hay o hay empate. */
 const repartir = (ocs: Fija[], movs: Mov[]): Mov[] | null => {
@@ -107,7 +130,6 @@ export const evaluarVencimientos = ({ vencimientos, decisiones, lecturas, transa
   const corte = toFechaISO(finMesAnterior(now));
   const criterios = [...vencimientos].sort((a, b) => a.id.localeCompare(b.id)).map(criterio);
   const noArchivados = criterios.filter(c => !c.v.archivado);
-  const activos = noArchivados.filter(c => c.v.activa);
   const vigiladas = new Set(vencimientos.flatMap(v => v.categoria_ids));
   const vinculadosPorUsuario = new Set(decisiones.filter(d => d.tipo === 'vinculado').map(d => d.transaccion_id));
 
@@ -138,27 +160,36 @@ export const evaluarVencimientos = ({ vencimientos, decisiones, lecturas, transa
   };
 
   // --- Ancla fija -------------------------------------------------------------------------------
-  const flotantes = activos.filter(c => c.v.ancla === 'ultima_vez');
+  const flotantes = noArchivados.filter(c => c.v.ancla === 'ultima_vez');
   const fijas: Fija[] = [];
-  for (const c of activos.filter(x => x.v.ancla === 'fija')) {
+  const salida: OcurrenciaEvaluada[] = [];
+  for (const c of noArchivados.filter(x => x.v.ancla === 'fija')) {
     const { v } = c;
     const fechas = ocurrenciasFijas(v, hasta);
     const citada = v.cita === null ? null : fechas.filter(f => f >= v.fecha)
       .reduce<string | null>((m, f) => (m === null || Math.abs(diasEntre(f, v.cita!)) < Math.abs(diasEntre(m, v.cita!)) ? f : m), null);
-    const propias = decDe(v.id);
+    const { porOcurrencia, sueltas } = repartirDecisiones(v, fechas, decDe(v.id).filter(d => d.tipo === 'hecho' || (d.tipo === 'vinculado' && movPorId.has(d.transaccion_id ?? ''))));
     const usados = new Set<string>();
     for (const ocurrencia of fechas) {
       const conCita = ocurrencia === citada;
-      const cierre = propias.find(d => d.ocurrencia === ocurrencia && (d.tipo === 'hecho' || (d.tipo === 'vinculado' && movPorId.has(d.transaccion_id ?? ''))));
+      const cierre = porOcurrencia.get(ocurrencia);
       const w = ventana(v, ocurrencia);
       const desde = conCita && sumarDias(v.cita!, -30) < w.desde ? sumarDias(v.cita!, -30) : w.desde;
       const fin = conCita && sumarDias(v.cita!, 30) > w.hasta! ? sumarDias(v.cita!, 30) : w.hasta!;
-      const candidatos = cierre ? [] : movs.filter(m => m.fecha >= desde && m.fecha <= fin && !usados.has(m.id) && !vinculados.has(m.id) && coincide(c, m) && !rechazado(c, m));
+      const candidatos = cierre?.tipo === 'vinculado' ? [] : movs.filter(m => m.fecha >= desde && m.fecha <= fin && !usados.has(m.id) && !vinculados.has(m.id) && coincide(c, m) && !rechazado(c, m));
       candidatos.forEach(m => usados.add(m.id));
       fijas.push({
         c, ocurrencia, fecha: conCita ? v.cita! : ocurrencia, historica: ocurrencia < v.fecha, candidatos, dudosa: false,
         cubiertoPor: cierre?.tipo === 'vinculado' ? movPorId.get(cierre.transaccion_id!)! : null,
-        hechoEl: cierre?.tipo === 'hecho' ? cierre.fecha_real ?? ocurrencia : null, referencia: null, firme: false,
+        hechoEl: cierre?.tipo === 'hecho' ? cierre.fecha_real ?? ocurrencia : null, referencia: null, firme: false, decisionId: cierre?.id ?? null,
+        muda: cierre?.tipo === 'hecho' || !v.activa, absorbido: null,
+      });
+    }
+    if (v.activa) for (const d of sueltas) {
+      const m = d.tipo === 'vinculado' ? movPorId.get(d.transaccion_id!)! : null;
+      salida.push({
+        vencimientoId: v.id, ocurrencia: d.ocurrencia, fecha: d.ocurrencia, estado: 'cubierto', candidatos: [], cubiertoPor: m?.id ?? null,
+        hechoEl: m ? null : d.fecha_real ?? d.ocurrencia, importe: null, firme: false, importeCubierto: m ? importeDe(v, m) : null, decisionId: d.id,
       });
     }
   }
@@ -186,8 +217,8 @@ export const evaluarVencimientos = ({ vencimientos, decisiones, lecturas, transa
     .sort((a, b) => a[0].ocurrencia.localeCompare(b[0].ocurrencia) || a[0].c.v.id.localeCompare(b[0].c.v.id));
 
   const cubiertas = new Map<string, { ocurrencia: string; importe: number }[]>();
-  const anotar = (o: Fija) => cubiertas.set(o.c.v.id, [...(cubiertas.get(o.c.v.id) ?? []), { ocurrencia: o.ocurrencia, importe: importeDe(o.c.v, o.cubiertoPor!) }]);
-  for (const o of fijas) if (o.cubiertoPor) anotar(o);
+  const anotar = (o: Fija, m: Mov) => cubiertas.set(o.c.v.id, [...(cubiertas.get(o.c.v.id) ?? []), { ocurrencia: o.ocurrencia, importe: importeDe(o.c.v, m) }]);
+  for (const o of fijas) if (o.cubiertoPor) anotar(o, o.cubiertoPor);
   const ponerReferencia = (o: Fija) => {
     const { v } = o.c;
     o.firme = v.importe !== null && v.importe_de === o.ocurrencia;
@@ -201,37 +232,50 @@ export const evaluarVencimientos = ({ vencimientos, decisiones, lecturas, transa
     const suyos = [...new Set(pendientes.flatMap(o => o.candidatos))].sort(porFechaId);
     const reparto = suyos.some(compartido) || !pendientes.every(o => puedeCerrar(o.c, noArchivados)) ? null : repartir(pendientes, suyos);
     pendientes.forEach((o, i) => {
-      if (reparto) { o.cubiertoPor = reparto[i]; anotar(o); } else o.dudosa = true;
+      if (reparto) {
+        if (o.muda) o.absorbido = reparto[i]; else o.cubiertoPor = reparto[i];
+        anotar(o, reparto[i]);
+      } else o.dudosa = !o.muda;
     });
     suyos.forEach(m => reclamados.add(m.id));
   }
   fijas.forEach(ponerReferencia);
 
-  const salida: OcurrenciaEvaluada[] = fijas
-    .filter(o => !o.historica || o.cubiertoPor || o.hechoEl)
-    .map(o => ({
+  // Un activo archivado no compite, pero los pagos que le tocarían tampoco son anuales detectados.
+  for (const c of criterios) {
+    if (!c.v.archivado || c.v.ancla !== 'fija') continue;
+    for (const o of ocurrenciasFijas(c.v, hasta)) {
+      const w = ventana(c.v, o);
+      for (const m of movs) if (m.fecha >= w.desde && m.fecha <= w.hasta! && !gruposDe.has(m.id) && coincide(c, m) && !rechazado(c, m)) reclamados.add(m.id);
+    }
+  }
+
+  salida.push(...fijas
+    .filter(o => o.c.v.activa && (!o.historica || o.cubiertoPor || o.hechoEl))
+    .map((o): OcurrenciaEvaluada => ({
       vencimientoId: o.c.v.id, ocurrencia: o.ocurrencia, fecha: o.fecha,
       estado: o.cubiertoPor || o.hechoEl ? 'cubierto' : o.dudosa ? 'por_confirmar' : estado(o.c.v, o.fecha),
       candidatos: o.dudosa ? o.candidatos.map(m => m.id) : [],
       cubiertoPor: o.cubiertoPor?.id ?? null, hechoEl: o.hechoEl, importe: o.referencia, firme: o.firme,
-      importeCubierto: o.cubiertoPor ? importeDe(o.c.v, o.cubiertoPor) : null,
-    }));
+      importeCubierto: o.cubiertoPor ?? o.absorbido ? importeDe(o.c.v, (o.cubiertoPor ?? o.absorbido)!) : null, decisionId: o.decisionId,
+    })));
 
   // --- Última vez (mantenimiento): se recorre la historia en orden ------------------------------
-  interface Viva { c: Criterio; ultima: { fecha: string; km: number | null }; dudosos: Mov[]; ultimoImporte: number | null }
-  const vivas: Viva[] = flotantes.map(c => ({ c, ultima: { fecha: c.v.fecha, km: c.v.ultimo_km }, dudosos: [], ultimoImporte: null }));
+  interface Viva { c: Criterio; ultima: { fecha: string; km: number | null }; dudosos: Mov[]; ultimoImporte: number | null; hechos: string[] }
+  const vivas: Viva[] = flotantes.map(c => ({ c, ultima: { fecha: c.v.fecha, km: c.v.ultimo_km }, dudosos: [], ultimoImporte: null, hechos: [] }));
   const abierta = (x: Viva): { ocurrencia: string; fecha: string } | null => {
     const ocurrencia = proximaPorUltimaVez(x.c.v, x.ultima, lecturas);
     const cita = x.c.v.cita !== null && x.c.v.cita > x.ultima.fecha ? x.c.v.cita : null;
     if (!ocurrencia) return cita ? { ocurrencia: cita, fecha: cita } : null;
     return { ocurrencia, fecha: cita ?? ocurrencia };
   };
-  const cubrir = (x: Viva, clave: string, fecha: string, m: Mov | null) => {
+  const cubrir = (x: Viva, clave: string, fecha: string, m: Mov | null, decisionId: string | null) => {
     const referencia = x.ultimoImporte ?? x.c.v.importe;
-    salida.push({
+    if (x.c.v.activa) salida.push({
       vencimientoId: x.c.v.id, ocurrencia: clave, fecha, estado: 'cubierto', candidatos: [], cubiertoPor: m?.id ?? null, hechoEl: m ? null : fecha,
-      importe: referencia, firme: false, importeCubierto: m ? importeDe(x.c.v, m) : null,
+      importe: referencia, firme: false, importeCubierto: m ? importeDe(x.c.v, m) : null, decisionId,
     });
+    if (!m) x.hechos.push(fecha);
     if (m) { x.ultimoImporte = importeDe(x.c.v, m); reclamados.add(m.id); }
     if (fecha >= x.ultima.fecha) x.ultima = { fecha, km: null };
     x.dudosos = [];
@@ -242,7 +286,7 @@ export const evaluarVencimientos = ({ vencimientos, decisiones, lecturas, transa
     const m = d.tipo === 'vinculado' ? movPorId.get(d.transaccion_id ?? '') : undefined;
     if (d.tipo === 'rechazado' || (d.tipo === 'vinculado' && !m)) continue;
     const fecha = m?.fecha ?? d.fecha_real ?? d.ocurrencia;
-    eventos.push({ fecha, orden: 0, id: d.id, hacer: () => cubrir(x, d.ocurrencia, fecha, m ?? null) });
+    eventos.push({ fecha, orden: 0, id: d.id, hacer: () => cubrir(x, d.ocurrencia, fecha, m ?? null, d.id) });
   }
   for (const m of movs) {
     if (vinculados.has(m.id)) continue;
@@ -253,11 +297,24 @@ export const evaluarVencimientos = ({ vencimientos, decisiones, lecturas, transa
           const a = abierta(x);
           return a !== null && m.fecha >= ventana(x.c.v, a.fecha, x.ultima.fecha).desde;
         });
-        if (encajan.length === 0) return;
+        // El cargo de algo ya marcado como hecho llega días después: no debe cerrar otra tarea.
+        const deHechos = vivas.filter(x => !encajan.includes(x) && m.fecha >= x.c.v.created_at.slice(0, 10) && coincide(x.c, m) && !rechazado(x.c, m) &&
+          x.hechos.some(h => m.fecha >= sumarDias(h, -REGLAS.diasHechoAntes) && m.fecha <= sumarDias(h, REGLAS.diasHechoDespues)));
+        if (encajan.length + deHechos.length === 0) return;
+        if (encajan.length === 0) {
+          reclamados.add(m.id);
+          if (deHechos.length === 1) deHechos[0].hechos = [];
+          return;
+        }
         const x = encajan[0];
+        if (encajan.length === 1 && deHechos.length === 0 && !x.c.v.activa) {
+          reclamados.add(m.id);
+          x.ultima = { fecha: m.fecha, km: null };
+          return;
+        }
         const deOtroActivo = noArchivados.some(o => o.v.ancla === 'ultima_vez' && o.v.activo_id !== x.c.v.activo_id && coincide(o, m) && !rechazado(o, m));
-        const solo = encajan.length === 1 && x.dudosos.length === 0 && !gruposDe.has(m.id) && !deOtroActivo && puedeCerrar(x.c, noArchivados);
-        if (solo && enMargen(x.c.v, importeDe(x.c.v, m), x.ultimoImporte ?? x.c.v.importe)) cubrir(x, abierta(x)!.ocurrencia, m.fecha, m);
+        const solo = encajan.length === 1 && deHechos.length === 0 && x.dudosos.length === 0 && !gruposDe.has(m.id) && !deOtroActivo && puedeCerrar(x.c, noArchivados);
+        if (solo && enMargen(x.c.v, importeDe(x.c.v, m), x.ultimoImporte ?? x.c.v.importe)) cubrir(x, abierta(x)!.ocurrencia, m.fecha, m, null);
         else { encajan.forEach(y => y.dudosos.push(m)); reclamados.add(m.id); }
       },
     });
@@ -265,10 +322,10 @@ export const evaluarVencimientos = ({ vencimientos, decisiones, lecturas, transa
   eventos.sort((a, b) => a.fecha.localeCompare(b.fecha) || a.orden - b.orden || a.id.localeCompare(b.id)).forEach(e => e.hacer());
   for (const x of vivas) {
     const a = abierta(x);
-    if (!a) continue;
+    if (!a || !x.c.v.activa) continue;
     salida.push({
       vencimientoId: x.c.v.id, ...a, estado: x.dudosos.length > 0 ? 'por_confirmar' : estado(x.c.v, a.fecha), candidatos: x.dudosos.map(m => m.id),
-      cubiertoPor: null, hechoEl: null, importe: x.ultimoImporte ?? x.c.v.importe, firme: false, importeCubierto: null,
+      cubiertoPor: null, hechoEl: null, importe: x.ultimoImporte ?? x.c.v.importe, firme: false, importeCubierto: null, decisionId: null,
     });
   }
 

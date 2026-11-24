@@ -20,12 +20,6 @@ export const TABLAS_RESPALDO = [
   { nombre: 'classification_rules', clave: 'id' },
   { nombre: 'subscription_services', clave: 'id' },
   { nombre: 'transacciones', clave: 'id' },
-  { nombre: 'activos', clave: 'id' },
-  { nombre: 'activo_kilometrajes', clave: 'id' },
-  { nombre: 'activo_reglas', clave: 'id' },
-  { nombre: 'vencimientos', clave: 'id' },
-  { nombre: 'vencimiento_decisiones', clave: 'id' },
-  { nombre: 'anuales_inactivos', clave: 'id' },
   { nombre: 'transaction_pendings', clave: 'id' },
   { nombre: 'checklist_items', clave: 'id' },
   { nombre: 'provisiones_cxp', clave: 'id' },
@@ -33,6 +27,12 @@ export const TABLAS_RESPALDO = [
   { nombre: 'alert_dismissals', clave: 'id' },
   { nombre: 'contactos_alerta', clave: 'id' },
   { nombre: 'informacion_familia', clave: 'user_id' },
+  { nombre: 'activos', clave: 'id' },
+  { nombre: 'activo_kilometrajes', clave: 'id' },
+  { nombre: 'activo_reglas', clave: 'id' },
+  { nombre: 'vencimientos', clave: 'id' },
+  { nombre: 'vencimiento_decisiones', clave: 'id' },
+  { nombre: 'anuales_inactivos', clave: 'user_id,grupo_id' },
 ] as const;
 
 /** Tablas con datos que no deben viajar en un archivo sin cifrar o que no son de la cuenta. */

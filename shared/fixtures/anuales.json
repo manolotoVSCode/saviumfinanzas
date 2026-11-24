@@ -39,5 +39,49 @@
     { "nombre": "vence a 31 días del corte: conserva hasta 30", "inactivos": [], "reclamados": [], "esperado": ["seg-seguro b", "seg-seguro a", "seg-seguro d"] },
     { "nombre": "sin inactivos ni reclamados", "inactivos": ["seg-seguro d"], "reclamados": ["a2"], "esperado": ["seg-seguro b"] },
     { "nombre": "reclamar un pago viejo no oculta el grupo", "inactivos": [], "reclamados": ["a1"], "esperado": ["seg-seguro b", "seg-seguro a", "seg-seguro d"] }
+  ],
+  "renombrados": [
+    {
+      "nombre": "pagado con otro texto: el grupo viejo se retira",
+      "transacciones": [
+        { "id": "1", "fecha": "2025-09-10", "gasto": 1000, "divisa": "MXN", "subcategoriaId": "seg", "comentario": "SEGURO AXA" },
+        { "id": "2", "fecha": "2026-09-08", "gasto": 1100, "divisa": "MXN", "subcategoriaId": "seg", "comentario": "AXA SEGUROS" }
+      ],
+      "esperado": ["seg-axa seguros"]
+    },
+    {
+      "nombre": "otro seguro que ya existía no lo retira",
+      "transacciones": [
+        { "id": "1", "fecha": "2025-09-10", "gasto": 1000, "divisa": "MXN", "subcategoriaId": "seg", "comentario": "SEGURO B" },
+        { "id": "2", "fecha": "2025-09-01", "gasto": 1000, "divisa": "MXN", "subcategoriaId": "seg", "comentario": "SEGURO A" },
+        { "id": "3", "fecha": "2026-09-01", "gasto": 1000, "divisa": "MXN", "subcategoriaId": "seg", "comentario": "SEGURO A" }
+      ],
+      "esperado": ["seg-seguro b", "seg-seguro a"]
+    },
+    {
+      "nombre": "importe distinto no lo retira",
+      "transacciones": [
+        { "id": "1", "fecha": "2025-09-10", "gasto": 1000, "divisa": "MXN", "subcategoriaId": "seg", "comentario": "SEGURO AXA" },
+        { "id": "2", "fecha": "2026-09-08", "gasto": 1400, "divisa": "MXN", "subcategoriaId": "seg", "comentario": "OTRO" }
+      ],
+      "esperado": ["seg-seguro axa", "seg-otro"]
+    },
+    {
+      "nombre": "a más de 60 días no lo retira",
+      "transacciones": [
+        { "id": "1", "fecha": "2025-09-10", "gasto": 1000, "divisa": "MXN", "subcategoriaId": "seg", "comentario": "SEGURO AXA" },
+        { "id": "2", "fecha": "2026-07-11", "gasto": 1000, "divisa": "MXN", "subcategoriaId": "seg", "comentario": "OTRO" }
+      ],
+      "esperado": ["seg-seguro axa", "seg-otro"]
+    },
+    {
+      "nombre": "un mismo pago nuevo retira como mucho a uno",
+      "transacciones": [
+        { "id": "1", "fecha": "2025-09-10", "gasto": 1000, "divisa": "MXN", "subcategoriaId": "seg", "comentario": "SEGURO A" },
+        { "id": "2", "fecha": "2025-09-12", "gasto": 1000, "divisa": "MXN", "subcategoriaId": "seg", "comentario": "SEGURO B" },
+        { "id": "3", "fecha": "2026-09-11", "gasto": 1000, "divisa": "MXN", "subcategoriaId": "seg", "comentario": "NUEVO" }
+      ],
+      "esperado": ["seg-seguro a", "seg-seguro b", "seg-nuevo"]
+    }
   ]
 }

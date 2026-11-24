@@ -62,6 +62,9 @@ export const REGLAS = {
   mantenimientoMin: 0.5,
   mantenimientoMax: 2,
   gemelosMax: 6,
+  /** Un cargo hasta estos días antes o después de un «hecho» puede ser el mismo mantenimiento. */
+  diasHechoAntes: 15,
+  diasHechoDespues: 30,
   diasRitmo: 90,
   subida: 1.01,
 } as const;

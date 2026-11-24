@@ -35,24 +35,38 @@ const finVentana = (v: Pick<Vencimiento, 'fecha' | 'cada_meses'>, i: number) => 
   return sumarDias(o, Math.min(REGLAS.diasDespues, semiperiodo(o, sumarMesesISO(v.fecha, v.cada_meses! * (i + 1)))));
 };
 
+/** Fecha de pronto pago de una ocurrencia; la de periodos siguientes se traslada y queda por revisar. */
+export const prontoPago = (
+  v: Pick<Vencimiento, 'pronto_pago' | 'pronto_pago_de' | 'cada_meses'>, ocurrencia: string,
+): { fecha: string; porRevisar: boolean } | null => {
+  if (!v.pronto_pago || !v.pronto_pago_de) return null;
+  if (v.pronto_pago_de === ocurrencia) return { fecha: v.pronto_pago, porRevisar: false };
+  if (!v.cada_meses || ocurrencia < v.pronto_pago_de) return null;
+  const meses = (Number(ocurrencia.slice(0, 4)) - Number(v.pronto_pago_de.slice(0, 4))) * 12 + Number(ocurrencia.slice(5, 7)) - Number(v.pronto_pago_de.slice(5, 7));
+  return { fecha: sumarMesesISO(v.pronto_pago, meses), porRevisar: true };
+};
+
 /**
  * Días en que un movimiento puede cubrir la ocurrencia, ambos incluidos. Las de ocurrencias seguidas no se
- * solapan: lo que chocaría es de la anterior. `ultima` es obligatoria en mantenimiento.
+ * solapan: lo que chocaría es de la anterior. Con pronto pago se abre antes de su fecha. `ultima` es obligatoria en
+ * mantenimiento.
  */
 export const ventana = (
-  v: Pick<Vencimiento, 'fecha' | 'cada_meses' | 'ancla'>, ocurrencia: string, ultima?: string,
+  v: Pick<Vencimiento, 'fecha' | 'cada_meses' | 'ancla' | 'pronto_pago' | 'pronto_pago_de'>, ocurrencia: string, ultima?: string,
 ): { desde: string; hasta: string | null } => {
   if (v.ancla === 'ultima_vez') {
     const base = ultima ?? v.fecha;
     const antes = v.cada_meses ? Math.min(REGLAS.diasAntesMantenimiento, semiperiodo(base, sumarMesesISO(base, v.cada_meses))) : REGLAS.diasAntesMantenimiento;
     return { desde: mayor(sumarDias(ocurrencia, -antes), sumarDias(base, REGLAS.diasTrasUltimaVez)), hasta: null };
   }
-  if (!v.cada_meses) return { desde: sumarDias(ocurrencia, -REGLAS.diasAntes), hasta: sumarDias(ocurrencia, REGLAS.diasDespues) };
+  const pronto = prontoPago(v, ocurrencia)?.fecha;
+  const abrir = (desde: string) => (pronto && sumarDias(pronto, -REGLAS.diasAntes) < desde ? sumarDias(pronto, -REGLAS.diasAntes) : desde);
+  if (!v.cada_meses) return { desde: abrir(sumarDias(ocurrencia, -REGLAS.diasAntes)), hasta: sumarDias(ocurrencia, REGLAS.diasDespues) };
   const meses = (Number(ocurrencia.slice(0, 4)) - Number(v.fecha.slice(0, 4))) * 12 + Number(ocurrencia.slice(5, 7)) - Number(v.fecha.slice(5, 7));
   const i = Math.round(meses / v.cada_meses);
   const semi = semiperiodo(ocurrencia, sumarMesesISO(v.fecha, v.cada_meses * (i + 1)));
   return {
-    desde: mayor(sumarDias(ocurrencia, -Math.min(REGLAS.diasAntes, semi)), sumarDias(finVentana(v, i - 1), 1)),
+    desde: mayor(abrir(sumarDias(ocurrencia, -Math.min(REGLAS.diasAntes, semi))), sumarDias(finVentana(v, i - 1), 1)),
     hasta: finVentana(v, i),
   };
 };

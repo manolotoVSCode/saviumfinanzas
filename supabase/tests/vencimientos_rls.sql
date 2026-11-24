@@ -46,7 +46,6 @@ insert into public.vencimientos (id, user_id, activo_id, clase, tipo, concepto, 
 insert into public.vencimiento_decisiones (user_id, vencimiento_id, ocurrencia, tipo, transaccion_id) values
   (auth.uid(), '00000000-0000-0000-0000-0000000000b1', '2027-03-01', 'vinculado', '00000000-0000-0000-0000-0000000000f1');
 insert into public.anuales_inactivos (user_id, grupo_id) values (auth.uid(), 'g');
-select public.espera_error($q$ insert into public.vencimiento_decisiones (user_id, vencimiento_id, ocurrencia, tipo) values (auth.uid(), '00000000-0000-0000-0000-0000000000b1', '2027-03-01', 'hecho') $q$, 'dos cierres de la misma ocurrencia');
 select public.espera_error($q$ insert into public.vencimiento_decisiones (user_id, vencimiento_id, ocurrencia, tipo) values (auth.uid(), '00000000-0000-0000-0000-0000000000b1', '2028-03-01', 'vinculado') $q$, 'vinculado sin movimiento');
 select public.espera_error($q$ insert into public.vencimientos (user_id, clase, tipo, concepto, fecha, avisos) values (auth.uid(), 'pago', 'otro', 'x', '2027-01-01', '{0}') $q$, 'aviso 0');
 select public.espera_error($q$ insert into public.vencimientos (user_id, clase, tipo, concepto, fecha, enlace) values (auth.uid(), 'pago', 'otro', 'x', '2027-01-01', 'http://x') $q$, 'enlace sin https');

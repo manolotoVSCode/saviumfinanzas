@@ -122,8 +122,8 @@ describe('compartido entre grupos', () => {
     const r = evaluar([seguro({ id: 'a' }), seguro({ id: 'b', texto: '2027' })], [cargo('t', '2027-03-20', 1000)]);
     expect([est(r, '2027-03-31', 'a')?.estado, est(r, '2027-03-31', 'b')?.estado]).toEqual(['por_confirmar', 'por_confirmar']);
   });
-  it('uno en pausa o archivado no compite, pero su movimiento sigue reclamado', () => {
-    const r = evaluar([seguro({ id: 'a' }), seguro({ id: 'b', texto: '2027', activa: false }), seguro({ id: 'c', texto: 'viejo', archivado: true })],
+  it('uno archivado no compite, pero su movimiento sigue reclamado', () => {
+    const r = evaluar([seguro({ id: 'a' }), seguro({ id: 'b', texto: '2027', archivado: true }), seguro({ id: 'c', texto: 'viejo', archivado: true })],
       [cargo('t', '2027-03-20', 1000), cargo('u', '2025-01-05', 70, 'VIEJO')]);
     expect(est(r, '2027-03-31', 'a')?.estado).toBe('cubierto');
     expect(r.ocurrencias.every(x => x.vencimientoId === 'a')).toBe(true);
@@ -278,6 +278,82 @@ it('el orden de entrada no cambia el resultado', () => {
   const ts = [cargo('t1', '2027-03-20', 480), cargo('t2', '2027-03-20', 460), cargo('t3', '2026-03-20', 455, 'SEGURO'), cargo('t4', '2026-03-20', 470, 'SEGURO')];
   const plano = (r: ReturnType<typeof evaluar>) => JSON.stringify([r.ocurrencias, [...r.reclamados].sort()]);
   expect(plano(evaluar([...vs].reverse(), [...ts].reverse()))).toBe(plano(evaluar(vs, ts)));
+});
+
+describe('ya pagado y luego importado (revisión 1 y 2)', () => {
+  const par = () => [seguro({ id: 'a' }), seguro({ id: 'b' })];
+  const hechoA = dec({ vencimiento_id: 'a', fecha_real: '2027-03-18' });
+  it('el cargo de un «ya lo pagué» no cierra a su gemelo', () => {
+    const r = evaluar(par(), [cargo('t', '2027-03-20', 1000)], { decisiones: [hechoA] });
+    expect(est(r, '2027-03-31', 'b')).toMatchObject({ estado: 'por_confirmar', candidatos: ['t'] });
+  });
+  it('con los dos cargos y reparto único, se cierra el que faltaba', () => {
+    const r = evaluar([seguro({ id: 'a', importe: 500 }), seguro({ id: 'b', importe: 600 })], [cargo('t', '2027-03-20', 500), cargo('u', '2027-03-20', 600)], { decisiones: [hechoA] });
+    expect(est(r, '2027-03-31', 'b')).toMatchObject({ estado: 'cubierto', cubiertoPor: 'u' });
+    expect(est(r, '2027-03-31', 'a')).toMatchObject({ estado: 'cubierto', hechoEl: '2027-03-18', cubiertoPor: null, importeCubierto: 500 });
+  });
+  it('ni cierra a otro grupo', () => {
+    const r = evaluar([seguro({ id: 'a' }), seguro({ id: 'b', texto: '2027' })], [cargo('t', '2027-03-20', 1000)], { decisiones: [hechoA] });
+    expect(est(r, '2027-03-31', 'b')?.estado).toBe('por_confirmar');
+  });
+  it('rechazarlo en el gemelo lo deja en el ya pagado, con su importe como referencia', () => {
+    const r = evaluar(par(), [cargo('t', '2027-03-20', 1200)], { decisiones: [hechoA, dec({ id: 'x', vencimiento_id: 'b', tipo: 'rechazado', transaccion_id: 't' })] });
+    expect(est(r, '2027-03-31', 'b')?.estado).toBe('vencido');
+    expect(est(r, '2028-03-31', 'a')?.importe).toBe(1200);
+  });
+  it('un gemelo en pausa también compite; uno archivado no', () => {
+    const t = [cargo('t', '2027-03-20', 1000)];
+    expect(est(evaluar([seguro({ id: 'a', activa: false }), seguro({ id: 'b' })], t), '2027-03-31', 'b')?.estado).toBe('por_confirmar');
+    expect(est(evaluar([seguro({ id: 'a', archivado: true }), seguro({ id: 'b' })], t), '2027-03-31', 'b')?.estado).toBe('cubierto');
+  });
+  it.each([['hecho', {}, [dec({ fecha_real: '2027-03-18' })]], ['en pausa', { activa: false }, []], ['archivado', { archivado: true }, []]])('sin texto y %s: reclama su pago', (_n, over, decisiones) => {
+    expect(evaluar([seguro({ texto: null, ...over })], [cargo('t', '2027-03-20', 1000, 'LO QUE SEA')], { decisiones: decisiones as Decision[] }).reclamados.has('t')).toBe(true);
+  });
+  it('en mantenimiento, el cargo de una tarea hecha no cierra otra', () => {
+    const tarea = (id: string) => venc({ id, clase: 'mantenimiento', ancla: 'ultima_vez', activo_id: 'coche', fecha: '2026-03-01', cada_meses: 12, importe: 4000, texto: 'taller', categoria_ids: ['s1'], created_at: '2026-03-01T00:00:00Z' });
+    const r = evaluar([tarea('a'), tarea('b')], [cargo('t', '2027-03-12', 4000, 'TALLER')], { decisiones: [dec({ vencimiento_id: 'a', ocurrencia: '2027-03-01', fecha_real: '2027-03-10' })] });
+    expect(r.ocurrencias.find(o => o.vencimientoId === 'b')).toMatchObject({ estado: 'por_confirmar', candidatos: ['t'] });
+  });
+});
+
+describe('pronto pago (revisión 3)', () => {
+  const predial = (over = {}) => seguro({ texto: 'predial', pronto_pago: '2027-01-31', pronto_pago_de: '2027-03-31', ...over });
+  it('un pago antes del pronto pago cubre', () => {
+    expect(est(evaluar([predial()], [cargo('t', '2027-01-15', 1000, 'PREDIAL')]))?.estado).toBe('cubierto');
+  });
+  it('también el de periodos siguientes, trasladado', () => {
+    const v = predial({ fecha: '2026-03-31', pronto_pago: '2026-01-31', pronto_pago_de: '2026-03-31' });
+    expect(est(evaluar([v], [cargo('t', '2027-01-15', 1000, 'PREDIAL')]))?.estado).toBe('cubierto');
+  });
+  it('sin invadir la ventana anterior', () => {
+    expect(est(evaluar([predial({ pronto_pago: '2026-06-30' })], [cargo('t', '2026-07-20', 1000, 'PREDIAL')]))?.estado).toBe('vencido');
+  });
+  it('en un pago único', () => {
+    expect(est(evaluar([predial({ cada_meses: null })], [cargo('t', '2027-01-15', 1000, 'PREDIAL')]))?.estado).toBe('cubierto');
+  });
+});
+
+describe('editar después de decidir (revisión 4 y 8)', () => {
+  it('cambiar unos días la fecha conserva lo vinculado', () => {
+    const r = evaluar([seguro({ fecha: '2027-04-03' })], [cargo('t', '2027-03-20', 5000)], { decisiones: [dec({ tipo: 'vinculado', transaccion_id: 't' })] });
+    expect(est(r, '2027-04-03')).toMatchObject({ estado: 'cubierto', cubiertoPor: 't', decisionId: 'd' });
+  });
+  it('una decisión lejana no cubre la nueva, pero queda en el historial para deshacerla', () => {
+    const r = evaluar([seguro({ cada_meses: null, fecha: '2028-03-31', clase: 'documento' })], [], { decisiones: [dec({ fecha_real: '2027-03-30' })] });
+    expect(est(r, '2028-03-31')?.estado).toBe('proximo');
+    expect(est(r, '2027-03-31')).toMatchObject({ estado: 'cubierto', decisionId: 'd' });
+  });
+  it('si dos decisiones caen en la misma, manda la exacta', () => {
+    const r = evaluar([seguro()], [cargo('t', '2027-03-20', 5000)], { decisiones: [dec({ id: 'lejos', ocurrencia: '2027-03-25' }), dec({ id: 'exacta', tipo: 'vinculado', transaccion_id: 't' })] });
+    expect(est(r)).toMatchObject({ cubiertoPor: 't', decisionId: 'exacta' });
+  });
+  it('el importe firme de otro año no es referencia de los anteriores', () => {
+    const v = seguro({ importe: 1800, importe_de: '2028-03-31' });
+    const r = evaluar([v], [cargo('t0', '2026-03-20', 900), cargo('t', '2027-03-20', 1000)], { decisiones: [dec({ ocurrencia: '2026-03-31', tipo: 'vinculado', transaccion_id: 't0' })] });
+    expect(est(r)).toMatchObject({ estado: 'cubierto', cubiertoPor: 't' });
+    expect(est(r, '2028-03-31')).toMatchObject({ importe: 1800, firme: true });
+    expect(est(evaluar([v], [cargo('t', '2027-03-20', 1000)]))?.estado).toBe('por_confirmar');
+  });
 });
 
 describe('fixture compartido con la app iOS', () => {

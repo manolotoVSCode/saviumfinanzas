@@ -19,6 +19,8 @@ public struct Vencimiento: Codable, Sendable, Identifiable, Hashable {
     public let divisa: String
     public let categoriaIds: [String]
     public let texto: String?
+    public let prontoPago: String?
+    public let prontoPagoDe: String?
     public let activa: Bool
     public let archivado: Bool
     public let createdAt: String
@@ -26,6 +28,7 @@ public struct Vencimiento: Codable, Sendable, Identifiable, Hashable {
         case id, clase, concepto, ancla, fecha, cita, importe, divisa, texto, activa, archivado
         case activoId = "activo_id", cadaMeses = "cada_meses", cadaKm = "cada_km", ultimoKm = "ultimo_km"
         case importeDe = "importe_de", categoriaIds = "categoria_ids", createdAt = "created_at"
+        case prontoPago = "pronto_pago", prontoPagoDe = "pronto_pago_de"
     }
 }
 
@@ -72,6 +75,8 @@ public enum Vencimientos {
         public let importe: Double?
         public let firme: Bool
         public let importeCubierto: Double?
+        /// Decisión que la cerró; nil = se cerró sola o sigue abierta.
+        public let decisionId: String?
     }
 
     public struct Evaluacion: Sendable {
@@ -81,7 +86,7 @@ public enum Vencimientos {
 
     // Reglas de la spec (REGLAS en tipos.ts).
     static let diasAntes = 60, diasDespues = 120, diasAntesMantenimiento = 90, diasTrasUltimaVez = 30
-    static let mesesHistorico = 24, diasVencido = 90, gemelosMax = 6, diasRitmo = 90
+    static let mesesHistorico = 24, diasVencido = 90, gemelosMax = 6, diasRitmo = 90, diasHechoAntes = 15, diasHechoDespues = 30
 
     // MARK: Texto
 
@@ -124,17 +129,28 @@ public enum Vencimientos {
         return DiasISO.sumar(o, min(diasDespues, semi(o, DiasISO.sumarMeses(v.fecha, n * (i + 1)))))
     }
 
+    /// Fecha de pronto pago de una ocurrencia; la de periodos siguientes se traslada.
+    static func prontoPago(_ v: Vencimiento, _ ocurrencia: String) -> String? {
+        guard let pp = v.prontoPago, let de = v.prontoPagoDe else { return nil }
+        if de == ocurrencia { return pp }
+        guard v.cadaMeses != nil, ocurrencia >= de else { return nil }
+        let (a, b) = (DiasISO.partes(de), DiasISO.partes(ocurrencia))
+        return DiasISO.sumarMeses(pp, (b.y - a.y) * 12 + b.m - a.m)
+    }
+
     static func ventana(_ v: Vencimiento, _ ocurrencia: String, ultima: String? = nil) -> (desde: String, hasta: String?) {
         if v.ancla == "ultima_vez" {
             let base = ultima ?? v.fecha
             let antes = v.cadaMeses.map { min(diasAntesMantenimiento, semi(base, DiasISO.sumarMeses(base, $0))) } ?? diasAntesMantenimiento
             return (max(DiasISO.sumar(ocurrencia, -antes), DiasISO.sumar(base, diasTrasUltimaVez)), nil)
         }
-        guard let n = v.cadaMeses else { return (DiasISO.sumar(ocurrencia, -diasAntes), DiasISO.sumar(ocurrencia, diasDespues)) }
+        let pronto = prontoPago(v, ocurrencia).map { DiasISO.sumar($0, -diasAntes) }
+        func abrir(_ desde: String) -> String { pronto.map { min($0, desde) } ?? desde }
+        guard let n = v.cadaMeses else { return (abrir(DiasISO.sumar(ocurrencia, -diasAntes)), DiasISO.sumar(ocurrencia, diasDespues)) }
         let (a, b) = (DiasISO.partes(v.fecha), DiasISO.partes(ocurrencia))
         let i = Int((Double((b.y - a.y) * 12 + b.m - a.m) / Double(n)).rounded())
         let s = semi(ocurrencia, DiasISO.sumarMeses(v.fecha, n * (i + 1)))
-        return (max(DiasISO.sumar(ocurrencia, -min(diasAntes, s)), DiasISO.sumar(finVentana(v, n, i - 1), 1)), finVentana(v, n, i))
+        return (max(abrir(DiasISO.sumar(ocurrencia, -min(diasAntes, s))), DiasISO.sumar(finVentana(v, n, i - 1), 1)), finVentana(v, n, i))
     }
 
     static func ritmo(_ o: [LecturaKm]) -> Double? {
@@ -207,25 +223,47 @@ public enum Vencimientos {
     }
 
     private final class Fija {
-        let c: Criterio, ocurrencia: String, fecha: String, historica: Bool, candidatos: [Mov], hechoEl: String?
+        let c: Criterio, ocurrencia: String, fecha: String, historica: Bool, candidatos: [Mov], hechoEl: String?, decisionId: String?
+        /// Ya hecha o en pausa: no se cierra, pero el movimiento que le toca no debe cerrar otra.
+        let muda: Bool
+        var absorbido: Mov?
         var dudosa = false, cubiertoPor: Mov?, referencia: Double?, firme = false
         var padre: Fija?
-        init(c: Criterio, ocurrencia: String, fecha: String, historica: Bool, candidatos: [Mov], cubiertoPor: Mov?, hechoEl: String?) {
+        init(c: Criterio, ocurrencia: String, fecha: String, historica: Bool, candidatos: [Mov], cubiertoPor: Mov?, hechoEl: String?, decisionId: String?, muda: Bool) {
             self.c = c; self.ocurrencia = ocurrencia; self.fecha = fecha; self.historica = historica
             self.candidatos = candidatos; self.cubiertoPor = cubiertoPor; self.hechoEl = hechoEl
+            self.decisionId = decisionId; self.muda = muda
         }
         var raiz: Fija { var r = self; while let p = r.padre { r = p }; return r }
     }
 
     private final class Viva {
         let c: Criterio
-        var fecha: String, km: Double?, dudosos: [Mov] = [], ultimoImporte: Double?
+        var fecha: String, km: Double?, dudosos: [Mov] = [], ultimoImporte: Double?, hechos: [String] = []
         init(_ c: Criterio) { self.c = c; fecha = c.v.fecha; km = c.v.ultimoKm.map(Double.init) }
         var referencia: Double? { ultimoImporte ?? c.v.importe }
     }
 
     private static func permutaciones(_ n: Int) -> [[Int]] {
         n == 0 ? [[]] : permutaciones(n - 1).flatMap { p in (0..<n).map { i in Array(p[..<i]) + [n - 1] + Array(p[i...]) } }
+    }
+
+    /// Decisiones de cierre por ocurrencia; si cambió la fecha del vencimiento, valen para la más cercana.
+    private static func repartirDecisiones(_ v: Vencimiento, _ fechas: [String], _ cierres: [DecisionVencimiento]) -> (porOcurrencia: [String: DecisionVencimiento], sueltas: [DecisionVencimiento]) {
+        var por: [String: DecisionVencimiento] = [:]
+        var sueltas: [DecisionVencimiento] = []
+        let resto = cierres.filter { d in
+            if !fechas.contains(d.ocurrencia) || por[d.ocurrencia] != nil { return true }
+            por[d.ocurrencia] = d
+            return false
+        }
+        for d in resto.sorted(by: { ($0.ocurrencia, $0.id) < ($1.ocurrencia, $1.id) }) {
+            var cerca = fechas[0]
+            for f in fechas where abs(DiasISO.entre(f, d.ocurrencia)) < abs(DiasISO.entre(cerca, d.ocurrencia)) { cerca = f }
+            let limite = v.cadaMeses.map { $0 * 30 / 2 } ?? diasDespues
+            if por[cerca] != nil || abs(DiasISO.entre(cerca, d.ocurrencia)) > limite { sueltas.append(d) } else { por[cerca] = d }
+        }
+        return (por, sueltas)
     }
 
     /// Único reparto óptimo entre ocurrencias y movimientos; nil si no lo hay o hay empate.
@@ -254,7 +292,6 @@ public enum Vencimientos {
         let corte = Fechas.isoLocal(Fechas.finMesAnterior(now, calendario: calendario), calendario: calendario)
         let criterios = vencimientos.sorted { $0.id < $1.id }.map(Criterio.init)
         let noArchivados = criterios.filter { !$0.v.archivado }
-        let activos = noArchivados.filter(\.v.activa)
         let vigiladas = Set(vencimientos.flatMap(\.categoriaIds))
         let vinculadosPorUsuario = Set(decisiones.filter { $0.tipo == "vinculado" }.compactMap(\.transaccionId))
         let movs = movimientos.filter { vigiladas.contains($0.subcategoriaId) || vinculadosPorUsuario.contains($0.id) }.map(Mov.init)
@@ -278,9 +315,10 @@ public enum Vencimientos {
         }
 
         // Ancla fija
-        let flotantes = activos.filter { $0.v.ancla == "ultima_vez" }
+        let flotantes = noArchivados.filter { $0.v.ancla == "ultima_vez" }
         var fijas: [Fija] = []
-        for c in activos where c.v.ancla == "fija" {
+        var salida: [Ocurrencia] = []
+        for c in noArchivados where c.v.ancla == "fija" {
             let v = c.v
             let fechas = ocurrenciasFijas(v, hasta: hasta)
             var citada: String?
@@ -289,23 +327,31 @@ public enum Vencimientos {
                     if let m = citada { if abs(DiasISO.entre(f, cita)) < abs(DiasISO.entre(m, cita)) { citada = f } } else { citada = f }
                 }
             }
+            let (porOcurrencia, sueltas) = repartirDecisiones(v, fechas, decisiones.filter { d in
+                d.vencimientoId == v.id && (d.tipo == "hecho" || (d.tipo == "vinculado" && movPorId[d.transaccionId ?? ""] != nil))
+            })
             var usados = Set<String>()
             for o in fechas {
                 let conCita = o == citada
-                let cierre = decisiones.first { d in
-                    d.vencimientoId == v.id && d.ocurrencia == o && (d.tipo == "hecho" || (d.tipo == "vinculado" && movPorId[d.transaccionId ?? ""] != nil))
-                }
+                let cierre = porOcurrencia[o]
                 let w = ventana(v, o)
                 let desde = conCita ? min(w.desde, DiasISO.sumar(v.cita!, -30)) : w.desde
                 let fin = conCita ? max(w.hasta!, DiasISO.sumar(v.cita!, 30)) : w.hasta!
-                let candidatos = cierre != nil ? [] : movs.filter {
+                let candidatos = cierre?.tipo == "vinculado" ? [] : movs.filter {
                     $0.fecha >= desde && $0.fecha <= fin && !usados.contains($0.id) && !vinculados.contains($0.id) && c.coincide($0) && !rechazado(c, $0)
                 }
                 candidatos.forEach { usados.insert($0.id) }
                 fijas.append(Fija(c: c, ocurrencia: o, fecha: conCita ? v.cita! : o, historica: o < v.fecha, candidatos: candidatos,
                                   cubiertoPor: cierre?.tipo == "vinculado" ? movPorId[cierre!.transaccionId!] : nil,
-                                  hechoEl: cierre?.tipo == "hecho" ? cierre!.fechaReal ?? o : nil))
+                                  hechoEl: cierre?.tipo == "hecho" ? cierre!.fechaReal ?? o : nil, decisionId: cierre?.id,
+                                  muda: cierre?.tipo == "hecho" || !v.activa))
             }
+            if v.activa { for d in sueltas {
+                let m = d.tipo == "vinculado" ? movPorId[d.transaccionId!] : nil
+                salida.append(Ocurrencia(vencimientoId: v.id, ocurrencia: d.ocurrencia, fecha: d.ocurrencia, estado: .cubierto, candidatos: [], cubiertoPor: m?.id,
+                                         hechoEl: m == nil ? d.fechaReal ?? d.ocurrencia : nil, importe: nil, firme: false,
+                                         importeCubierto: m.map { c.importe($0) }, decisionId: d.id))
+            } }
         }
 
         var gruposDe: [String: Set<String>] = [:]
@@ -321,8 +367,8 @@ public enum Vencimientos {
             .sorted { ($0[0].ocurrencia, $0[0].c.v.id) < ($1[0].ocurrencia, $1[0].c.v.id) }
 
         var cubiertas: [String: [(ocurrencia: String, importe: Double)]] = [:]
-        func anotar(_ o: Fija) { cubiertas[o.c.v.id, default: []].append((o.ocurrencia, o.c.importe(o.cubiertoPor!))) }
-        for o in fijas where o.cubiertoPor != nil { anotar(o) }
+        func anotar(_ o: Fija, _ m: Mov) { cubiertas[o.c.v.id, default: []].append((o.ocurrencia, o.c.importe(m))) }
+        for o in fijas { if let m = o.cubiertoPor { anotar(o, m) } }
         func ponerReferencia(_ o: Fija) {
             let v = o.c.v
             o.firme = v.importe != nil && v.importeDe == o.ocurrencia
@@ -338,17 +384,29 @@ public enum Vencimientos {
             let compartido = suyos.contains { (gruposDe[$0.id]?.count ?? 0) > 1 }
             let reparto = compartido || !pendientes.allSatisfy({ $0.c.puedeCerrar(noArchivados) }) ? nil : repartir(pendientes, suyos)
             for (i, o) in pendientes.enumerated() {
-                if let r = reparto { o.cubiertoPor = r[i]; anotar(o) } else { o.dudosa = true }
+                if let r = reparto {
+                    if o.muda { o.absorbido = r[i] } else { o.cubiertoPor = r[i] }
+                    anotar(o, r[i])
+                } else { o.dudosa = !o.muda }
             }
             suyos.forEach { reclamados.insert($0.id) }
         }
         fijas.forEach(ponerReferencia)
 
-        var salida: [Ocurrencia] = fijas.filter { !$0.historica || $0.cubiertoPor != nil || $0.hechoEl != nil }.map { o in
+        // Un activo archivado no compite, pero los pagos que le tocarían tampoco son anuales detectados.
+        for c in criterios where c.v.archivado && c.v.ancla == "fija" {
+            for o in ocurrenciasFijas(c.v, hasta: hasta) {
+                let w = ventana(c.v, o)
+                for m in movs where m.fecha >= w.desde && m.fecha <= w.hasta! && gruposDe[m.id] == nil && c.coincide(m) && !rechazado(c, m) { reclamados.insert(m.id) }
+            }
+        }
+
+        salida += fijas.filter { $0.c.v.activa && (!$0.historica || $0.cubiertoPor != nil || $0.hechoEl != nil) }.map { o in
             Ocurrencia(vencimientoId: o.c.v.id, ocurrencia: o.ocurrencia, fecha: o.fecha,
                        estado: o.cubiertoPor != nil || o.hechoEl != nil ? .cubierto : o.dudosa ? .porConfirmar : estado(o.c.v, o.fecha),
                        candidatos: o.dudosa ? o.candidatos.map(\.id) : [], cubiertoPor: o.cubiertoPor?.id, hechoEl: o.hechoEl,
-                       importe: o.referencia, firme: o.firme, importeCubierto: o.cubiertoPor.map { o.c.importe($0) })
+                       importe: o.referencia, firme: o.firme, importeCubierto: (o.cubiertoPor ?? o.absorbido).map { o.c.importe($0) },
+                       decisionId: o.decisionId)
         }
 
         // Última vez (mantenimiento)
@@ -359,9 +417,10 @@ public enum Vencimientos {
             guard let o else { return cita.map { ($0, $0) } }
             return (o, cita ?? o)
         }
-        func cubrir(_ x: Viva, _ clave: String, _ fecha: String, _ m: Mov?) {
-            salida.append(Ocurrencia(vencimientoId: x.c.v.id, ocurrencia: clave, fecha: fecha, estado: .cubierto, candidatos: [], cubiertoPor: m?.id,
-                                     hechoEl: m == nil ? fecha : nil, importe: x.referencia, firme: false, importeCubierto: m.map { x.c.importe($0) }))
+        func cubrir(_ x: Viva, _ clave: String, _ fecha: String, _ m: Mov?, _ decisionId: String?) {
+            if x.c.v.activa { salida.append(Ocurrencia(vencimientoId: x.c.v.id, ocurrencia: clave, fecha: fecha, estado: .cubierto, candidatos: [], cubiertoPor: m?.id,
+                                     hechoEl: m == nil ? fecha : nil, importe: x.referencia, firme: false, importeCubierto: m.map { x.c.importe($0) }, decisionId: decisionId)) }
+            if m == nil { x.hechos.append(fecha) }
             if let m { x.ultimoImporte = x.c.importe(m); reclamados.insert(m.id) }
             if fecha >= x.fecha { x.fecha = fecha; x.km = nil }
             x.dudosos = []
@@ -371,10 +430,24 @@ public enum Vencimientos {
                 guard m.fecha >= x.c.v.createdAt.prefix(10), x.c.coincide(m), !rechazado(x.c, m), let a = abierta(x) else { return false }
                 return m.fecha >= ventana(x.c.v, a.fecha, ultima: x.fecha).desde
             }
-            guard let x = encajan.first else { return }
+            // El cargo de algo ya marcado como hecho llega días después: no debe cerrar otra tarea.
+            let deHechos = vivas.filter { x in
+                !encajan.contains { $0 === x } && m.fecha >= x.c.v.createdAt.prefix(10) && x.c.coincide(m) && !rechazado(x.c, m)
+                    && x.hechos.contains { m.fecha >= DiasISO.sumar($0, -diasHechoAntes) && m.fecha <= DiasISO.sumar($0, diasHechoDespues) }
+            }
+            guard let x = encajan.first else {
+                if !deHechos.isEmpty { reclamados.insert(m.id) }
+                if deHechos.count == 1 { deHechos[0].hechos = [] }
+                return
+            }
+            if encajan.count == 1 && deHechos.isEmpty && !x.c.v.activa {
+                reclamados.insert(m.id)
+                x.fecha = m.fecha; x.km = nil
+                return
+            }
             let deOtroActivo = noArchivados.contains { $0.v.ancla == "ultima_vez" && $0.v.activoId != x.c.v.activoId && $0.coincide(m) && !rechazado($0, m) }
-            let solo = encajan.count == 1 && x.dudosos.isEmpty && gruposDe[m.id] == nil && !deOtroActivo && x.c.puedeCerrar(noArchivados)
-            if solo && x.c.enMargen(x.c.importe(m), x.referencia) { cubrir(x, abierta(x)!.ocurrencia, m.fecha, m) }
+            let solo = encajan.count == 1 && deHechos.isEmpty && x.dudosos.isEmpty && gruposDe[m.id] == nil && !deOtroActivo && x.c.puedeCerrar(noArchivados)
+            if solo && x.c.enMargen(x.c.importe(m), x.referencia) { cubrir(x, abierta(x)!.ocurrencia, m.fecha, m, nil) }
             else { encajan.forEach { $0.dudosos.append(m) }; reclamados.insert(m.id) }
         }
         var eventos: [(fecha: String, orden: Int, id: String, hacer: () -> Void)] = []
@@ -382,15 +455,15 @@ public enum Vencimientos {
             let m = d.tipo == "vinculado" ? movPorId[d.transaccionId ?? ""] : nil
             if d.tipo == "vinculado" && m == nil { continue }
             let fecha = m?.fecha ?? d.fechaReal ?? d.ocurrencia
-            eventos.append((fecha, 0, d.id, { cubrir(x, d.ocurrencia, fecha, m) }))
+            eventos.append((fecha, 0, d.id, { cubrir(x, d.ocurrencia, fecha, m, d.id) }))
         } }
         for m in movs where !vinculados.contains(m.id) { eventos.append((m.fecha, 1, m.id, { procesar(m) })) }
         eventos.sorted { ($0.fecha, $0.orden, $0.id) < ($1.fecha, $1.orden, $1.id) }.forEach { $0.hacer() }
         for x in vivas {
-            guard let a = abierta(x) else { continue }
+            guard x.c.v.activa, let a = abierta(x) else { continue }
             salida.append(Ocurrencia(vencimientoId: x.c.v.id, ocurrencia: a.ocurrencia, fecha: a.fecha,
                                      estado: x.dudosos.isEmpty ? estado(x.c.v, a.fecha) : .porConfirmar, candidatos: x.dudosos.map(\.id),
-                                     cubiertoPor: nil, hechoEl: nil, importe: x.referencia, firme: false, importeCubierto: nil))
+                                     cubiertoPor: nil, hechoEl: nil, importe: x.referencia, firme: false, importeCubierto: nil, decisionId: nil))
         }
         salida.sort { ($0.fecha, $0.vencimientoId, $0.ocurrencia) < ($1.fecha, $1.vencimientoId, $1.ocurrencia) }
         return Evaluacion(ocurrencias: salida, reclamados: reclamados)

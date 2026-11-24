@@ -22,8 +22,8 @@
       ],
       "esperado": {
         "ocurrencias": [
-          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t", "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": 1100 },
-          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1100, "firme": false, "importeCubierto": null }
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t", "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": 1100, "decisionId": null },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1100, "firme": false, "importeCubierto": null, "decisionId": null }
         ],
         "reclamados": ["t"]
       }
@@ -42,8 +42,8 @@
       ],
       "esperado": {
         "ocurrencias": [
-          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t", "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": 1350 },
-          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1350, "firme": false, "importeCubierto": null }
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t", "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": 1350, "decisionId": null },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1350, "firme": false, "importeCubierto": null, "decisionId": null }
         ],
         "reclamados": ["t"]
       }
@@ -62,8 +62,8 @@
       ],
       "esperado": {
         "ocurrencias": [
-          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t", "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": 650 },
-          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 650, "firme": false, "importeCubierto": null }
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t", "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": 650, "decisionId": null },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 650, "firme": false, "importeCubierto": null, "decisionId": null }
         ],
         "reclamados": ["t"]
       }
@@ -82,8 +82,8 @@
       ],
       "esperado": {
         "ocurrencias": [
-          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "por_confirmar", "candidatos": ["t"], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null },
-          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null }
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "por_confirmar", "candidatos": ["t"], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null }
         ],
         "reclamados": ["t"]
       }
@@ -102,8 +102,8 @@
       ],
       "esperado": {
         "ocurrencias": [
-          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "por_confirmar", "candidatos": ["t"], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null },
-          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null }
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "por_confirmar", "candidatos": ["t"], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null }
         ],
         "reclamados": ["t"]
       }
@@ -122,8 +122,8 @@
       ],
       "esperado": {
         "ocurrencias": [
-          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "por_confirmar", "candidatos": ["t"], "cubiertoPor": null, "hechoEl": null, "importe": null, "firme": false, "importeCubierto": null },
-          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": null, "firme": false, "importeCubierto": null }
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "por_confirmar", "candidatos": ["t"], "cubiertoPor": null, "hechoEl": null, "importe": null, "firme": false, "importeCubierto": null, "decisionId": null },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": null, "firme": false, "importeCubierto": null, "decisionId": null }
         ],
         "reclamados": ["t"]
       }
@@ -143,8 +143,8 @@
       ],
       "esperado": {
         "ocurrencias": [
-          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "por_confirmar", "candidatos": ["t1", "t2"], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null },
-          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null }
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "por_confirmar", "candidatos": ["t1", "t2"], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null }
         ],
         "reclamados": ["t1", "t2"]
       }
@@ -163,8 +163,8 @@
       ],
       "esperado": {
         "ocurrencias": [
-          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null },
-          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null }
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null }
         ],
         "reclamados": []
       }
@@ -183,8 +183,8 @@
       ],
       "esperado": {
         "ocurrencias": [
-          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null },
-          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null }
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null }
         ],
         "reclamados": ["t"]
       }
@@ -203,8 +203,8 @@
       ],
       "esperado": {
         "ocurrencias": [
-          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t", "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": 1000 },
-          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null }
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t", "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": 1000, "decisionId": null },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null }
         ],
         "reclamados": ["t"]
       }
@@ -223,8 +223,8 @@
       ],
       "esperado": {
         "ocurrencias": [
-          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t", "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": 1000 },
-          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null }
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t", "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": 1000, "decisionId": null },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null }
         ],
         "reclamados": ["t"]
       }
@@ -243,8 +243,8 @@
       ],
       "esperado": {
         "ocurrencias": [
-          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null },
-          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null }
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null }
         ],
         "reclamados": []
       }
@@ -263,8 +263,8 @@
       ],
       "esperado": {
         "ocurrencias": [
-          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null },
-          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null }
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null }
         ],
         "reclamados": []
       }
@@ -283,8 +283,8 @@
       ],
       "esperado": {
         "ocurrencias": [
-          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t", "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": 1000 },
-          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null }
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t", "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": 1000, "decisionId": null },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null }
         ],
         "reclamados": ["t"]
       }
@@ -303,8 +303,8 @@
       ],
       "esperado": {
         "ocurrencias": [
-          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null },
-          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null }
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null }
         ],
         "reclamados": []
       }
@@ -323,8 +323,8 @@
       ],
       "esperado": {
         "ocurrencias": [
-          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null },
-          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null }
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null }
         ],
         "reclamados": []
       }
@@ -343,8 +343,8 @@
       ],
       "esperado": {
         "ocurrencias": [
-          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null },
-          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null }
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null }
         ],
         "reclamados": []
       }
@@ -363,8 +363,8 @@
       ],
       "esperado": {
         "ocurrencias": [
-          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t", "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": 1000 },
-          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null }
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t", "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": 1000, "decisionId": null },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null }
         ],
         "reclamados": ["t"]
       }
@@ -383,8 +383,8 @@
       ],
       "esperado": {
         "ocurrencias": [
-          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t", "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": 1000 },
-          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null }
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t", "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": 1000, "decisionId": null },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null }
         ],
         "reclamados": ["t"]
       }
@@ -404,9 +404,9 @@
       ],
       "esperado": {
         "ocurrencias": [
-          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "por_confirmar", "candidatos": ["t"], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null },
-          { "vencimientoId": "w", "ocurrencia": "2027-09-30", "fecha": "2027-09-30", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null },
-          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null }
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "por_confirmar", "candidatos": ["t"], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null },
+          { "vencimientoId": "w", "ocurrencia": "2027-09-30", "fecha": "2027-09-30", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null }
         ],
         "reclamados": ["t"]
       }
@@ -427,12 +427,12 @@
       ],
       "esperado": {
         "ocurrencias": [
-          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t", "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": 1000 },
-          { "vencimientoId": "w", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null },
-          { "vencimientoId": "x", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null },
-          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null },
-          { "vencimientoId": "w", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null },
-          { "vencimientoId": "x", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null }
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t", "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": 1000, "decisionId": null },
+          { "vencimientoId": "w", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null },
+          { "vencimientoId": "x", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null },
+          { "vencimientoId": "w", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null },
+          { "vencimientoId": "x", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null }
         ],
         "reclamados": ["t"]
       }
@@ -451,8 +451,8 @@
       ],
       "esperado": {
         "ocurrencias": [
-          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t", "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": 1000 },
-          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null }
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t", "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": 1000, "decisionId": null },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null }
         ],
         "reclamados": ["t"]
       }
@@ -472,10 +472,10 @@
       ],
       "esperado": {
         "ocurrencias": [
-          { "vencimientoId": "a", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "por_confirmar", "candidatos": ["t"], "cubiertoPor": null, "hechoEl": null, "importe": 454, "firme": false, "importeCubierto": null },
-          { "vencimientoId": "b", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "por_confirmar", "candidatos": ["t"], "cubiertoPor": null, "hechoEl": null, "importe": 472, "firme": false, "importeCubierto": null },
-          { "vencimientoId": "a", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 454, "firme": false, "importeCubierto": null },
-          { "vencimientoId": "b", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 472, "firme": false, "importeCubierto": null }
+          { "vencimientoId": "a", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "por_confirmar", "candidatos": ["t"], "cubiertoPor": null, "hechoEl": null, "importe": 454, "firme": false, "importeCubierto": null, "decisionId": null },
+          { "vencimientoId": "b", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "por_confirmar", "candidatos": ["t"], "cubiertoPor": null, "hechoEl": null, "importe": 472, "firme": false, "importeCubierto": null, "decisionId": null },
+          { "vencimientoId": "a", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 454, "firme": false, "importeCubierto": null, "decisionId": null },
+          { "vencimientoId": "b", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 472, "firme": false, "importeCubierto": null, "decisionId": null }
         ],
         "reclamados": ["t"]
       }
@@ -496,10 +496,10 @@
       ],
       "esperado": {
         "ocurrencias": [
-          { "vencimientoId": "a", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t2", "hechoEl": null, "importe": 454, "firme": false, "importeCubierto": 460 },
-          { "vencimientoId": "b", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t1", "hechoEl": null, "importe": 472, "firme": false, "importeCubierto": 480 },
-          { "vencimientoId": "a", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 460, "firme": false, "importeCubierto": null },
-          { "vencimientoId": "b", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 480, "firme": false, "importeCubierto": null }
+          { "vencimientoId": "a", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t2", "hechoEl": null, "importe": 454, "firme": false, "importeCubierto": 460, "decisionId": null },
+          { "vencimientoId": "b", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t1", "hechoEl": null, "importe": 472, "firme": false, "importeCubierto": 480, "decisionId": null },
+          { "vencimientoId": "a", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 460, "firme": false, "importeCubierto": null, "decisionId": null },
+          { "vencimientoId": "b", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 480, "firme": false, "importeCubierto": null, "decisionId": null }
         ],
         "reclamados": ["t1", "t2"]
       }
@@ -520,10 +520,10 @@
       ],
       "esperado": {
         "ocurrencias": [
-          { "vencimientoId": "a", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t2", "hechoEl": null, "importe": 3587, "firme": false, "importeCubierto": 3587 },
-          { "vencimientoId": "b", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t1", "hechoEl": null, "importe": 5329, "firme": false, "importeCubierto": 5329 },
-          { "vencimientoId": "a", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 3587, "firme": false, "importeCubierto": null },
-          { "vencimientoId": "b", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 5329, "firme": false, "importeCubierto": null }
+          { "vencimientoId": "a", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t2", "hechoEl": null, "importe": 3587, "firme": false, "importeCubierto": 3587, "decisionId": null },
+          { "vencimientoId": "b", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t1", "hechoEl": null, "importe": 5329, "firme": false, "importeCubierto": 5329, "decisionId": null },
+          { "vencimientoId": "a", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 3587, "firme": false, "importeCubierto": null, "decisionId": null },
+          { "vencimientoId": "b", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 5329, "firme": false, "importeCubierto": null, "decisionId": null }
         ],
         "reclamados": ["t1", "t2"]
       }
@@ -544,10 +544,10 @@
       ],
       "esperado": {
         "ocurrencias": [
-          { "vencimientoId": "a", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "por_confirmar", "candidatos": ["t1", "t2"], "cubiertoPor": null, "hechoEl": null, "importe": 460, "firme": false, "importeCubierto": null },
-          { "vencimientoId": "b", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "por_confirmar", "candidatos": ["t1", "t2"], "cubiertoPor": null, "hechoEl": null, "importe": 460, "firme": false, "importeCubierto": null },
-          { "vencimientoId": "a", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 460, "firme": false, "importeCubierto": null },
-          { "vencimientoId": "b", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 460, "firme": false, "importeCubierto": null }
+          { "vencimientoId": "a", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "por_confirmar", "candidatos": ["t1", "t2"], "cubiertoPor": null, "hechoEl": null, "importe": 460, "firme": false, "importeCubierto": null, "decisionId": null },
+          { "vencimientoId": "b", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "por_confirmar", "candidatos": ["t1", "t2"], "cubiertoPor": null, "hechoEl": null, "importe": 460, "firme": false, "importeCubierto": null, "decisionId": null },
+          { "vencimientoId": "a", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 460, "firme": false, "importeCubierto": null, "decisionId": null },
+          { "vencimientoId": "b", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 460, "firme": false, "importeCubierto": null, "decisionId": null }
         ],
         "reclamados": ["t1", "t2"]
       }
@@ -569,10 +569,10 @@
       ],
       "esperado": {
         "ocurrencias": [
-          { "vencimientoId": "a", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "por_confirmar", "candidatos": ["t1", "t2", "t3"], "cubiertoPor": null, "hechoEl": null, "importe": 454, "firme": false, "importeCubierto": null },
-          { "vencimientoId": "b", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "por_confirmar", "candidatos": ["t1", "t2", "t3"], "cubiertoPor": null, "hechoEl": null, "importe": 472, "firme": false, "importeCubierto": null },
-          { "vencimientoId": "a", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 454, "firme": false, "importeCubierto": null },
-          { "vencimientoId": "b", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 472, "firme": false, "importeCubierto": null }
+          { "vencimientoId": "a", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "por_confirmar", "candidatos": ["t1", "t2", "t3"], "cubiertoPor": null, "hechoEl": null, "importe": 454, "firme": false, "importeCubierto": null, "decisionId": null },
+          { "vencimientoId": "b", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "por_confirmar", "candidatos": ["t1", "t2", "t3"], "cubiertoPor": null, "hechoEl": null, "importe": 472, "firme": false, "importeCubierto": null, "decisionId": null },
+          { "vencimientoId": "a", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 454, "firme": false, "importeCubierto": null, "decisionId": null },
+          { "vencimientoId": "b", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 472, "firme": false, "importeCubierto": null, "decisionId": null }
         ],
         "reclamados": ["t1", "t2", "t3"]
       }
@@ -595,10 +595,10 @@
       ],
       "esperado": {
         "ocurrencias": [
-          { "vencimientoId": "a", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t1", "hechoEl": null, "importe": 460, "firme": false, "importeCubierto": 460 },
-          { "vencimientoId": "b", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t2", "hechoEl": null, "importe": 460, "firme": false, "importeCubierto": 460 },
-          { "vencimientoId": "a", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 460, "firme": false, "importeCubierto": null },
-          { "vencimientoId": "b", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 460, "firme": false, "importeCubierto": null }
+          { "vencimientoId": "a", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t1", "hechoEl": null, "importe": 460, "firme": false, "importeCubierto": 460, "decisionId": "d" },
+          { "vencimientoId": "b", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t2", "hechoEl": null, "importe": 460, "firme": false, "importeCubierto": 460, "decisionId": null },
+          { "vencimientoId": "a", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 460, "firme": false, "importeCubierto": null, "decisionId": null },
+          { "vencimientoId": "b", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 460, "firme": false, "importeCubierto": null, "decisionId": null }
         ],
         "reclamados": ["t1", "t2"]
       }
@@ -618,21 +618,21 @@
       ],
       "esperado": {
         "ocurrencias": [
-          { "vencimientoId": "a", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "por_confirmar", "candidatos": ["t"], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null },
-          { "vencimientoId": "b", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "por_confirmar", "candidatos": ["t"], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null },
-          { "vencimientoId": "a", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null },
-          { "vencimientoId": "b", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null }
+          { "vencimientoId": "a", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "por_confirmar", "candidatos": ["t"], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null },
+          { "vencimientoId": "b", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "por_confirmar", "candidatos": ["t"], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null },
+          { "vencimientoId": "a", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null },
+          { "vencimientoId": "b", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null }
         ],
         "reclamados": ["t"]
       }
     },
     {
-      "nombre": "compartido entre grupos > uno en pausa o archivado no compite, pero su movimiento sigue reclamado",
+      "nombre": "compartido entre grupos > uno archivado no compite, pero su movimiento sigue reclamado",
       "now": "2027-04-20T00:00:00",
       "hasta": "2027-04-20",
       "vencimientos": [
         { "id": "a", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 1000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "seguro", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" },
-        { "id": "b", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 1000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "2027", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": false, "archivado": false, "created_at": "2026-01-01T00:00:00Z" },
+        { "id": "b", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 1000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "2027", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": true, "created_at": "2026-01-01T00:00:00Z" },
         { "id": "c", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 1000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "viejo", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": true, "created_at": "2026-01-01T00:00:00Z" }
       ],
       "decisiones": [],
@@ -643,8 +643,8 @@
       ],
       "esperado": {
         "ocurrencias": [
-          { "vencimientoId": "a", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t", "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": 1000 },
-          { "vencimientoId": "a", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null }
+          { "vencimientoId": "a", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t", "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": 1000, "decisionId": null },
+          { "vencimientoId": "a", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null }
         ],
         "reclamados": ["t", "u"]
       }
@@ -665,8 +665,8 @@
       ],
       "esperado": {
         "ocurrencias": [
-          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t", "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": 5000 },
-          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 5000, "firme": false, "importeCubierto": null }
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t", "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": 5000, "decisionId": "d" },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 5000, "firme": false, "importeCubierto": null, "decisionId": null }
         ],
         "reclamados": ["t"]
       }
@@ -685,8 +685,8 @@
       "transacciones": [],
       "esperado": {
         "ocurrencias": [
-          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": null, "hechoEl": "2027-03-15", "importe": 1000, "firme": false, "importeCubierto": null },
-          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null }
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": null, "hechoEl": "2027-03-15", "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": "d" },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null }
         ],
         "reclamados": []
       }
@@ -705,8 +705,8 @@
       "transacciones": [],
       "esperado": {
         "ocurrencias": [
-          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null },
-          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null }
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null }
         ],
         "reclamados": []
       }
@@ -727,8 +727,8 @@
       ],
       "esperado": {
         "ocurrencias": [
-          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null },
-          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null }
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null }
         ],
         "reclamados": []
       }
@@ -747,11 +747,11 @@
       ],
       "esperado": {
         "ocurrencias": [
-          { "vencimientoId": "v", "ocurrencia": "2027-01-15", "fecha": "2027-01-15", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null },
-          { "vencimientoId": "v", "ocurrencia": "2027-02-15", "fecha": "2027-02-15", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null },
-          { "vencimientoId": "v", "ocurrencia": "2027-03-15", "fecha": "2027-03-15", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t", "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": 1000 },
-          { "vencimientoId": "v", "ocurrencia": "2027-04-15", "fecha": "2027-04-15", "estado": "pendiente_importar", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null },
-          { "vencimientoId": "v", "ocurrencia": "2027-05-15", "fecha": "2027-05-15", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null }
+          { "vencimientoId": "v", "ocurrencia": "2027-01-15", "fecha": "2027-01-15", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null },
+          { "vencimientoId": "v", "ocurrencia": "2027-02-15", "fecha": "2027-02-15", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null },
+          { "vencimientoId": "v", "ocurrencia": "2027-03-15", "fecha": "2027-03-15", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t", "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": 1000, "decisionId": null },
+          { "vencimientoId": "v", "ocurrencia": "2027-04-15", "fecha": "2027-04-15", "estado": "pendiente_importar", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null },
+          { "vencimientoId": "v", "ocurrencia": "2027-05-15", "fecha": "2027-05-15", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null }
         ],
         "reclamados": ["t"]
       }
@@ -772,11 +772,11 @@
       ],
       "esperado": {
         "ocurrencias": [
-          { "vencimientoId": "v", "ocurrencia": "2027-01-15", "fecha": "2027-01-15", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null },
-          { "vencimientoId": "v", "ocurrencia": "2027-02-15", "fecha": "2027-02-15", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t", "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": 1000 },
-          { "vencimientoId": "v", "ocurrencia": "2027-03-15", "fecha": "2027-03-15", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null },
-          { "vencimientoId": "v", "ocurrencia": "2027-04-15", "fecha": "2027-04-15", "estado": "pendiente_importar", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null },
-          { "vencimientoId": "v", "ocurrencia": "2027-05-15", "fecha": "2027-05-15", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null }
+          { "vencimientoId": "v", "ocurrencia": "2027-01-15", "fecha": "2027-01-15", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null },
+          { "vencimientoId": "v", "ocurrencia": "2027-02-15", "fecha": "2027-02-15", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t", "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": 1000, "decisionId": "d" },
+          { "vencimientoId": "v", "ocurrencia": "2027-03-15", "fecha": "2027-03-15", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null },
+          { "vencimientoId": "v", "ocurrencia": "2027-04-15", "fecha": "2027-04-15", "estado": "pendiente_importar", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null },
+          { "vencimientoId": "v", "ocurrencia": "2027-05-15", "fecha": "2027-05-15", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null }
         ],
         "reclamados": ["t"]
       }
@@ -795,9 +795,9 @@
       ],
       "esperado": {
         "ocurrencias": [
-          { "vencimientoId": "v", "ocurrencia": "2026-03-31", "fecha": "2026-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t0", "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": 1200 },
-          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1200, "firme": false, "importeCubierto": null },
-          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1200, "firme": false, "importeCubierto": null }
+          { "vencimientoId": "v", "ocurrencia": "2026-03-31", "fecha": "2026-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t0", "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": 1200, "decisionId": null },
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1200, "firme": false, "importeCubierto": null, "decisionId": null },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1200, "firme": false, "importeCubierto": null, "decisionId": null }
         ],
         "reclamados": ["t0"]
       }
@@ -814,8 +814,8 @@
       "transacciones": [],
       "esperado": {
         "ocurrencias": [
-          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 2000, "firme": true, "importeCubierto": null },
-          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 2000, "firme": false, "importeCubierto": null }
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 2000, "firme": true, "importeCubierto": null, "decisionId": null },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 2000, "firme": false, "importeCubierto": null, "decisionId": null }
         ],
         "reclamados": []
       }
@@ -832,8 +832,8 @@
       "transacciones": [],
       "esperado": {
         "ocurrencias": [
-          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 900, "firme": false, "importeCubierto": null },
-          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 900, "firme": false, "importeCubierto": null }
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 900, "firme": false, "importeCubierto": null, "decisionId": null },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 900, "firme": false, "importeCubierto": null, "decisionId": null }
         ],
         "reclamados": []
       }
@@ -850,7 +850,7 @@
       "transacciones": [],
       "esperado": {
         "ocurrencias": [
-          { "vencimientoId": "v", "ocurrencia": "2027-05-05", "fecha": "2027-05-05", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": null, "firme": false, "importeCubierto": null }
+          { "vencimientoId": "v", "ocurrencia": "2027-05-05", "fecha": "2027-05-05", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": null, "firme": false, "importeCubierto": null, "decisionId": null }
         ],
         "reclamados": []
       }
@@ -867,7 +867,7 @@
       "transacciones": [],
       "esperado": {
         "ocurrencias": [
-          { "vencimientoId": "v", "ocurrencia": "2027-04-20", "fecha": "2027-04-20", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": null, "firme": false, "importeCubierto": null }
+          { "vencimientoId": "v", "ocurrencia": "2027-04-20", "fecha": "2027-04-20", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": null, "firme": false, "importeCubierto": null, "decisionId": null }
         ],
         "reclamados": []
       }
@@ -884,7 +884,7 @@
       "transacciones": [],
       "esperado": {
         "ocurrencias": [
-          { "vencimientoId": "v", "ocurrencia": "2027-04-05", "fecha": "2027-04-05", "estado": "pendiente_importar", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": null, "firme": false, "importeCubierto": null }
+          { "vencimientoId": "v", "ocurrencia": "2027-04-05", "fecha": "2027-04-05", "estado": "pendiente_importar", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": null, "firme": false, "importeCubierto": null, "decisionId": null }
         ],
         "reclamados": []
       }
@@ -901,7 +901,7 @@
       "transacciones": [],
       "esperado": {
         "ocurrencias": [
-          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": null, "firme": false, "importeCubierto": null }
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": null, "firme": false, "importeCubierto": null, "decisionId": null }
         ],
         "reclamados": []
       }
@@ -918,7 +918,7 @@
       "transacciones": [],
       "esperado": {
         "ocurrencias": [
-          { "vencimientoId": "v", "ocurrencia": "2026-12-31", "fecha": "2026-12-31", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": null, "firme": false, "importeCubierto": null }
+          { "vencimientoId": "v", "ocurrencia": "2026-12-31", "fecha": "2026-12-31", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": null, "firme": false, "importeCubierto": null, "decisionId": null }
         ],
         "reclamados": []
       }
@@ -935,7 +935,7 @@
       "transacciones": [],
       "esperado": {
         "ocurrencias": [
-          { "vencimientoId": "v", "ocurrencia": "2026-12-30", "fecha": "2026-12-30", "estado": "sin_confirmar", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": null, "firme": false, "importeCubierto": null }
+          { "vencimientoId": "v", "ocurrencia": "2026-12-30", "fecha": "2026-12-30", "estado": "sin_confirmar", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": null, "firme": false, "importeCubierto": null, "decisionId": null }
         ],
         "reclamados": []
       }
@@ -952,7 +952,7 @@
       "transacciones": [],
       "esperado": {
         "ocurrencias": [
-          { "vencimientoId": "v", "ocurrencia": "2027-04-19", "fecha": "2027-04-19", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": null, "firme": false, "importeCubierto": null }
+          { "vencimientoId": "v", "ocurrencia": "2027-04-19", "fecha": "2027-04-19", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": null, "firme": false, "importeCubierto": null, "decisionId": null }
         ],
         "reclamados": []
       }
@@ -969,7 +969,7 @@
       "transacciones": [],
       "esperado": {
         "ocurrencias": [
-          { "vencimientoId": "v", "ocurrencia": "2027-04-20", "fecha": "2027-04-20", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": null, "firme": false, "importeCubierto": null }
+          { "vencimientoId": "v", "ocurrencia": "2027-04-20", "fecha": "2027-04-20", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": null, "firme": false, "importeCubierto": null, "decisionId": null }
         ],
         "reclamados": []
       }
@@ -986,7 +986,7 @@
       "transacciones": [],
       "esperado": {
         "ocurrencias": [
-          { "vencimientoId": "v", "ocurrencia": "2026-01-01", "fecha": "2026-01-01", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": null, "firme": false, "importeCubierto": null }
+          { "vencimientoId": "v", "ocurrencia": "2026-01-01", "fecha": "2026-01-01", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": null, "firme": false, "importeCubierto": null, "decisionId": null }
         ],
         "reclamados": []
       }
@@ -1005,8 +1005,8 @@
       ],
       "esperado": {
         "ocurrencias": [
-          { "vencimientoId": "v", "ocurrencia": "2027-03-01", "fecha": "2027-03-10", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t", "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": 2000 },
-          { "vencimientoId": "v", "ocurrencia": "2028-03-10", "fecha": "2028-03-10", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 2000, "firme": false, "importeCubierto": null }
+          { "vencimientoId": "v", "ocurrencia": "2027-03-01", "fecha": "2027-03-10", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t", "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": 2000, "decisionId": null },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-10", "fecha": "2028-03-10", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 2000, "firme": false, "importeCubierto": null, "decisionId": null }
         ],
         "reclamados": ["t"]
       }
@@ -1025,8 +1025,8 @@
       ],
       "esperado": {
         "ocurrencias": [
-          { "vencimientoId": "v", "ocurrencia": "2027-03-01", "fecha": "2027-03-10", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t", "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": 8000 },
-          { "vencimientoId": "v", "ocurrencia": "2028-03-10", "fecha": "2028-03-10", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 8000, "firme": false, "importeCubierto": null }
+          { "vencimientoId": "v", "ocurrencia": "2027-03-01", "fecha": "2027-03-10", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t", "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": 8000, "decisionId": null },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-10", "fecha": "2028-03-10", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 8000, "firme": false, "importeCubierto": null, "decisionId": null }
         ],
         "reclamados": ["t"]
       }
@@ -1045,7 +1045,7 @@
       ],
       "esperado": {
         "ocurrencias": [
-          { "vencimientoId": "v", "ocurrencia": "2027-03-01", "fecha": "2027-03-01", "estado": "por_confirmar", "candidatos": ["t"], "cubiertoPor": null, "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": null }
+          { "vencimientoId": "v", "ocurrencia": "2027-03-01", "fecha": "2027-03-01", "estado": "por_confirmar", "candidatos": ["t"], "cubiertoPor": null, "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": null, "decisionId": null }
         ],
         "reclamados": ["t"]
       }
@@ -1064,7 +1064,7 @@
       ],
       "esperado": {
         "ocurrencias": [
-          { "vencimientoId": "v", "ocurrencia": "2027-03-01", "fecha": "2027-03-01", "estado": "por_confirmar", "candidatos": ["t"], "cubiertoPor": null, "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": null }
+          { "vencimientoId": "v", "ocurrencia": "2027-03-01", "fecha": "2027-03-01", "estado": "por_confirmar", "candidatos": ["t"], "cubiertoPor": null, "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": null, "decisionId": null }
         ],
         "reclamados": ["t"]
       }
@@ -1083,8 +1083,8 @@
       ],
       "esperado": {
         "ocurrencias": [
-          { "vencimientoId": "v", "ocurrencia": "2027-03-01", "fecha": "2027-03-10", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t", "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": 4000 },
-          { "vencimientoId": "v", "ocurrencia": "2028-03-10", "fecha": "2028-03-10", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": null }
+          { "vencimientoId": "v", "ocurrencia": "2027-03-01", "fecha": "2027-03-10", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t", "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": 4000, "decisionId": null },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-10", "fecha": "2028-03-10", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": null, "decisionId": null }
         ],
         "reclamados": ["t"]
       }
@@ -1104,8 +1104,8 @@
       ],
       "esperado": {
         "ocurrencias": [
-          { "vencimientoId": "v", "ocurrencia": "2027-03-01", "fecha": "2027-03-10", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t", "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": 4000 },
-          { "vencimientoId": "v", "ocurrencia": "2028-03-10", "fecha": "2028-03-10", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": null }
+          { "vencimientoId": "v", "ocurrencia": "2027-03-01", "fecha": "2027-03-10", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t", "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": 4000, "decisionId": null },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-10", "fecha": "2028-03-10", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": null, "decisionId": null }
         ],
         "reclamados": ["t", "u"]
       }
@@ -1125,7 +1125,7 @@
       ],
       "esperado": {
         "ocurrencias": [
-          { "vencimientoId": "v", "ocurrencia": "2027-03-01", "fecha": "2027-03-01", "estado": "por_confirmar", "candidatos": ["t", "u"], "cubiertoPor": null, "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": null }
+          { "vencimientoId": "v", "ocurrencia": "2027-03-01", "fecha": "2027-03-01", "estado": "por_confirmar", "candidatos": ["t", "u"], "cubiertoPor": null, "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": null, "decisionId": null }
         ],
         "reclamados": ["t", "u"]
       }
@@ -1147,8 +1147,8 @@
       ],
       "esperado": {
         "ocurrencias": [
-          { "vencimientoId": "v", "ocurrencia": "2027-03-01", "fecha": "2027-03-15", "estado": "cubierto", "candidatos": [], "cubiertoPor": "u", "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": 4000 },
-          { "vencimientoId": "v", "ocurrencia": "2028-03-15", "fecha": "2028-03-15", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": null }
+          { "vencimientoId": "v", "ocurrencia": "2027-03-01", "fecha": "2027-03-15", "estado": "cubierto", "candidatos": [], "cubiertoPor": "u", "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": 4000, "decisionId": null },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-15", "fecha": "2028-03-15", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": null, "decisionId": null }
         ],
         "reclamados": ["u"]
       }
@@ -1168,8 +1168,8 @@
       ],
       "esperado": {
         "ocurrencias": [
-          { "vencimientoId": "a", "ocurrencia": "2027-03-01", "fecha": "2027-03-01", "estado": "por_confirmar", "candidatos": ["t"], "cubiertoPor": null, "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": null },
-          { "vencimientoId": "b", "ocurrencia": "2027-03-01", "fecha": "2027-03-01", "estado": "por_confirmar", "candidatos": ["t"], "cubiertoPor": null, "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": null }
+          { "vencimientoId": "a", "ocurrencia": "2027-03-01", "fecha": "2027-03-01", "estado": "por_confirmar", "candidatos": ["t"], "cubiertoPor": null, "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": null, "decisionId": null },
+          { "vencimientoId": "b", "ocurrencia": "2027-03-01", "fecha": "2027-03-01", "estado": "por_confirmar", "candidatos": ["t"], "cubiertoPor": null, "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": null, "decisionId": null }
         ],
         "reclamados": ["t"]
       }
@@ -1192,10 +1192,10 @@
       ],
       "esperado": {
         "ocurrencias": [
-          { "vencimientoId": "a", "ocurrencia": "2027-03-01", "fecha": "2027-03-10", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t", "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": 4000 },
-          { "vencimientoId": "b", "ocurrencia": "2027-03-01", "fecha": "2027-03-10", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t", "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": 4000 },
-          { "vencimientoId": "a", "ocurrencia": "2028-03-10", "fecha": "2028-03-10", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": null },
-          { "vencimientoId": "b", "ocurrencia": "2028-03-10", "fecha": "2028-03-10", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": null }
+          { "vencimientoId": "a", "ocurrencia": "2027-03-01", "fecha": "2027-03-10", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t", "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": 4000, "decisionId": "a" },
+          { "vencimientoId": "b", "ocurrencia": "2027-03-01", "fecha": "2027-03-10", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t", "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": 4000, "decisionId": "b" },
+          { "vencimientoId": "a", "ocurrencia": "2028-03-10", "fecha": "2028-03-10", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": null, "decisionId": null },
+          { "vencimientoId": "b", "ocurrencia": "2028-03-10", "fecha": "2028-03-10", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": null, "decisionId": null }
         ],
         "reclamados": ["t"]
       }
@@ -1215,8 +1215,8 @@
       ],
       "esperado": {
         "ocurrencias": [
-          { "vencimientoId": "v", "ocurrencia": "2027-03-01", "fecha": "2027-03-01", "estado": "por_confirmar", "candidatos": ["t"], "cubiertoPor": null, "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": null },
-          { "vencimientoId": "m", "ocurrencia": "2028-04-01", "fecha": "2028-04-01", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": null }
+          { "vencimientoId": "v", "ocurrencia": "2027-03-01", "fecha": "2027-03-01", "estado": "por_confirmar", "candidatos": ["t"], "cubiertoPor": null, "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": null, "decisionId": null },
+          { "vencimientoId": "m", "ocurrencia": "2028-04-01", "fecha": "2028-04-01", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": null, "decisionId": null }
         ],
         "reclamados": ["t"]
       }
@@ -1235,7 +1235,7 @@
       ],
       "esperado": {
         "ocurrencias": [
-          { "vencimientoId": "v", "ocurrencia": "2027-03-01", "fecha": "2027-03-01", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": null }
+          { "vencimientoId": "v", "ocurrencia": "2027-03-01", "fecha": "2027-03-01", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": null, "decisionId": null }
         ],
         "reclamados": ["t"]
       }
@@ -1252,7 +1252,7 @@
       "transacciones": [],
       "esperado": {
         "ocurrencias": [
-          { "vencimientoId": "v", "ocurrencia": "2026-10-01", "fecha": "2026-10-01", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": null }
+          { "vencimientoId": "v", "ocurrencia": "2026-10-01", "fecha": "2026-10-01", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": null, "decisionId": null }
         ],
         "reclamados": []
       }
@@ -1269,7 +1269,7 @@
       "transacciones": [],
       "esperado": {
         "ocurrencias": [
-          { "vencimientoId": "v", "ocurrencia": "2027-04-19", "fecha": "2027-04-19", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": null }
+          { "vencimientoId": "v", "ocurrencia": "2027-04-19", "fecha": "2027-04-19", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": null, "decisionId": null }
         ],
         "reclamados": []
       }
@@ -1288,8 +1288,8 @@
       "transacciones": [],
       "esperado": {
         "ocurrencias": [
-          { "vencimientoId": "v", "ocurrencia": "2027-02-20", "fecha": "2027-04-01", "estado": "cubierto", "candidatos": [], "cubiertoPor": null, "hechoEl": "2027-04-01", "importe": 4000, "firme": false, "importeCubierto": null },
-          { "vencimientoId": "v", "ocurrencia": "2028-04-01", "fecha": "2028-04-01", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": null }
+          { "vencimientoId": "v", "ocurrencia": "2027-02-20", "fecha": "2027-04-01", "estado": "cubierto", "candidatos": [], "cubiertoPor": null, "hechoEl": "2027-04-01", "importe": 4000, "firme": false, "importeCubierto": null, "decisionId": "d" },
+          { "vencimientoId": "v", "ocurrencia": "2028-04-01", "fecha": "2028-04-01", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": null, "decisionId": null }
         ],
         "reclamados": []
       }
@@ -1308,7 +1308,7 @@
       "transacciones": [],
       "esperado": {
         "ocurrencias": [
-          { "vencimientoId": "v", "ocurrencia": "2027-04-11", "fecha": "2027-04-11", "estado": "pendiente_importar", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": null }
+          { "vencimientoId": "v", "ocurrencia": "2027-04-11", "fecha": "2027-04-11", "estado": "pendiente_importar", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": null, "decisionId": null }
         ],
         "reclamados": []
       }
@@ -1337,8 +1337,8 @@
       "transacciones": [],
       "esperado": {
         "ocurrencias": [
-          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-05-10", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null },
-          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null }
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-05-10", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null }
         ],
         "reclamados": []
       }
@@ -1357,8 +1357,8 @@
       ],
       "esperado": {
         "ocurrencias": [
-          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-05-10", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t", "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": 1000 },
-          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null }
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-05-10", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t", "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": 1000, "decisionId": null },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null }
         ],
         "reclamados": ["t"]
       }
@@ -1375,7 +1375,7 @@
       "transacciones": [],
       "esperado": {
         "ocurrencias": [
-          { "vencimientoId": "v", "ocurrencia": "2027-06-01", "fecha": "2027-08-01", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": null, "firme": false, "importeCubierto": null }
+          { "vencimientoId": "v", "ocurrencia": "2027-06-01", "fecha": "2027-08-01", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": null, "firme": false, "importeCubierto": null, "decisionId": null }
         ],
         "reclamados": []
       }
@@ -1392,7 +1392,7 @@
       "transacciones": [],
       "esperado": {
         "ocurrencias": [
-          { "vencimientoId": "v", "ocurrencia": "2027-06-01", "fecha": "2027-06-01", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": null, "firme": false, "importeCubierto": null }
+          { "vencimientoId": "v", "ocurrencia": "2027-06-01", "fecha": "2027-06-01", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": null, "firme": false, "importeCubierto": null, "decisionId": null }
         ],
         "reclamados": []
       }
@@ -1411,8 +1411,8 @@
       ],
       "esperado": {
         "ocurrencias": [
-          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null },
-          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null }
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null }
         ],
         "reclamados": ["t"]
       }
@@ -1431,8 +1431,8 @@
       ],
       "esperado": {
         "ocurrencias": [
-          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null },
-          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null }
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null }
         ],
         "reclamados": []
       }
@@ -1451,8 +1451,8 @@
       ],
       "esperado": {
         "ocurrencias": [
-          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null },
-          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null }
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null }
         ],
         "reclamados": []
       }
@@ -1476,13 +1476,13 @@
       ],
       "esperado": {
         "ocurrencias": [
-          { "vencimientoId": "a", "ocurrencia": "2026-03-31", "fecha": "2026-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t3", "hechoEl": null, "importe": 454, "firme": false, "importeCubierto": 455 },
-          { "vencimientoId": "b", "ocurrencia": "2026-03-31", "fecha": "2026-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t4", "hechoEl": null, "importe": 472, "firme": false, "importeCubierto": 470 },
-          { "vencimientoId": "a", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t2", "hechoEl": null, "importe": 455, "firme": false, "importeCubierto": 460 },
-          { "vencimientoId": "b", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t1", "hechoEl": null, "importe": 470, "firme": false, "importeCubierto": 480 },
-          { "vencimientoId": "c", "ocurrencia": "2027-06-30", "fecha": "2027-06-30", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null },
-          { "vencimientoId": "a", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 460, "firme": false, "importeCubierto": null },
-          { "vencimientoId": "b", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 480, "firme": false, "importeCubierto": null }
+          { "vencimientoId": "a", "ocurrencia": "2026-03-31", "fecha": "2026-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t3", "hechoEl": null, "importe": 454, "firme": false, "importeCubierto": 455, "decisionId": null },
+          { "vencimientoId": "b", "ocurrencia": "2026-03-31", "fecha": "2026-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t4", "hechoEl": null, "importe": 472, "firme": false, "importeCubierto": 470, "decisionId": null },
+          { "vencimientoId": "a", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t2", "hechoEl": null, "importe": 455, "firme": false, "importeCubierto": 460, "decisionId": null },
+          { "vencimientoId": "b", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t1", "hechoEl": null, "importe": 470, "firme": false, "importeCubierto": 480, "decisionId": null },
+          { "vencimientoId": "c", "ocurrencia": "2027-06-30", "fecha": "2027-06-30", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null },
+          { "vencimientoId": "a", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 460, "firme": false, "importeCubierto": null, "decisionId": null },
+          { "vencimientoId": "b", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 480, "firme": false, "importeCubierto": null, "decisionId": null }
         ],
         "reclamados": ["t1", "t2", "t3", "t4"]
       }
@@ -1506,15 +1506,424 @@
       ],
       "esperado": {
         "ocurrencias": [
-          { "vencimientoId": "a", "ocurrencia": "2026-03-31", "fecha": "2026-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t3", "hechoEl": null, "importe": 454, "firme": false, "importeCubierto": 455 },
-          { "vencimientoId": "b", "ocurrencia": "2026-03-31", "fecha": "2026-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t4", "hechoEl": null, "importe": 472, "firme": false, "importeCubierto": 470 },
-          { "vencimientoId": "a", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t2", "hechoEl": null, "importe": 455, "firme": false, "importeCubierto": 460 },
-          { "vencimientoId": "b", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t1", "hechoEl": null, "importe": 470, "firme": false, "importeCubierto": 480 },
-          { "vencimientoId": "c", "ocurrencia": "2027-06-30", "fecha": "2027-06-30", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null },
-          { "vencimientoId": "a", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 460, "firme": false, "importeCubierto": null },
-          { "vencimientoId": "b", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 480, "firme": false, "importeCubierto": null }
+          { "vencimientoId": "a", "ocurrencia": "2026-03-31", "fecha": "2026-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t3", "hechoEl": null, "importe": 454, "firme": false, "importeCubierto": 455, "decisionId": null },
+          { "vencimientoId": "b", "ocurrencia": "2026-03-31", "fecha": "2026-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t4", "hechoEl": null, "importe": 472, "firme": false, "importeCubierto": 470, "decisionId": null },
+          { "vencimientoId": "a", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t2", "hechoEl": null, "importe": 455, "firme": false, "importeCubierto": 460, "decisionId": null },
+          { "vencimientoId": "b", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t1", "hechoEl": null, "importe": 470, "firme": false, "importeCubierto": 480, "decisionId": null },
+          { "vencimientoId": "c", "ocurrencia": "2027-06-30", "fecha": "2027-06-30", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null },
+          { "vencimientoId": "a", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 460, "firme": false, "importeCubierto": null, "decisionId": null },
+          { "vencimientoId": "b", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 480, "firme": false, "importeCubierto": null, "decisionId": null }
         ],
         "reclamados": ["t1", "t2", "t3", "t4"]
+      }
+    },
+    {
+      "nombre": "ya pagado y luego importado (revisión 1 y 2) > el cargo de un «ya lo pagué» no cierra a su gemelo",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "a", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 1000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "seguro", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" },
+        { "id": "b", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 1000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "seguro", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [
+        { "id": "d", "vencimiento_id": "a", "ocurrencia": "2027-03-31", "tipo": "hecho", "fecha_real": "2027-03-18", "transaccion_id": null }
+      ],
+      "lecturas": [],
+      "transacciones": [
+        { "id": "t", "fecha": "2027-03-20", "comentario": "SEGURO 2027", "gasto": 1000, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" }
+      ],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "a", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": null, "hechoEl": "2027-03-18", "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": "d" },
+          { "vencimientoId": "b", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "por_confirmar", "candidatos": ["t"], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null },
+          { "vencimientoId": "a", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null },
+          { "vencimientoId": "b", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null }
+        ],
+        "reclamados": ["t"]
+      }
+    },
+    {
+      "nombre": "ya pagado y luego importado (revisión 1 y 2) > con los dos cargos y reparto único, se cierra el que faltaba",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "a", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 500, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "seguro", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" },
+        { "id": "b", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 600, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "seguro", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [
+        { "id": "d", "vencimiento_id": "a", "ocurrencia": "2027-03-31", "tipo": "hecho", "fecha_real": "2027-03-18", "transaccion_id": null }
+      ],
+      "lecturas": [],
+      "transacciones": [
+        { "id": "t", "fecha": "2027-03-20", "comentario": "SEGURO 2027", "gasto": 500, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" },
+        { "id": "u", "fecha": "2027-03-20", "comentario": "SEGURO 2027", "gasto": 600, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" }
+      ],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "a", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": null, "hechoEl": "2027-03-18", "importe": 500, "firme": false, "importeCubierto": 500, "decisionId": "d" },
+          { "vencimientoId": "b", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "u", "hechoEl": null, "importe": 600, "firme": false, "importeCubierto": 600, "decisionId": null },
+          { "vencimientoId": "a", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 500, "firme": false, "importeCubierto": null, "decisionId": null },
+          { "vencimientoId": "b", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 600, "firme": false, "importeCubierto": null, "decisionId": null }
+        ],
+        "reclamados": ["t", "u"]
+      }
+    },
+    {
+      "nombre": "ya pagado y luego importado (revisión 1 y 2) > ni cierra a otro grupo",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "a", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 1000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "seguro", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" },
+        { "id": "b", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 1000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "2027", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [
+        { "id": "d", "vencimiento_id": "a", "ocurrencia": "2027-03-31", "tipo": "hecho", "fecha_real": "2027-03-18", "transaccion_id": null }
+      ],
+      "lecturas": [],
+      "transacciones": [
+        { "id": "t", "fecha": "2027-03-20", "comentario": "SEGURO 2027", "gasto": 1000, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" }
+      ],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "a", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": null, "hechoEl": "2027-03-18", "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": "d" },
+          { "vencimientoId": "b", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "por_confirmar", "candidatos": ["t"], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null },
+          { "vencimientoId": "a", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null },
+          { "vencimientoId": "b", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null }
+        ],
+        "reclamados": ["t"]
+      }
+    },
+    {
+      "nombre": "ya pagado y luego importado (revisión 1 y 2) > rechazarlo en el gemelo lo deja en el ya pagado, con su importe como referencia",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "a", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 1000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "seguro", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" },
+        { "id": "b", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 1000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "seguro", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [
+        { "id": "d", "vencimiento_id": "a", "ocurrencia": "2027-03-31", "tipo": "hecho", "fecha_real": "2027-03-18", "transaccion_id": null },
+        { "id": "x", "vencimiento_id": "b", "ocurrencia": "2027-03-31", "tipo": "rechazado", "fecha_real": null, "transaccion_id": "t" }
+      ],
+      "lecturas": [],
+      "transacciones": [
+        { "id": "t", "fecha": "2027-03-20", "comentario": "SEGURO 2027", "gasto": 1200, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" }
+      ],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "a", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": null, "hechoEl": "2027-03-18", "importe": 1000, "firme": false, "importeCubierto": 1200, "decisionId": "d" },
+          { "vencimientoId": "b", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null },
+          { "vencimientoId": "a", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1200, "firme": false, "importeCubierto": null, "decisionId": null },
+          { "vencimientoId": "b", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null }
+        ],
+        "reclamados": ["t"]
+      }
+    },
+    {
+      "nombre": "ya pagado y luego importado (revisión 1 y 2) > un gemelo en pausa también compite; uno archivado no",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "a", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 1000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "seguro", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": false, "archivado": false, "created_at": "2026-01-01T00:00:00Z" },
+        { "id": "b", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 1000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "seguro", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [
+        { "id": "t", "fecha": "2027-03-20", "comentario": "SEGURO 2027", "gasto": 1000, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" }
+      ],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "b", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "por_confirmar", "candidatos": ["t"], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null },
+          { "vencimientoId": "b", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null }
+        ],
+        "reclamados": ["t"]
+      }
+    },
+    {
+      "nombre": "ya pagado y luego importado (revisión 1 y 2) > un gemelo en pausa también compite; uno archivado no",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "a", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 1000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "seguro", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": true, "created_at": "2026-01-01T00:00:00Z" },
+        { "id": "b", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 1000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "seguro", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [
+        { "id": "t", "fecha": "2027-03-20", "comentario": "SEGURO 2027", "gasto": 1000, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" }
+      ],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "b", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t", "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": 1000, "decisionId": null },
+          { "vencimientoId": "b", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null }
+        ],
+        "reclamados": ["t"]
+      }
+    },
+    {
+      "nombre": "ya pagado y luego importado (revisión 1 y 2) > sin texto y hecho: reclama su pago",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 1000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": null, "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [
+        { "id": "d", "vencimiento_id": "v", "ocurrencia": "2027-03-31", "tipo": "hecho", "fecha_real": "2027-03-18", "transaccion_id": null }
+      ],
+      "lecturas": [],
+      "transacciones": [
+        { "id": "t", "fecha": "2027-03-20", "comentario": "LO QUE SEA", "gasto": 1000, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" }
+      ],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": null, "hechoEl": "2027-03-18", "importe": 1000, "firme": false, "importeCubierto": 1000, "decisionId": "d" },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null }
+        ],
+        "reclamados": ["t"]
+      }
+    },
+    {
+      "nombre": "ya pagado y luego importado (revisión 1 y 2) > sin texto y en pausa: reclama su pago",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 1000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": null, "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": false, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [
+        { "id": "t", "fecha": "2027-03-20", "comentario": "LO QUE SEA", "gasto": 1000, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" }
+      ],
+      "esperado": { "ocurrencias": [], "reclamados": ["t"] }
+    },
+    {
+      "nombre": "ya pagado y luego importado (revisión 1 y 2) > sin texto y archivado: reclama su pago",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 1000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": null, "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": true, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [
+        { "id": "t", "fecha": "2027-03-20", "comentario": "LO QUE SEA", "gasto": 1000, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" }
+      ],
+      "esperado": { "ocurrencias": [], "reclamados": ["t"] }
+    },
+    {
+      "nombre": "ya pagado y luego importado (revisión 1 y 2) > en mantenimiento, el cargo de una tarea hecha no cierra otra",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "a", "activo_id": "coche", "clase": "mantenimiento", "tipo": "otro", "concepto": "Concepto", "ancla": "ultima_vez", "fecha": "2026-03-01", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 4000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "taller", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-03-01T00:00:00Z" },
+        { "id": "b", "activo_id": "coche", "clase": "mantenimiento", "tipo": "otro", "concepto": "Concepto", "ancla": "ultima_vez", "fecha": "2026-03-01", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 4000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "taller", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-03-01T00:00:00Z" }
+      ],
+      "decisiones": [
+        { "id": "d", "vencimiento_id": "a", "ocurrencia": "2027-03-01", "tipo": "hecho", "fecha_real": "2027-03-10", "transaccion_id": null }
+      ],
+      "lecturas": [],
+      "transacciones": [
+        { "id": "t", "fecha": "2027-03-12", "comentario": "TALLER", "gasto": 4000, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" }
+      ],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "b", "ocurrencia": "2027-03-01", "fecha": "2027-03-01", "estado": "por_confirmar", "candidatos": ["t"], "cubiertoPor": null, "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": null, "decisionId": null },
+          { "vencimientoId": "a", "ocurrencia": "2027-03-01", "fecha": "2027-03-10", "estado": "cubierto", "candidatos": [], "cubiertoPor": null, "hechoEl": "2027-03-10", "importe": 4000, "firme": false, "importeCubierto": null, "decisionId": "d" },
+          { "vencimientoId": "a", "ocurrencia": "2028-03-10", "fecha": "2028-03-10", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": null, "decisionId": null }
+        ],
+        "reclamados": ["t"]
+      }
+    },
+    {
+      "nombre": "pronto pago (revisión 3) > un pago antes del pronto pago cubre",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 1000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "predial", "proveedor": null, "pronto_pago": "2027-01-31", "pronto_pago_de": "2027-03-31", "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [
+        { "id": "t", "fecha": "2027-01-15", "comentario": "PREDIAL", "gasto": 1000, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" }
+      ],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t", "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": 1000, "decisionId": null },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null }
+        ],
+        "reclamados": ["t"]
+      }
+    },
+    {
+      "nombre": "pronto pago (revisión 3) > también el de periodos siguientes, trasladado",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2026-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 1000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "predial", "proveedor": null, "pronto_pago": "2026-01-31", "pronto_pago_de": "2026-03-31", "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [
+        { "id": "t", "fecha": "2027-01-15", "comentario": "PREDIAL", "gasto": 1000, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" }
+      ],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "v", "ocurrencia": "2026-03-31", "fecha": "2026-03-31", "estado": "sin_confirmar", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null },
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t", "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": 1000, "decisionId": null },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null }
+        ],
+        "reclamados": ["t"]
+      }
+    },
+    {
+      "nombre": "pronto pago (revisión 3) > sin invadir la ventana anterior",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 1000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "predial", "proveedor": null, "pronto_pago": "2026-06-30", "pronto_pago_de": "2027-03-31", "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [
+        { "id": "t", "fecha": "2026-07-20", "comentario": "PREDIAL", "gasto": 1000, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" }
+      ],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "v", "ocurrencia": "2026-03-31", "fecha": "2026-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t", "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": 1000, "decisionId": null },
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null }
+        ],
+        "reclamados": ["t"]
+      }
+    },
+    {
+      "nombre": "pronto pago (revisión 3) > en un pago único",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": null, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 1000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "predial", "proveedor": null, "pronto_pago": "2027-01-31", "pronto_pago_de": "2027-03-31", "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [
+        { "id": "t", "fecha": "2027-01-15", "comentario": "PREDIAL", "gasto": 1000, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" }
+      ],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t", "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": 1000, "decisionId": null }
+        ],
+        "reclamados": ["t"]
+      }
+    },
+    {
+      "nombre": "editar después de decidir (revisión 4 y 8) > cambiar unos días la fecha conserva lo vinculado",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-04-03", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 1000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "seguro", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [
+        { "id": "d", "vencimiento_id": "v", "ocurrencia": "2027-03-31", "tipo": "vinculado", "fecha_real": null, "transaccion_id": "t" }
+      ],
+      "lecturas": [],
+      "transacciones": [
+        { "id": "t", "fecha": "2027-03-20", "comentario": "SEGURO 2027", "gasto": 5000, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" }
+      ],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "v", "ocurrencia": "2027-04-03", "fecha": "2027-04-03", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t", "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": 5000, "decisionId": "d" },
+          { "vencimientoId": "v", "ocurrencia": "2028-04-03", "fecha": "2028-04-03", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 5000, "firme": false, "importeCubierto": null, "decisionId": null }
+        ],
+        "reclamados": ["t"]
+      }
+    },
+    {
+      "nombre": "editar después de decidir (revisión 4 y 8) > una decisión lejana no cubre la nueva, pero queda en el historial para deshacerla",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": null, "clase": "documento", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2028-03-31", "cada_meses": null, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 1000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "seguro", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [
+        { "id": "d", "vencimiento_id": "v", "ocurrencia": "2027-03-31", "tipo": "hecho", "fecha_real": "2027-03-30", "transaccion_id": null }
+      ],
+      "lecturas": [],
+      "transacciones": [],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": null, "hechoEl": "2027-03-30", "importe": null, "firme": false, "importeCubierto": null, "decisionId": "d" },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null, "decisionId": null }
+        ],
+        "reclamados": []
+      }
+    },
+    {
+      "nombre": "editar después de decidir (revisión 4 y 8) > si dos decisiones caen en la misma, manda la exacta",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 1000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "seguro", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [
+        { "id": "lejos", "vencimiento_id": "v", "ocurrencia": "2027-03-25", "tipo": "hecho", "fecha_real": null, "transaccion_id": null },
+        { "id": "exacta", "vencimiento_id": "v", "ocurrencia": "2027-03-31", "tipo": "vinculado", "fecha_real": null, "transaccion_id": "t" }
+      ],
+      "lecturas": [],
+      "transacciones": [
+        { "id": "t", "fecha": "2027-03-20", "comentario": "SEGURO 2027", "gasto": 5000, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" }
+      ],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "v", "ocurrencia": "2027-03-25", "fecha": "2027-03-25", "estado": "cubierto", "candidatos": [], "cubiertoPor": null, "hechoEl": "2027-03-25", "importe": null, "firme": false, "importeCubierto": null, "decisionId": "lejos" },
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t", "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": 5000, "decisionId": "exacta" },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 5000, "firme": false, "importeCubierto": null, "decisionId": null }
+        ],
+        "reclamados": ["t"]
+      }
+    },
+    {
+      "nombre": "editar después de decidir (revisión 4 y 8) > el importe firme de otro año no es referencia de los anteriores",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 1800, "importe_de": "2028-03-31", "divisa": "MXN", "categoria_ids": ["s1"], "texto": "seguro", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [
+        { "id": "d", "vencimiento_id": "v", "ocurrencia": "2026-03-31", "tipo": "vinculado", "fecha_real": null, "transaccion_id": "t0" }
+      ],
+      "lecturas": [],
+      "transacciones": [
+        { "id": "t0", "fecha": "2026-03-20", "comentario": "SEGURO 2027", "gasto": 900, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" },
+        { "id": "t", "fecha": "2027-03-20", "comentario": "SEGURO 2027", "gasto": 1000, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" }
+      ],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "v", "ocurrencia": "2026-03-31", "fecha": "2026-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t0", "hechoEl": null, "importe": 1800, "firme": false, "importeCubierto": 900, "decisionId": "d" },
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t", "hechoEl": null, "importe": 900, "firme": false, "importeCubierto": 1000, "decisionId": null },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1800, "firme": true, "importeCubierto": null, "decisionId": null }
+        ],
+        "reclamados": ["t", "t0"]
+      }
+    },
+    {
+      "nombre": "editar después de decidir (revisión 4 y 8) > el importe firme de otro año no es referencia de los anteriores",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 1800, "importe_de": "2028-03-31", "divisa": "MXN", "categoria_ids": ["s1"], "texto": "seguro", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [
+        { "id": "t", "fecha": "2027-03-20", "comentario": "SEGURO 2027", "gasto": 1000, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" }
+      ],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "por_confirmar", "candidatos": ["t"], "cubiertoPor": null, "hechoEl": null, "importe": 1800, "firme": false, "importeCubierto": null, "decisionId": null },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1800, "firme": true, "importeCubierto": null, "decisionId": null }
+        ],
+        "reclamados": ["t"]
       }
     }
   ]

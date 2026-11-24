@@ -1,7 +1,7 @@
 import type { Alert } from '../alerts';
-import { parseFechaLocal, sumarMeses, toFechaISO } from '../fechas';
+import { parseFechaLocal, toFechaISO } from '../fechas';
 import type { Evaluacion, OcurrenciaEvaluada } from './cierre';
-import { diasEntre } from './ocurrencias';
+import { diasEntre, prontoPago } from './ocurrencias';
 import { REGLAS, Vencimiento } from './tipos';
 
 const AVISOS_PRONTO_PAGO = [30, 15, 3];
@@ -12,16 +12,6 @@ const haceDias = (n: number) => `hace ${n} ${n === 1 ? 'día' : 'días'}`;
 const importe = (n: number) => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 /** El aviso más cercano ya alcanzado. */
 const alcanzado = (avisos: number[], dias: number) => [...avisos].sort((a, b) => a - b).find(a => dias <= a);
-
-/** Fecha de pronto pago de una ocurrencia; la de periodos siguientes se traslada y queda por revisar. */
-const prontoPago = (v: Vencimiento, ocurrencia: string): { fecha: string; porRevisar: boolean } | null => {
-  if (!v.pronto_pago || !v.pronto_pago_de) return null;
-  if (v.pronto_pago_de === ocurrencia) return { fecha: v.pronto_pago, porRevisar: false };
-  if (!v.cada_meses || ocurrencia < v.pronto_pago_de) return null;
-  const [a, b] = [parseFechaLocal(v.pronto_pago_de), parseFechaLocal(ocurrencia)];
-  const meses = (b.getFullYear() - a.getFullYear()) * 12 + b.getMonth() - a.getMonth();
-  return { fecha: toFechaISO(sumarMeses(parseFechaLocal(v.pronto_pago), meses)), porRevisar: true };
-};
 
 /** Alertas de vencimientos: aviso previo, vencido, por confirmar, pronto pago y subida al renovar. */
 export const vencimientoAlerts = ({ vencimientos, evaluacion, now }: { vencimientos: Vencimiento[]; evaluacion: Evaluacion; now: Date }): Alert[] => {

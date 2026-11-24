@@ -1,4 +1,4 @@
-import { AnnualPaymentGroup, anualesVigentes } from '../annualPayments';
+import { AnnualPaymentGroup, anualesVigentes, normalizeAnnualConcept } from '../annualPayments';
 import { finMesAnterior, toFechaISO } from '../fechas';
 import { Evaluacion, EstadoOcurrencia, normalizarTexto, OcurrenciaEvaluada } from './cierre';
 import { Decision, Vencimiento } from './tipos';
@@ -29,19 +29,18 @@ export interface FilaVencimiento {
 
 export interface DatosVencimientos {
   vencimientos: Vencimiento[];
-  decisiones: Decision[];
   evaluacion: Evaluacion;
   grupos: AnnualPaymentGroup[];
   inactivos: Set<string>;
   now: Date;
 }
 
-const historialDe = (v: Vencimiento, { decisiones, evaluacion }: DatosVencimientos): PagoHistorial[] =>
+const historialDe = (v: Vencimiento, { evaluacion }: DatosVencimientos): PagoHistorial[] =>
   evaluacion.ocurrencias
     .filter(o => o.vencimientoId === v.id && o.estado === 'cubierto')
     .map(o => ({
       ocurrencia: o.ocurrencia, fecha: o.hechoEl ?? o.fecha, importe: o.importeCubierto, movimientoId: o.cubiertoPor,
-      decisionId: decisiones.find(d => d.vencimiento_id === v.id && d.ocurrencia === o.ocurrencia && d.tipo !== 'rechazado' && (d.transaccion_id ?? null) === o.cubiertoPor)?.id ?? null,
+      decisionId: o.decisionId,
     }))
     .sort((a, b) => b.ocurrencia.localeCompare(a.ocurrencia));
 
@@ -106,9 +105,24 @@ export const grupoDeVencimiento = (v: Pick<Vencimiento, 'categoria_ids' | 'divis
 export const insigniaVencimientos = (e: Evaluacion): number =>
   e.ocurrencias.filter(o => o.estado === 'vencido' || o.estado === 'por_confirmar').length;
 
-/** Datos de un vencimiento a partir de un anual detectado. El texto conserva solo las palabras sin números. */
+/** Lo que se cerró solo, como decisiones: se guarda antes de editar un vencimiento para que el cambio no lo reabra. */
+export const cierresPorFijar = (vencimientoId: string, e: Evaluacion): Omit<Decision, 'id'>[] =>
+  e.ocurrencias
+    .filter(o => o.vencimientoId === vencimientoId && o.cubiertoPor !== null && o.decisionId === null)
+    .map(o => ({ vencimiento_id: vencimientoId, ocurrencia: o.ocurrencia, tipo: 'vinculado', fecha_real: null, transaccion_id: o.cubiertoPor }));
+
+/** Palabras sin números, presentes en todos los pagos del grupo y dentro del trozo que lo identifica. */
+const palabrasEstables = (g: AnnualPaymentGroup): string[] => {
+  const concepto = normalizeAnnualConcept(g.concept);
+  const trozo = concepto.split(' ');
+  if (concepto.length >= 30) trozo.pop(); // la última puede estar cortada
+  const pagos = g.history.map(h => new Set(normalizarTexto(h.comment).split(' ')));
+  return trozo.map(normalizarTexto).filter(p => p && !p.includes(' ') && !/\d/.test(p) && pagos.every(del => del.has(p)));
+};
+
+/** Datos de un vencimiento a partir de un anual detectado. */
 export const desdeDetectado = (g: AnnualPaymentGroup) => {
-  const texto = normalizarTexto(g.concept).split(' ').filter(p => p && !/\d/.test(p)).join(' ');
+  const texto = palabrasEstables(g).join(' ');
   return {
     activo_id: null, clase: 'pago' as const, tipo: 'otro', concepto: g.concept || g.subcategoryName, ancla: 'fija' as const,
     fecha: toFechaISO(g.nextPayment), cada_meses: 12, cada_km: null, ultimo_km: null, cita: null, importe: g.lastAmount, importe_de: null, divisa: g.divisa,

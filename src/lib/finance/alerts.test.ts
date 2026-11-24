@@ -205,7 +205,7 @@ describe('vencimientos en computeAlerts', () => {
   const anual = cat({ id: 'seg', categoria: 'Seguros', subcategoria: 'Coche', frecuencia_seguimiento: 'anual' });
   const pago = tx({ id: 'p1', subcategoriaId: 'seg', gasto: 100, comentario: 'SEGURO', fecha: new Date(2025, 8, 20) });
   const base = { categories: [anual], transactions: [pago], subscriptions: [], inactiveAnnualIds: new Set<string>(), now };
-  const evaluacion = { ocurrencias: [{ vencimientoId: 'v', ocurrencia: '2026-09-20', fecha: '2026-09-20', estado: 'proximo' as const, candidatos: [], cubiertoPor: null, hechoEl: null, importe: 100, firme: true, importeCubierto: null }], reclamados: new Set(['p1']) };
+  const evaluacion = { ocurrencias: [{ vencimientoId: 'v', ocurrencia: '2026-09-20', fecha: '2026-09-20', estado: 'proximo' as const, candidatos: [], cubiertoPor: null, hechoEl: null, importe: 100, firme: true, importeCubierto: null, decisionId: null }], reclamados: new Set(['p1']) };
   const vencimientos = { lista: [venc({ id: 'v' })], evaluacion };
 
   it('el pago reclamado no sale también como anual detectado', () => {

@@ -60,7 +60,9 @@ describe('cobertura', () => {
     expect(pos('activos')).toBeLessThan(pos('vencimientos'));
     expect(pos('vencimientos')).toBeLessThan(pos('vencimiento_decisiones'));
     expect(pos('transacciones')).toBeLessThan(pos('vencimiento_decisiones'));
-    expect(TABLAS_RESPALDO.find(t => (t.nombre as string) === 'anuales_inactivos')).toMatchObject({ clave: 'id' });
+    expect(TABLAS_RESPALDO.find(t => (t.nombre as string) === 'anuales_inactivos')).toMatchObject({ clave: 'user_id,grupo_id' });
+    // Al final: si una fila de estas no entra, no impide restaurar lo demás.
+    expect(pos('informacion_familia')).toBeLessThan(pos('activos'));
   });
 });
 

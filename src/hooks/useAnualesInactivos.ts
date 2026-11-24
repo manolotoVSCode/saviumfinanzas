@@ -34,7 +34,7 @@ export const useAnualesInactivos = () => {
     queryFn: () => fetchInactivos(datosId!),
     staleTime: STALE_TIME,
     enabled: !!datosId,
-    retry: false,
+    retry: 1,
   });
   const remotos = query.data;
 
@@ -53,12 +53,21 @@ export const useAnualesInactivos = () => {
     migrando = true;
     migrarInactivos({
       soloLectura,
+      categorias: async () => {
+        const { data, error } = await supabase.from('categorias').select('id').eq('user_id', user.id);
+        if (error) throw error;
+        return new Set((data ?? []).map(c => c.id));
+      },
       leer: () => localStorage.getItem(CLAVE_LOCAL),
       guardar,
-      limpiar: () => { localStorage.removeItem(CLAVE_LOCAL); localStorage.removeItem('annual_payments_order'); },
+      limpiar: resto => {
+        if (resto.length > 0) localStorage.setItem(CLAVE_LOCAL, JSON.stringify(resto));
+        else localStorage.removeItem(CLAVE_LOCAL);
+        localStorage.removeItem('annual_payments_order');
+      },
     }).then(hecho => {
       if (!hecho) return;
-      setLocales(new Set());
+      setLocales(readInactiveAnnualIds());
       queryClient.invalidateQueries({ queryKey: QK.anualesInactivos });
     }).finally(() => { migrando = false; });
     // Una vez por sesión y usuario: `guardar` y las claves dependen solo de él.
