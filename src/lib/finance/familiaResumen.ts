@@ -94,19 +94,29 @@ export interface PagoRecurrente {
   clave: string; concepto: string; monto: number; divisa: string; frecuencia: string; decision: DecisionPago;
 }
 
+/** Pago periódico declarado en Vencimientos. */
+export interface VencimientoFamilia {
+  id: string; concepto: string; importe: number | null; divisa: string; cadaMeses: number;
+  /** Anual detectado del que viene: hereda su decisión si no tiene propia. */
+  grupoHeredado: string | null;
+}
+const FRECUENCIA: Record<number, string> = { 1: 'Mensual', 12: 'Anual' };
+
 const SIN_DECISION: DecisionPago = { decision: null, nota: '' };
 
 /**
- * Suscripciones activas (divisa del perfil: la tabla no la guarda) y pagos
- * anuales no marcados inactivos (divisa deducida como en alerts.ts).
+ * Suscripciones activas (divisa del perfil: la tabla no la guarda), vencimientos de pago que se repiten y
+ * pagos anuales detectados que no son de ninguno ni están inactivos.
  */
-export const pagosRecurrentesFamilia = ({ subscriptions, annualGroups, transactions, inactiveAnnualIds, baseCurrency, decisiones }: {
+export const pagosRecurrentesFamilia = ({ subscriptions, annualGroups, transactions, inactiveAnnualIds, baseCurrency, decisiones, vencimientos = [], reclamados = new Set() }: {
   subscriptions: SuscripcionFamilia[];
   annualGroups: AnnualPaymentGroup[];
   transactions: Transaction[];
   inactiveAnnualIds: Set<string>;
   baseCurrency: CurrencyCode;
   decisiones: Record<string, DecisionPago>;
+  vencimientos?: VencimientoFamilia[];
+  reclamados?: Set<string>;
 }): PagoRecurrente[] => {
   const subs = subscriptions
     .filter(s => s.active)
@@ -116,22 +126,32 @@ export const pagosRecurrentesFamilia = ({ subscriptions, annualGroups, transacti
     }))
     .sort((a, b) => a.concepto.localeCompare(b.concepto, 'es'));
   const anuales = annualGroups
-    .filter(g => !inactiveAnnualIds.has(g.id))
+    .filter(g => !inactiveAnnualIds.has(g.id) && !reclamados.has(g.lastId))
     .map(g => {
       const ultimo = g.history[0];
       const divisa = (ultimo && transactions.find(t => t.comentario === ultimo.comment && t.subcategoriaId === g.categoryId)?.divisa) || baseCurrency;
       return { clave: `anual:${g.id}`, concepto: g.concept, monto: g.lastAmount, divisa, frecuencia: 'Anual' };
     })
     .sort((a, b) => a.concepto.localeCompare(b.concepto, 'es'));
-  return [...subs, ...anuales].map(p => ({ ...p, decision: decisiones[p.clave] ?? SIN_DECISION }));
+  const declarados = vencimientos
+    .map(v => ({
+      clave: `venc:${v.id}`, concepto: v.concepto, monto: v.importe ?? 0, divisa: v.divisa, frecuencia: FRECUENCIA[v.cadaMeses] ?? `Cada ${v.cadaMeses} meses`,
+      heredada: v.grupoHeredado ? decisiones[`anual:${v.grupoHeredado}`] : undefined,
+    }))
+    .sort((a, b) => a.concepto.localeCompare(b.concepto, 'es'));
+  return [
+    ...subs.map(p => ({ ...p, decision: decisiones[p.clave] ?? SIN_DECISION })),
+    ...declarados.map(({ heredada, ...p }) => ({ ...p, decision: decisiones[p.clave] ?? heredada ?? SIN_DECISION })),
+    ...anuales.map(p => ({ ...p, decision: decisiones[p.clave] ?? SIN_DECISION })),
+  ];
 };
 
 export interface IdsExistentes {
-  cuentas: string[]; inversiones: string[]; criptos: string[]; suscripciones: string[]; anuales: string[];
+  cuentas: string[]; inversiones: string[]; criptos: string[]; suscripciones: string[]; anuales: string[]; vencimientos: string[];
 }
 
 const PREFIJOS: Record<string, keyof IdsExistentes> = {
-  cuenta: 'cuentas', inversion: 'inversiones', cripto: 'criptos', sub: 'suscripciones', anual: 'anuales',
+  cuenta: 'cuentas', inversion: 'inversiones', cripto: 'criptos', sub: 'suscripciones', anual: 'anuales', venc: 'vencimientos',
 };
 const ETIQUETA_DECISION = { mantener: 'Mantener', cancelar: 'Cancelar' } as const;
 

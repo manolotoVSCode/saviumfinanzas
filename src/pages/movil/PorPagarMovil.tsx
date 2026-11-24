@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
 import { useFinanceDataSupabase } from '@/hooks/useFinanceDataSupabase';
 import { useSubscriptionServices } from '@/hooks/useSubscriptionServices';
+import { useVencimientos } from '@/hooks/useVencimientos';
+import { useAnualesInactivos } from '@/hooks/useAnualesInactivos';
 import { useExchangeRates } from '@/hooks/useExchangeRates';
 import { useMobileCurrency } from '@/contexts/MobileCurrencyContext';
 import { computeCxP } from '@/lib/finance/cxp';
@@ -18,13 +20,16 @@ const PorPagarMovil = () => {
   const { subscriptions, loading: loadingSubs } = useSubscriptionServices();
   const { convertCurrency } = useExchangeRates();
   const { currency, profileCurrency } = useMobileCurrency();
+  const { vencimientos: lista, decisiones, lecturas, loading: loadingVenc } = useVencimientos();
+  const vencimientos = useMemo(() => ({ lista, decisiones, lecturas }), [lista, decisiones, lecturas]);
+  const { inactivos: anualesInactivos, loading: loadingInactivos } = useAnualesInactivos();
   const [horizonte, setHorizonte] = useState<Horizonte>(30);
 
   // baseCurrency SIEMPRE es la del perfil (fallback de filas sin divisa y clave de
   // agrupación de recurrentes); la divisa elegida solo afecta al total.
   const rows = useMemo(
-    () => computeCxP({ transactions, categories, accounts, subscriptions, horizonte, baseCurrency: profileCurrency }),
-    [transactions, categories, accounts, subscriptions, horizonte, profileCurrency],
+    () => computeCxP({ transactions, categories, accounts, subscriptions, vencimientos, anualesInactivos, horizonte, baseCurrency: profileCurrency }),
+    [transactions, categories, accounts, subscriptions, vencimientos, anualesInactivos, horizonte, profileCurrency],
   );
 
   const total = useMemo(
@@ -32,7 +37,7 @@ const PorPagarMovil = () => {
     [rows, convertCurrency, currency],
   );
 
-  if (loading || loadingSubs) return <Cargando texto="Cargando cuentas por pagar..." />;
+  if (loading || loadingSubs || loadingVenc || loadingInactivos) return <Cargando texto="Cargando cuentas por pagar..." />;
 
   const hoy = Date.now();
 

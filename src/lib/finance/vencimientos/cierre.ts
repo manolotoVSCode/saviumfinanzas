@@ -39,7 +39,7 @@ export interface EntradaVencimientos {
 
 /** Minúsculas, sin acentos (la ñ se conserva) y con los signos como espacios. Contrato con Swift. */
 export const normalizarTexto = (s: string): string =>
-  s.normalize('NFC').toLowerCase().replace(/ñ/g, '\u0001').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\u0001/g, 'ñ')
+  s.normalize('NFC').toLowerCase().replace(/ñ/g, '\uE000').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\uE000/g, 'ñ')
     .replace(/[^a-z0-9ñ]+/g, ' ').trim();
 
 interface Mov { id: string; fecha: string; categoria: string; divisa: string; gasto: number; ingreso: number; palabras: Set<string> }

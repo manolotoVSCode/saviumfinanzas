@@ -3,7 +3,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { lazy, Suspense } from "react";
-import { HashRouter, Routes, Route } from "react-router-dom";
+import { HashRouter, Navigate, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { ThemeProvider } from "next-themes";
 import { ColorVentana } from "@/components/ColorVentana";
@@ -31,7 +31,7 @@ const SeguimientoIngresos = lazy(() => import("./pages/SeguimientoIngresos"));
 const Pendientes = lazy(() => import("./pages/Pendientes"));
 const Suscripciones = lazy(() => import("./pages/Suscripciones"));
 const IngresosRecurrentes = lazy(() => import("./pages/IngresosRecurrentes"));
-const PagosAnuales = lazy(() => import("./pages/PagosAnuales"));
+const Vencimientos = lazy(() => import("./pages/Vencimientos"));
 const CxP = lazy(() => import("./pages/CxP"));
 const ChangelogPage = lazy(() => import("./pages/ChangelogPage"));
 const Alertas = lazy(() => import("./pages/Alertas"));
@@ -150,9 +150,11 @@ const App = () => (
                   <Responsive desktop={IngresosRecurrentes} mobile={SoloEscritorio} />
                 </ProtectedRoute>
               } />
-              <Route path="/pagos-anuales" element={
+              {/* Pagos Anuales ahora es parte de Vencimientos: los enlaces viejos siguen sirviendo. */}
+              <Route path="/pagos-anuales" element={<Navigate to="/vencimientos" replace />} />
+              <Route path="/vencimientos" element={
                 <ProtectedRoute>
-                  <Responsive desktop={PagosAnuales} mobile={SoloEscritorio} />
+                  <Responsive desktop={Vencimientos} mobile={SoloEscritorio} />
                 </ProtectedRoute>
               } />
               <Route path="/cxp" element={

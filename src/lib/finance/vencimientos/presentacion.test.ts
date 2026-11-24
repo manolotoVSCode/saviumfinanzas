@@ -4,7 +4,7 @@ import { groupAnnualPayments } from '../annualPayments';
 import { parseFechaLocal } from '../fechas';
 import { evaluarVencimientos } from './cierre';
 import { dec, mov, venc } from './pruebas';
-import { desdeDetectado, filasPorFecha, insigniaVencimientos, totalAnual } from './presentacion';
+import { desdeDetectado, filasPorFecha, grupoDeVencimiento, insigniaVencimientos, totalAnual } from './presentacion';
 import { Decision, Vencimiento } from './tipos';
 
 const NOW = parseFechaLocal('2027-04-20'); // corte 2027-03-31
@@ -82,5 +82,18 @@ describe('desdeDetectado', () => {
     const t = mov('t', '2026-05-10', 50, { comentario: 'Póliza AUTO 2026 REF#123' });
     const v = venc({ ...desdeDetectado(groupAnnualPayments(cats, [t])[0]), id: 'n' });
     expect(evaluarVencimientos({ vencimientos: [v], transacciones: [t], decisiones: [], lecturas: [], hasta: NOW, now: NOW }).reclamados.has('t')).toBe(true);
+  });
+});
+
+describe('grupoDeVencimiento', () => {
+  const grupos = groupAnnualPayments(cats, [mov('t', '2026-05-10', 50, { comentario: 'Póliza AUTO 2026' }), mov('u', '2026-06-10', 50, { comentario: 'OTRO' })]);
+  it('el anual detectado del que viene', () => {
+    expect(grupoDeVencimiento(pago({ texto: 'poliza auto' }), grupos)).toBe('s1-póliza auto');
+  });
+  it('ninguno si no coincide, si hay varios o si es de otra subcategoría', () => {
+    expect(grupoDeVencimiento(pago({ texto: 'moto' }), grupos)).toBeNull();
+    expect(grupoDeVencimiento(pago({ texto: null }), grupos)).toBeNull();
+    expect(grupoDeVencimiento(pago({ texto: 'poliza auto', categoria_ids: ['s9'] }), grupos)).toBeNull();
+    expect(grupoDeVencimiento(pago({ texto: 'poliza auto', divisa: 'USD' }), grupos)).toBeNull();
   });
 });

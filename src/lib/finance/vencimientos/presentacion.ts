@@ -92,6 +92,16 @@ export const totalAnual = (d: DatosVencimientos, convertir: (importe: number, di
   return total;
 };
 
+/** Anual detectado del que viene un vencimiento: el único que cumple su subcategoría, divisa y texto. */
+export const grupoDeVencimiento = (v: Pick<Vencimiento, 'categoria_ids' | 'divisa' | 'texto'>, grupos: AnnualPaymentGroup[]): string | null => {
+  const palabras = normalizarTexto(v.texto ?? '').split(' ').filter(Boolean);
+  const suyos = grupos.filter(g => {
+    const del = new Set(normalizarTexto(g.concept).split(' '));
+    return v.categoria_ids.includes(g.categoryId) && g.divisa === v.divisa && palabras.every(p => del.has(p));
+  });
+  return suyos.length === 1 ? suyos[0].id : null;
+};
+
 /** Lo que pide atención: vencidos y por confirmar. */
 export const insigniaVencimientos = (e: Evaluacion): number =>
   e.ocurrencias.filter(o => o.estado === 'vencido' || o.estado === 'por_confirmar').length;

@@ -9,6 +9,16 @@ interface ChangelogEntry {
 
 const changelog: ChangelogEntry[] = [
   {
+    version: '11.0',
+    date: 'Noviembre 2026',
+    changes: [
+      { icon: <Bell className="h-4 w-4" />, text: 'Vencimientos sustituye a Pagos Anuales: seguros, refrendo, predial y documentos con avisos a 60, 30, 15 y 3 días; al importar, cada pago reconocido se cierra solo y aparece el siguiente', type: 'feature' },
+      { icon: <Zap className="h-4 w-4" />, text: 'Cuentas por pagar: dos pagos anuales de la misma subcategoría ya salen los dos, y los abandonados dejan de contar', type: 'fix' },
+      { icon: <Bell className="h-4 w-4" />, text: 'Aviso de fin de pronto pago y de subida al renovar', type: 'feature' },
+      { icon: <Database className="h-4 w-4" />, text: 'Los pagos anuales que desactivas se guardan en tu cuenta, no en cada navegador; el total anual convierte divisas', type: 'fix' },
+    ],
+  },
+  {
     version: '10.15',
     date: 'Noviembre 2026',
     changes: [

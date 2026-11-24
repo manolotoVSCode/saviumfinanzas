@@ -15,11 +15,11 @@ export const PagosFamilia = ({ pagos, onDecision, formatCurrency }: Props) => (
   <Card>
     <CardHeader>
       <CardTitle>Pagos recurrentes</CardTitle>
-      <CardDescription>Suscripciones y pagos anuales: qué mantener y qué cancelar.</CardDescription>
+      <CardDescription>Suscripciones, vencimientos y pagos anuales: qué mantener y qué cancelar.</CardDescription>
     </CardHeader>
     <CardContent>
       {pagos.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No hay suscripciones ni pagos anuales activos.</p>
+        <p className="text-sm text-muted-foreground">No hay suscripciones, vencimientos ni pagos anuales activos.</p>
       ) : (
         <Table>
           <TableHeader>

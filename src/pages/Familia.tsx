@@ -13,7 +13,11 @@ import { useCriptomonedas } from '@/hooks/useCriptomonedas';
 import { useSubscriptionServices } from '@/hooks/useSubscriptionServices';
 import { useExchangeRates } from '@/hooks/useExchangeRates';
 import { useAppConfig } from '@/hooks/useAppConfig';
-import { groupAnnualPayments, readInactiveAnnualIds } from '@/lib/finance/annualPayments';
+import { groupAnnualPayments } from '@/lib/finance/annualPayments';
+import { evaluarVencimientos } from '@/lib/finance/vencimientos/cierre';
+import { grupoDeVencimiento } from '@/lib/finance/vencimientos/presentacion';
+import { useVencimientos } from '@/hooks/useVencimientos';
+import { useAnualesInactivos } from '@/hooks/useAnualesInactivos';
 import { formatFechaCorta, parseFechaLocal } from '@/lib/finance/fechas';
 import {
   Contacto, Documento, Seguro, conDecision, conNota, esTablaInexistente, estadoRevision, estadoVencimientoSeguro,
@@ -61,7 +65,8 @@ const ContenidoFamilia = () => {
   const { subscriptions, loading: subsLoading, error: subsError } = useSubscriptionServices();
   const { convertCurrency } = useExchangeRates();
   const { config, formatCurrency } = useAppConfig();
-  const [inactiveAnnual] = useState(readInactiveAnnualIds);
+  const { inactivos: inactiveAnnual } = useAnualesInactivos();
+  const { vencimientos, decisiones: decisionesVenc, lecturas, loading: vencLoading, error: vencError } = useVencimientos();
 
   const resumen = useMemo(
     () => resumenPatrimonioFamilia({ accounts, transactions, convert: convertCurrency, currency: config.currency }),
@@ -69,13 +74,23 @@ const ContenidoFamilia = () => {
   );
   const cripto = useMemo(() => detalleCriptoFamilia(criptomonedas), [criptomonedas]);
   const annualGroups = useMemo(() => groupAnnualPayments(categories, transactions), [categories, transactions]);
+  const evaluacion = useMemo(() => {
+    const now = new Date();
+    return evaluarVencimientos({ vencimientos, decisiones: decisionesVenc, lecturas, transacciones: transactions, hasta: now, now });
+  }, [vencimientos, decisionesVenc, lecturas, transactions]);
+  const vencimientosPago = useMemo(() => vencimientos
+    .filter(v => v.clase === 'pago' && v.activa && !v.archivado && v.cada_meses)
+    .map(v => ({
+      id: v.id, concepto: v.concepto, divisa: v.divisa, cadaMeses: v.cada_meses!, grupoHeredado: grupoDeVencimiento(v, annualGroups),
+      importe: evaluacion.ocurrencias.filter(o => o.vencimientoId === v.id).at(-1)?.importe ?? v.importe,
+    })), [vencimientos, annualGroups, evaluacion]);
   const pagos = useMemo(
     () => (doc ? pagosRecurrentesFamilia({
-      subscriptions, annualGroups, transactions, inactiveAnnualIds: inactiveAnnual, baseCurrency: config.currency, decisiones: doc.pagos,
+      subscriptions, annualGroups, transactions, inactiveAnnualIds: inactiveAnnual, baseCurrency: config.currency, decisiones: doc.pagos, vencimientos: vencimientosPago, reclamados: evaluacion.reclamados,
     }) : []),
-    [doc, subscriptions, annualGroups, transactions, inactiveAnnual, config.currency]
+    [doc, subscriptions, annualGroups, transactions, inactiveAnnual, config.currency, vencimientosPago, evaluacion]
   );
-  const fuentesListas = !finLoading && !criptoLoading && !subsLoading && !finError && !criptoError && !subsError;
+  const fuentesListas = !finLoading && !criptoLoading && !subsLoading && !finError && !criptoError && !subsError && !vencLoading && !vencError;
   const huerfanas = useMemo(
     () => (doc && fuentesListas ? notasHuerfanas(doc, {
       cuentas: accounts.map(a => a.id),
@@ -84,8 +99,9 @@ const ContenidoFamilia = () => {
       criptos: criptomonedas.map(c => c.id),
       suscripciones: subscriptions.map(s => s.id),
       anuales: annualGroups.map(g => g.id),
+      vencimientos: vencimientos.map(v => v.id),
     }) : []),
-    [doc, fuentesListas, accounts, criptomonedas, subscriptions, annualGroups]
+    [doc, fuentesListas, accounts, criptomonedas, subscriptions, annualGroups, vencimientos]
   );
 
   const revision = estadoRevision(editor.fila?.revisadoAt ?? null);

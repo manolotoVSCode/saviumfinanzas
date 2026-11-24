@@ -24,7 +24,7 @@ export interface InfoFamilia {
   documentos: Documento[];
   /** Clave `cuenta:<id>` | `inversion:<id>` | `cripto:<id>`. */
   notasPatrimonio: Record<string, string>;
-  /** Clave `sub:<id>` | `anual:<groupId>`. */
+  /** Clave `sub:<id>` | `anual:<groupId>` | `venc:<id>`. */
   pagos: Record<string, DecisionPago>;
   /** Lo que normalizar no supo interpretar; se reescribe tal cual al guardar. */
   extra: Record<string, unknown>;

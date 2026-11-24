@@ -87,7 +87,7 @@ public enum Vencimientos {
 
     /// Minúsculas, sin acentos (la ñ se conserva) y con los signos como espacios.
     public static func normalizarTexto(_ s: String) -> String {
-        let marca: Unicode.Scalar = "\u{1}", enie: Unicode.Scalar = "ñ"
+        let marca: Unicode.Scalar = "\u{E000}", enie: Unicode.Scalar = "ñ"
         var intermedio = String.UnicodeScalarView()
         for u in s.precomposedStringWithCanonicalMapping.lowercased().unicodeScalars { intermedio.append(u == enie ? marca : u) }
         var salida = String.UnicodeScalarView()

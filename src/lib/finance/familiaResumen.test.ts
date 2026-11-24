@@ -6,7 +6,7 @@ import { AnnualPaymentGroup } from './annualPayments';
 import { computeNetWorthHistory } from './netWorthHistory';
 import { infoFamiliaVacia } from './familia';
 import {
-  detalleCriptoFamilia, notasHuerfanas, pagosRecurrentesFamilia, resumenPatrimonioFamilia,
+  detalleCriptoFamilia, notasHuerfanas, pagosRecurrentesFamilia, resumenPatrimonioFamilia, VencimientoFamilia,
 } from './familiaResumen';
 
 const RATES = { MXN: 1, USD: 20, EUR: 22 };
@@ -105,7 +105,31 @@ describe('pagosRecurrentesFamilia', () => {
       { clave: 'anual:seg-seguro auto', concepto: 'SEGURO AUTO', monto: 12000, divisa: 'USD', frecuencia: 'Anual', decision: { decision: null, nota: '' } },
     ]);
   });
+
+  describe('con vencimientos', () => {
+    const venc = (o: Partial<VencimientoFamilia> = {}): VencimientoFamilia => ({ id: 'v1', concepto: 'Seguro del coche', importe: 13000, divisa: 'MXN', cadaMeses: 12, grupoHeredado: 'seg-seguro auto', ...o });
+    const llamar = (vencimientos: VencimientoFamilia[], decisiones = {}, reclamados = new Set(['t1'])) => pagosRecurrentesFamilia({
+      subscriptions: [], annualGroups: [grupo({})], transactions: [], inactiveAnnualIds: new Set(), baseCurrency: 'MXN', decisiones, vencimientos, reclamados,
+    });
+
+    it('un pago sale una vez: el anual reclamado no se repite', () => {
+      expect(llamar([venc()]).map(p => [p.clave, p.concepto, p.monto, p.frecuencia])).toEqual([['venc:v1', 'Seguro del coche', 13000, 'Anual']]);
+    });
+    it('hereda la decisión del anual del que sale, si no tiene propia', () => {
+      const mantener = { decision: 'mantener' as const, nota: 'x' }, cancelar = { decision: 'cancelar' as const, nota: '' };
+      expect(llamar([venc()], { 'anual:seg-seguro auto': mantener })[0].decision).toEqual(mantener);
+      expect(llamar([venc()], { 'anual:seg-seguro auto': mantener, 'venc:v1': cancelar })[0].decision).toEqual(cancelar);
+    });
+    it('una decisión propia vacía también manda', () => {
+      const vacia = { decision: null, nota: '' };
+      expect(llamar([venc()], { 'anual:seg-seguro auto': { decision: 'mantener', nota: '' }, 'venc:v1': vacia })[0].decision).toEqual(vacia);
+    });
+    it('etiqueta el periodo y tolera que falte el importe', () => {
+      expect(llamar([venc({ cadaMeses: 1, importe: null }), venc({ id: 'v2', cadaMeses: 2 }), venc({ id: 'v3', cadaMeses: 24 })]).map(p => [p.frecuencia, p.monto])).toEqual([['Mensual', 0], ['Cada 2 meses', 13000], ['Cada 24 meses', 13000]]);
+    });
+  });
 });
+
 
 describe('notasHuerfanas', () => {
   it('solo marca como huérfanas las claves cuya entidad ya no existe', () => {
@@ -115,14 +139,17 @@ describe('notasHuerfanas', () => {
       pagos: {
         'sub:s1': { decision: 'mantener' as const, nota: '' },
         'anual:ido': { decision: 'cancelar' as const, nota: 'llamar' },
+        'venc:v1': { decision: 'mantener' as const, nota: '' },
+        'venc:borrado': { decision: 'cancelar' as const, nota: '' },
       },
     };
-    const h = notasHuerfanas(info, { cuentas: ['viva'], inversiones: ['i1'], criptos: [], suscripciones: ['s1'], anuales: [] });
+    const h = notasHuerfanas(info, { cuentas: ['viva'], inversiones: ['i1'], criptos: [], suscripciones: ['s1'], anuales: [], vencimientos: ['v1'] });
     expect(h).toEqual([
       { origen: 'nota', clave: 'cuenta:borrada', texto: 'b' },
       { origen: 'nota', clave: 'cripto:k', texto: 'd' },
       { origen: 'nota', clave: 'raro:1', texto: 'e' },
       { origen: 'pago', clave: 'anual:ido', texto: 'Cancelar · llamar' },
+      { origen: 'pago', clave: 'venc:borrado', texto: 'Cancelar' },
     ]);
   });
 });

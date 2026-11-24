@@ -53,7 +53,7 @@ const Layout = ({ children }: LayoutProps) => {
     try { localStorage.setItem('menu-plegados', JSON.stringify(nuevos)); } catch { /* sin almacenamiento */ }
   };
   const { activeCount, overdueCount } = usePendings();
-  const { count: alertCount } = useAlerts();
+  const { count: alertCount, vencimientosPendientes } = useAlerts();
   const { items: checklist } = useChecklist();
   const checklistVencidas = checklist.filter(i => estaVencida(i)).length;
   const comentarios = useComentariosApps();
@@ -81,7 +81,7 @@ const Layout = ({ children }: LayoutProps) => {
     { path: '/cxp', icon: Receipt, label: 'Cuentas x Pagar' },
     { path: '/suscripciones', icon: CreditCard, label: 'Suscripciones' },
     { path: '/ingresos-recurrentes', icon: Repeat, label: 'Ingresos Recurrentes' },
-    { path: '/pagos-anuales', icon: CalendarClock, label: 'Pagos Anuales' },
+    { path: '/vencimientos', icon: CalendarClock, label: 'Vencimientos', badge: vencimientosPendientes || undefined },
     { path: '/informes', icon: FileText, label: 'Informes Financieros' },
     { path: '/alertas', icon: Bell, label: 'Alertas', badge: alertCount || undefined },
     { path: '/checklist', icon: ListChecks, label: 'Checklist', badge: checklistVencidas || undefined },

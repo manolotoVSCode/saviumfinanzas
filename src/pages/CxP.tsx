@@ -6,6 +6,8 @@ import { useFinanceDataSupabase } from '@/hooks/useFinanceDataSupabase';
 import { useAppConfig } from '@/hooks/useAppConfig';
 import { useExchangeRates } from '@/hooks/useExchangeRates';
 import { useSubscriptionServices } from '@/hooks/useSubscriptionServices';
+import { useVencimientos } from '@/hooks/useVencimientos';
+import { useAnualesInactivos } from '@/hooks/useAnualesInactivos';
 import { useProvisionesCxP } from '@/hooks/useProvisionesCxP';
 import { computeCxP, CxPProvision, CxPRow, ETIQUETA_FRECUENCIA } from '@/lib/finance/cxp';
 import { diasHasta, formatFechaCorta, parseFechaLocal } from '@/lib/finance/fechas';
@@ -23,7 +25,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { AlertCircle, CreditCard, Repeat, CalendarClock, Landmark, TrendingDown, Wallet, PiggyBank, Plus, CheckCircle2, Pencil, XCircle, Trash2, RotateCcw } from 'lucide-react';
+import { AlertCircle, CreditCard, Repeat, CalendarCheck, CalendarClock, Landmark, TrendingDown, Wallet, PiggyBank, Plus, CheckCircle2, Pencil, XCircle, Trash2, RotateCcw } from 'lucide-react';
 
 const HORIZONTES = [30, 60, 90] as const;
 
@@ -37,6 +39,10 @@ const CxP = () => {
   const { convertCurrency } = useExchangeRates();
   const { subscriptions } = useSubscriptionServices();
   const { provisiones, addProvision, updateProvision, deleteProvision, markAsPaid } = useProvisionesCxP();
+
+  const { vencimientos: lista, decisiones, lecturas, loading: cargandoVencimientos } = useVencimientos();
+  const vencimientos = useMemo(() => ({ lista, decisiones, lecturas }), [lista, decisiones, lecturas]);
+  const { inactivos: anualesInactivos, loading: cargandoInactivos } = useAnualesInactivos();
 
   const [horizonte, setHorizonte] = useState<number>(30);
   const [formOpen, setFormOpen] = useState(false);
@@ -63,10 +69,12 @@ const CxP = () => {
         accounts: financeData.accounts,
         subscriptions,
         provisiones,
+        vencimientos,
+        anualesInactivos,
         horizonte,
         baseCurrency,
       }),
-    [financeData.transactions, financeData.categories, financeData.accounts, subscriptions, provisiones, horizonte, baseCurrency]
+    [financeData.transactions, financeData.categories, financeData.accounts, subscriptions, provisiones, vencimientos, anualesInactivos, horizonte, baseCurrency]
   );
 
   const totalEnBase = useMemo(
@@ -96,7 +104,7 @@ const CxP = () => {
       .filter((r) => r.tipo === tipo)
       .reduce((s, r) => s + convertCurrency(r.monto, r.divisa, baseCurrency), 0);
 
-  if (financeData.loading) {
+  if (financeData.loading || cargandoVencimientos || cargandoInactivos) {
     return (
       <Layout>
         <div className="animate-fade-in flex items-center justify-center h-64">
@@ -112,6 +120,7 @@ const CxP = () => {
   const bloques: { key: string; label: string; icon: any; rows: CxPRow[]; tipo: CxPRow['tipo'] }[] = [
     { key: 'susc', label: 'Suscripciones', icon: CreditCard, rows: allRows.filter((r) => r.tipo === 'Suscripción'), tipo: 'Suscripción' },
     { key: 'anual', label: 'Pagos Anuales', icon: CalendarClock, rows: allRows.filter((r) => r.tipo === 'Pago anual'), tipo: 'Pago anual' },
+    { key: 'venc', label: 'Vencimientos', icon: CalendarCheck, rows: allRows.filter((r) => r.tipo === 'Vencimiento'), tipo: 'Vencimiento' },
     { key: 'recur', label: 'Recurrentes', icon: Repeat, rows: allRows.filter((r) => r.tipo === 'Recurrente mensual'), tipo: 'Recurrente mensual' },
     { key: 'card', label: 'Tarjetas', icon: CreditCard, rows: allRows.filter((r) => r.tipo === 'Tarjeta de crédito'), tipo: 'Tarjeta de crédito' },
     { key: 'loan', label: 'Préstamos', icon: Landmark, rows: allRows.filter((r) => r.tipo === 'Préstamo'), tipo: 'Préstamo' },
@@ -193,7 +202,7 @@ const CxP = () => {
         </div>
 
         {/* Desglose por tipo */}
-        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
+        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-7 gap-3">
           {bloques.map((b) => (
             <Card key={b.key}>
               <CardContent className="p-4">

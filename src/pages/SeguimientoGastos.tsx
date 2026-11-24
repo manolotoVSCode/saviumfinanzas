@@ -85,7 +85,7 @@ const SeguimientoGastos = () => {
             </p>
             <ul className="list-disc list-inside space-y-1 ml-2">
               <li><strong>Pagos mensuales:</strong> Verificar que se registró el pago cada mes en la sección de Informes → Control de Pagos Mensuales.</li>
-              <li><strong>Pagos anuales:</strong> Rastrear pagos que se realizan una vez al año (tenencia, predial, seguros anuales) en Informes → Pagos Anuales.</li>
+              <li><strong>Pagos anuales:</strong> Rastrear pagos que se realizan una vez al año (tenencia, predial, seguros anuales) en Vencimientos.</li>
             </ul>
           </AlertDescription>
         </Alert>

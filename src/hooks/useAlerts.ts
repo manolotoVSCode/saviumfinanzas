@@ -11,6 +11,7 @@ import { financeQueryKeys, STALE_TIME } from '@/lib/finance/queryKeys';
 import { Alert, computeAlerts, CriptoAlertasInput, RevisionFamilia } from '@/lib/finance/alerts';
 import { CurrencyCode } from '@/lib/finance/dashboardMetrics';
 import { evaluarVencimientos } from '@/lib/finance/vencimientos/cierre';
+import { insigniaVencimientos } from '@/lib/finance/vencimientos/presentacion';
 import { esAdmin } from '@/lib/admin';
 import { fetchChecklist } from './useChecklist';
 import { useVencimientos } from './useVencimientos';
@@ -163,6 +164,8 @@ export const useAlerts = () => {
     alerts,
     dismissedAlerts,
     count: alerts.length,
+    /** Vencidos y por confirmar, para el menú del titular. */
+    vencimientosPendientes: avisarVencimientos && vencimientos ? insigniaVencimientos(vencimientos.evaluacion) : 0,
     loading: financeLoading || subsLoading || dismissalsQuery.isPending,
     dismiss: dismissMutation.mutate,
     restore: restoreMutation.mutate,
