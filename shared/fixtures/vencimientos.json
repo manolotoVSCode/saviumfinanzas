@@ -1,0 +1,1521 @@
+{
+  "normalizacion": [
+    { "texto": "  Pólizá  ÑANDÚ-(2027) � X", "esperado": "poliza ñandu 2027 x" },
+    { "texto": "ñandu", "esperado": "ñandu" },
+    { "texto": "PINGÜINO", "esperado": "pinguino" },
+    { "texto": "😀 a_b", "esperado": "a b" },
+    { "texto": "", "esperado": "" },
+    { "texto": "İSTANBUL ß", "esperado": "istanbul" }
+  ],
+  "casos": [
+    {
+      "nombre": "cierre de pagos > un candidato a 10 % cubre, y aparece la siguiente",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 1000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "seguro", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [
+        { "id": "t", "fecha": "2027-03-20", "comentario": "SEGURO 2027", "gasto": 1100, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" }
+      ],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t", "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": 1100 },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1100, "firme": false, "importeCubierto": null }
+        ],
+        "reclamados": ["t"]
+      }
+    },
+    {
+      "nombre": "cierre de pagos > importe 1350 → cubierto",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 1000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "seguro", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [
+        { "id": "t", "fecha": "2027-03-20", "comentario": "SEGURO 2027", "gasto": 1350, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" }
+      ],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t", "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": 1350 },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1350, "firme": false, "importeCubierto": null }
+        ],
+        "reclamados": ["t"]
+      }
+    },
+    {
+      "nombre": "cierre de pagos > importe 650 → cubierto",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 1000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "seguro", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [
+        { "id": "t", "fecha": "2027-03-20", "comentario": "SEGURO 2027", "gasto": 650, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" }
+      ],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t", "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": 650 },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 650, "firme": false, "importeCubierto": null }
+        ],
+        "reclamados": ["t"]
+      }
+    },
+    {
+      "nombre": "cierre de pagos > importe 1360 → por_confirmar",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 1000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "seguro", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [
+        { "id": "t", "fecha": "2027-03-20", "comentario": "SEGURO 2027", "gasto": 1360, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" }
+      ],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "por_confirmar", "candidatos": ["t"], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null }
+        ],
+        "reclamados": ["t"]
+      }
+    },
+    {
+      "nombre": "cierre de pagos > importe 640 → por_confirmar",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 1000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "seguro", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [
+        { "id": "t", "fecha": "2027-03-20", "comentario": "SEGURO 2027", "gasto": 640, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" }
+      ],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "por_confirmar", "candidatos": ["t"], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null }
+        ],
+        "reclamados": ["t"]
+      }
+    },
+    {
+      "nombre": "cierre de pagos > sin referencia pregunta",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": null, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "seguro", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [
+        { "id": "t", "fecha": "2027-03-20", "comentario": "SEGURO 2027", "gasto": 1000, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" }
+      ],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "por_confirmar", "candidatos": ["t"], "cubiertoPor": null, "hechoEl": null, "importe": null, "firme": false, "importeCubierto": null },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": null, "firme": false, "importeCubierto": null }
+        ],
+        "reclamados": ["t"]
+      }
+    },
+    {
+      "nombre": "cierre de pagos > dos candidatos: pregunta con ambos",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 1000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "seguro", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [
+        { "id": "t2", "fecha": "2027-03-21", "comentario": "SEGURO 2027", "gasto": 1000, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" },
+        { "id": "t1", "fecha": "2027-03-20", "comentario": "SEGURO 2027", "gasto": 1000, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" }
+      ],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "por_confirmar", "candidatos": ["t1", "t2"], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null }
+        ],
+        "reclamados": ["t1", "t2"]
+      }
+    },
+    {
+      "nombre": "cierre de pagos > sin subcategoría no hay candidatos",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 1000, "importe_de": null, "divisa": "MXN", "categoria_ids": [], "texto": "seguro", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [
+        { "id": "t", "fecha": "2027-03-20", "comentario": "SEGURO 2027", "gasto": 1000, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" }
+      ],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null }
+        ],
+        "reclamados": []
+      }
+    },
+    {
+      "nombre": "cierre de pagos > fuera de la ventana no cubre",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 1000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "seguro", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [
+        { "id": "t", "fecha": "2027-01-29", "comentario": "SEGURO 2027", "gasto": 1000, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" }
+      ],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null }
+        ],
+        "reclamados": ["t"]
+      }
+    },
+    {
+      "nombre": "cierre de pagos > fuera de la ventana no cubre",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 1000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "seguro", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [
+        { "id": "t", "fecha": "2027-01-30", "comentario": "SEGURO 2027", "gasto": 1000, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" }
+      ],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t", "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": 1000 },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null }
+        ],
+        "reclamados": ["t"]
+      }
+    },
+    {
+      "nombre": "cierre de pagos > cualquiera de sus subcategorías sirve",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 1000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1", "s2"], "texto": "seguro", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [
+        { "id": "t", "fecha": "2027-03-20", "comentario": "SEGURO", "gasto": 1000, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s2" }
+      ],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t", "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": 1000 },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null }
+        ],
+        "reclamados": ["t"]
+      }
+    },
+    {
+      "nombre": "cierre de pagos > cualquiera de sus subcategorías sirve",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 1000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1", "s2"], "texto": "seguro", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [
+        { "id": "t", "fecha": "2027-03-20", "comentario": "SEGURO", "gasto": 1000, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s3" }
+      ],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null }
+        ],
+        "reclamados": []
+      }
+    },
+    {
+      "nombre": "cierre de pagos > otra divisa no es candidata",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 1000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "seguro", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [
+        { "id": "t", "fecha": "2027-03-20", "comentario": "SEGURO", "gasto": 1000, "ingreso": 0, "divisa": "USD", "subcategoriaId": "s1" }
+      ],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null }
+        ],
+        "reclamados": []
+      }
+    },
+    {
+      "nombre": "cierre de pagos > exige todas las palabras, enteras",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 1000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "seguro ñandú", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [
+        { "id": "t", "fecha": "2027-03-20", "comentario": "SEGURO ÑANDÚ 2027", "gasto": 1000, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" }
+      ],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t", "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": 1000 },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null }
+        ],
+        "reclamados": ["t"]
+      }
+    },
+    {
+      "nombre": "cierre de pagos > exige todas las palabras, enteras",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 1000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "seguro ñandú", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [
+        { "id": "t", "fecha": "2027-03-20", "comentario": "SEGURO", "gasto": 1000, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" }
+      ],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null }
+        ],
+        "reclamados": []
+      }
+    },
+    {
+      "nombre": "cierre de pagos > exige todas las palabras, enteras",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 1000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "seguro ñandú", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [
+        { "id": "t", "fecha": "2027-03-20", "comentario": "SEGUROS ÑANDÚ", "gasto": 1000, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" }
+      ],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null }
+        ],
+        "reclamados": []
+      }
+    },
+    {
+      "nombre": "cierre de pagos > un ingreso no cubre un pago, pero sí un cobro",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 1000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "seguro", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [
+        { "id": "t", "fecha": "2027-03-20", "comentario": "SEGURO", "gasto": 0, "ingreso": 1000, "divisa": "MXN", "subcategoriaId": "s1" }
+      ],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null }
+        ],
+        "reclamados": []
+      }
+    },
+    {
+      "nombre": "cierre de pagos > un ingreso no cubre un pago, pero sí un cobro",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": null, "clase": "cobro", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 1000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "seguro", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [
+        { "id": "t", "fecha": "2027-03-20", "comentario": "SEGURO", "gasto": 0, "ingreso": 1000, "divisa": "MXN", "subcategoriaId": "s1" }
+      ],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t", "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": 1000 },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null }
+        ],
+        "reclamados": ["t"]
+      }
+    },
+    {
+      "nombre": "texto opcional > cierra si la subcategoría es exclusiva",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 1000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": null, "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [
+        { "id": "t", "fecha": "2027-03-20", "comentario": "LO QUE SEA", "gasto": 1000, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" }
+      ],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t", "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": 1000 },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null }
+        ],
+        "reclamados": ["t"]
+      }
+    },
+    {
+      "nombre": "texto opcional > pregunta si otro grupo vigila la misma subcategoría y divisa",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 1000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": null, "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" },
+        { "id": "w", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-09-30", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 1000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "predial", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [
+        { "id": "t", "fecha": "2027-03-20", "comentario": "LO QUE SEA", "gasto": 1000, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" }
+      ],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "por_confirmar", "candidatos": ["t"], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null },
+          { "vencimientoId": "w", "ocurrencia": "2027-09-30", "fecha": "2027-09-30", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null }
+        ],
+        "reclamados": ["t"]
+      }
+    },
+    {
+      "nombre": "texto opcional > un cobro o una divisa distinta no quitan la exclusividad",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 1000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": null, "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" },
+        { "id": "w", "activo_id": null, "clase": "cobro", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 1000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "renta", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" },
+        { "id": "x", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 1000, "importe_de": null, "divisa": "USD", "categoria_ids": ["s1"], "texto": "otro", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [
+        { "id": "t", "fecha": "2027-03-20", "comentario": "LO QUE SEA", "gasto": 1000, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" }
+      ],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t", "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": 1000 },
+          { "vencimientoId": "w", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null },
+          { "vencimientoId": "x", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null },
+          { "vencimientoId": "w", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null },
+          { "vencimientoId": "x", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null }
+        ],
+        "reclamados": ["t"]
+      }
+    },
+    {
+      "nombre": "texto opcional > un texto en blanco cuenta como sin texto",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 1000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": " - ", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [
+        { "id": "t", "fecha": "2027-03-20", "comentario": "LO QUE SEA", "gasto": 1000, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" }
+      ],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t", "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": 1000 },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null }
+        ],
+        "reclamados": ["t"]
+      }
+    },
+    {
+      "nombre": "gemelos > un cargo para dos: preguntan los dos",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "a", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 454, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "seguro", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" },
+        { "id": "b", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 472, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "seguro", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [
+        { "id": "t", "fecha": "2027-03-20", "comentario": "SEGURO 2027", "gasto": 460, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" }
+      ],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "a", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "por_confirmar", "candidatos": ["t"], "cubiertoPor": null, "hechoEl": null, "importe": 454, "firme": false, "importeCubierto": null },
+          { "vencimientoId": "b", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "por_confirmar", "candidatos": ["t"], "cubiertoPor": null, "hechoEl": null, "importe": 472, "firme": false, "importeCubierto": null },
+          { "vencimientoId": "a", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 454, "firme": false, "importeCubierto": null },
+          { "vencimientoId": "b", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 472, "firme": false, "importeCubierto": null }
+        ],
+        "reclamados": ["t"]
+      }
+    },
+    {
+      "nombre": "gemelos > dos cargos: el menor con el menor",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "a", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 454, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "seguro", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" },
+        { "id": "b", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 472, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "seguro", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [
+        { "id": "t1", "fecha": "2027-03-20", "comentario": "SEGURO 2027", "gasto": 480, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" },
+        { "id": "t2", "fecha": "2027-03-20", "comentario": "SEGURO 2027", "gasto": 460, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" }
+      ],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "a", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t2", "hechoEl": null, "importe": 454, "firme": false, "importeCubierto": 460 },
+          { "vencimientoId": "b", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t1", "hechoEl": null, "importe": 472, "firme": false, "importeCubierto": 480 },
+          { "vencimientoId": "a", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 460, "firme": false, "importeCubierto": null },
+          { "vencimientoId": "b", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 480, "firme": false, "importeCubierto": null }
+        ],
+        "reclamados": ["t1", "t2"]
+      }
+    },
+    {
+      "nombre": "gemelos > importes muy distintos: cada uno con el suyo",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "a", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 3587, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "seguro", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" },
+        { "id": "b", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 5329, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "seguro", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [
+        { "id": "t1", "fecha": "2027-03-20", "comentario": "SEGURO 2027", "gasto": 5329, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" },
+        { "id": "t2", "fecha": "2027-03-21", "comentario": "SEGURO 2027", "gasto": 3587, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" }
+      ],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "a", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t2", "hechoEl": null, "importe": 3587, "firme": false, "importeCubierto": 3587 },
+          { "vencimientoId": "b", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t1", "hechoEl": null, "importe": 5329, "firme": false, "importeCubierto": 5329 },
+          { "vencimientoId": "a", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 3587, "firme": false, "importeCubierto": null },
+          { "vencimientoId": "b", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 5329, "firme": false, "importeCubierto": null }
+        ],
+        "reclamados": ["t1", "t2"]
+      }
+    },
+    {
+      "nombre": "gemelos > empate total: pregunta",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "a", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 460, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "seguro", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" },
+        { "id": "b", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 460, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "seguro", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [
+        { "id": "t1", "fecha": "2027-03-20", "comentario": "SEGURO 2027", "gasto": 460, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" },
+        { "id": "t2", "fecha": "2027-03-20", "comentario": "SEGURO 2027", "gasto": 460, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" }
+      ],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "a", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "por_confirmar", "candidatos": ["t1", "t2"], "cubiertoPor": null, "hechoEl": null, "importe": 460, "firme": false, "importeCubierto": null },
+          { "vencimientoId": "b", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "por_confirmar", "candidatos": ["t1", "t2"], "cubiertoPor": null, "hechoEl": null, "importe": 460, "firme": false, "importeCubierto": null },
+          { "vencimientoId": "a", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 460, "firme": false, "importeCubierto": null },
+          { "vencimientoId": "b", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 460, "firme": false, "importeCubierto": null }
+        ],
+        "reclamados": ["t1", "t2"]
+      }
+    },
+    {
+      "nombre": "gemelos > tres cargos para dos: pregunta",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "a", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 454, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "seguro", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" },
+        { "id": "b", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 472, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "seguro", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [
+        { "id": "t1", "fecha": "2027-03-20", "comentario": "SEGURO 2027", "gasto": 460, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" },
+        { "id": "t2", "fecha": "2027-03-20", "comentario": "SEGURO 2027", "gasto": 460, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" },
+        { "id": "t3", "fecha": "2027-03-20", "comentario": "SEGURO 2027", "gasto": 460, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" }
+      ],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "a", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "por_confirmar", "candidatos": ["t1", "t2", "t3"], "cubiertoPor": null, "hechoEl": null, "importe": 454, "firme": false, "importeCubierto": null },
+          { "vencimientoId": "b", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "por_confirmar", "candidatos": ["t1", "t2", "t3"], "cubiertoPor": null, "hechoEl": null, "importe": 472, "firme": false, "importeCubierto": null },
+          { "vencimientoId": "a", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 454, "firme": false, "importeCubierto": null },
+          { "vencimientoId": "b", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 472, "firme": false, "importeCubierto": null }
+        ],
+        "reclamados": ["t1", "t2", "t3"]
+      }
+    },
+    {
+      "nombre": "gemelos > tras confirmar uno, el otro se cierra solo",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "a", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 460, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "seguro", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" },
+        { "id": "b", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 460, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "seguro", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [
+        { "id": "d", "vencimiento_id": "a", "ocurrencia": "2027-03-31", "tipo": "vinculado", "fecha_real": null, "transaccion_id": "t1" }
+      ],
+      "lecturas": [],
+      "transacciones": [
+        { "id": "t1", "fecha": "2027-03-20", "comentario": "SEGURO 2027", "gasto": 460, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" },
+        { "id": "t2", "fecha": "2027-03-20", "comentario": "SEGURO 2027", "gasto": 460, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" }
+      ],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "a", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t1", "hechoEl": null, "importe": 460, "firme": false, "importeCubierto": 460 },
+          { "vencimientoId": "b", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t2", "hechoEl": null, "importe": 460, "firme": false, "importeCubierto": 460 },
+          { "vencimientoId": "a", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 460, "firme": false, "importeCubierto": null },
+          { "vencimientoId": "b", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 460, "firme": false, "importeCubierto": null }
+        ],
+        "reclamados": ["t1", "t2"]
+      }
+    },
+    {
+      "nombre": "compartido entre grupos > los dos preguntan",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "a", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 1000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "seguro", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" },
+        { "id": "b", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 1000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "2027", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [
+        { "id": "t", "fecha": "2027-03-20", "comentario": "SEGURO 2027", "gasto": 1000, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" }
+      ],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "a", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "por_confirmar", "candidatos": ["t"], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null },
+          { "vencimientoId": "b", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "por_confirmar", "candidatos": ["t"], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null },
+          { "vencimientoId": "a", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null },
+          { "vencimientoId": "b", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null }
+        ],
+        "reclamados": ["t"]
+      }
+    },
+    {
+      "nombre": "compartido entre grupos > uno en pausa o archivado no compite, pero su movimiento sigue reclamado",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "a", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 1000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "seguro", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" },
+        { "id": "b", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 1000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "2027", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": false, "archivado": false, "created_at": "2026-01-01T00:00:00Z" },
+        { "id": "c", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 1000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "viejo", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": true, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [
+        { "id": "t", "fecha": "2027-03-20", "comentario": "SEGURO 2027", "gasto": 1000, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" },
+        { "id": "u", "fecha": "2025-01-05", "comentario": "VIEJO", "gasto": 70, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" }
+      ],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "a", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t", "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": 1000 },
+          { "vencimientoId": "a", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null }
+        ],
+        "reclamados": ["t", "u"]
+      }
+    },
+    {
+      "nombre": "decisiones > vinculado cubre",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 1000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "seguro", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [
+        { "id": "d", "vencimiento_id": "v", "ocurrencia": "2027-03-31", "tipo": "vinculado", "fecha_real": null, "transaccion_id": "t" }
+      ],
+      "lecturas": [],
+      "transacciones": [
+        { "id": "t", "fecha": "2027-03-20", "comentario": "SEGURO 2027", "gasto": 5000, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" }
+      ],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t", "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": 5000 },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 5000, "firme": false, "importeCubierto": null }
+        ],
+        "reclamados": ["t"]
+      }
+    },
+    {
+      "nombre": "decisiones > hecho cubre sin movimiento",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 1000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "seguro", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [
+        { "id": "d", "vencimiento_id": "v", "ocurrencia": "2027-03-31", "tipo": "hecho", "fecha_real": "2027-03-15", "transaccion_id": null }
+      ],
+      "lecturas": [],
+      "transacciones": [],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": null, "hechoEl": "2027-03-15", "importe": 1000, "firme": false, "importeCubierto": null },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null }
+        ],
+        "reclamados": []
+      }
+    },
+    {
+      "nombre": "decisiones > un movimiento borrado no cubre",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 1000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "seguro", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [
+        { "id": "d", "vencimiento_id": "v", "ocurrencia": "2027-03-31", "tipo": "vinculado", "fecha_real": null, "transaccion_id": "x" }
+      ],
+      "lecturas": [],
+      "transacciones": [],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null }
+        ],
+        "reclamados": []
+      }
+    },
+    {
+      "nombre": "decisiones > rechazado reabre y deja de reclamarlo",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 1000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "seguro", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [
+        { "id": "d", "vencimiento_id": "v", "ocurrencia": "2027-03-31", "tipo": "rechazado", "fecha_real": null, "transaccion_id": "t" }
+      ],
+      "lecturas": [],
+      "transacciones": [
+        { "id": "t", "fecha": "2027-03-20", "comentario": "SEGURO 2027", "gasto": 1000, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" }
+      ],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null }
+        ],
+        "reclamados": []
+      }
+    },
+    {
+      "nombre": "decisiones > mensualidad tardía: vinculada a la anterior, libera la siguiente",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-01-15", "cada_meses": 1, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 1000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "seguro", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [
+        { "id": "t", "fecha": "2027-03-02", "comentario": "SEGURO 2027", "gasto": 1000, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" }
+      ],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "v", "ocurrencia": "2027-01-15", "fecha": "2027-01-15", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null },
+          { "vencimientoId": "v", "ocurrencia": "2027-02-15", "fecha": "2027-02-15", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null },
+          { "vencimientoId": "v", "ocurrencia": "2027-03-15", "fecha": "2027-03-15", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t", "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": 1000 },
+          { "vencimientoId": "v", "ocurrencia": "2027-04-15", "fecha": "2027-04-15", "estado": "pendiente_importar", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null },
+          { "vencimientoId": "v", "ocurrencia": "2027-05-15", "fecha": "2027-05-15", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null }
+        ],
+        "reclamados": ["t"]
+      }
+    },
+    {
+      "nombre": "decisiones > mensualidad tardía: vinculada a la anterior, libera la siguiente",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-01-15", "cada_meses": 1, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 1000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "seguro", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [
+        { "id": "d", "vencimiento_id": "v", "ocurrencia": "2027-02-15", "tipo": "vinculado", "fecha_real": null, "transaccion_id": "t" }
+      ],
+      "lecturas": [],
+      "transacciones": [
+        { "id": "t", "fecha": "2027-03-02", "comentario": "SEGURO 2027", "gasto": 1000, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" }
+      ],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "v", "ocurrencia": "2027-01-15", "fecha": "2027-01-15", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null },
+          { "vencimientoId": "v", "ocurrencia": "2027-02-15", "fecha": "2027-02-15", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t", "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": 1000 },
+          { "vencimientoId": "v", "ocurrencia": "2027-03-15", "fecha": "2027-03-15", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null },
+          { "vencimientoId": "v", "ocurrencia": "2027-04-15", "fecha": "2027-04-15", "estado": "pendiente_importar", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null },
+          { "vencimientoId": "v", "ocurrencia": "2027-05-15", "fecha": "2027-05-15", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null }
+        ],
+        "reclamados": ["t"]
+      }
+    },
+    {
+      "nombre": "referencia > la firme de la ocurrencia gana a la última cubierta, y esta a `importe`",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 1000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "seguro", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [
+        { "id": "t0", "fecha": "2026-03-20", "comentario": "SEGURO 2027", "gasto": 1200, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" }
+      ],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "v", "ocurrencia": "2026-03-31", "fecha": "2026-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t0", "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": 1200 },
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1200, "firme": false, "importeCubierto": null },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1200, "firme": false, "importeCubierto": null }
+        ],
+        "reclamados": ["t0"]
+      }
+    },
+    {
+      "nombre": "referencia > la firme de la ocurrencia gana a la última cubierta, y esta a `importe`",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 2000, "importe_de": "2027-03-31", "divisa": "MXN", "categoria_ids": ["s1"], "texto": "seguro", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 2000, "firme": true, "importeCubierto": null },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 2000, "firme": false, "importeCubierto": null }
+        ],
+        "reclamados": []
+      }
+    },
+    {
+      "nombre": "referencia > la firme de la ocurrencia gana a la última cubierta, y esta a `importe`",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 900, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "seguro", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 900, "firme": false, "importeCubierto": null },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 900, "firme": false, "importeCubierto": null }
+        ],
+        "reclamados": []
+      }
+    },
+    {
+      "nombre": "estados > pago único del 2027-05-05 → proximo",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-05-05", "cada_meses": null, "cada_km": null, "ultimo_km": null, "cita": null, "importe": null, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": null, "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "v", "ocurrencia": "2027-05-05", "fecha": "2027-05-05", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": null, "firme": false, "importeCubierto": null }
+        ],
+        "reclamados": []
+      }
+    },
+    {
+      "nombre": "estados > pago único del 2027-04-20 → proximo",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-04-20", "cada_meses": null, "cada_km": null, "ultimo_km": null, "cita": null, "importe": null, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": null, "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "v", "ocurrencia": "2027-04-20", "fecha": "2027-04-20", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": null, "firme": false, "importeCubierto": null }
+        ],
+        "reclamados": []
+      }
+    },
+    {
+      "nombre": "estados > pago único del 2027-04-05 → pendiente_importar",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-04-05", "cada_meses": null, "cada_km": null, "ultimo_km": null, "cita": null, "importe": null, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": null, "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "v", "ocurrencia": "2027-04-05", "fecha": "2027-04-05", "estado": "pendiente_importar", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": null, "firme": false, "importeCubierto": null }
+        ],
+        "reclamados": []
+      }
+    },
+    {
+      "nombre": "estados > pago único del 2027-03-31 → vencido",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": null, "cada_km": null, "ultimo_km": null, "cita": null, "importe": null, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": null, "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": null, "firme": false, "importeCubierto": null }
+        ],
+        "reclamados": []
+      }
+    },
+    {
+      "nombre": "estados > pago único del 2026-12-31 → vencido",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2026-12-31", "cada_meses": null, "cada_km": null, "ultimo_km": null, "cita": null, "importe": null, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": null, "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "v", "ocurrencia": "2026-12-31", "fecha": "2026-12-31", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": null, "firme": false, "importeCubierto": null }
+        ],
+        "reclamados": []
+      }
+    },
+    {
+      "nombre": "estados > pago único del 2026-12-30 → sin_confirmar",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2026-12-30", "cada_meses": null, "cada_km": null, "ultimo_km": null, "cita": null, "importe": null, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": null, "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "v", "ocurrencia": "2026-12-30", "fecha": "2026-12-30", "estado": "sin_confirmar", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": null, "firme": false, "importeCubierto": null }
+        ],
+        "reclamados": []
+      }
+    },
+    {
+      "nombre": "estados > documento vencido al día siguiente, sin esperar a importar",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": null, "clase": "documento", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-04-19", "cada_meses": null, "cada_km": null, "ultimo_km": null, "cita": null, "importe": null, "importe_de": null, "divisa": "MXN", "categoria_ids": [], "texto": null, "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "v", "ocurrencia": "2027-04-19", "fecha": "2027-04-19", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": null, "firme": false, "importeCubierto": null }
+        ],
+        "reclamados": []
+      }
+    },
+    {
+      "nombre": "estados > documento vencido al día siguiente, sin esperar a importar",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": null, "clase": "documento", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-04-20", "cada_meses": null, "cada_km": null, "ultimo_km": null, "cita": null, "importe": null, "importe_de": null, "divisa": "MXN", "categoria_ids": [], "texto": null, "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "v", "ocurrencia": "2027-04-20", "fecha": "2027-04-20", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": null, "firme": false, "importeCubierto": null }
+        ],
+        "reclamados": []
+      }
+    },
+    {
+      "nombre": "estados > documento antiguo sigue vencido",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": null, "clase": "documento", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2026-01-01", "cada_meses": null, "cada_km": null, "ultimo_km": null, "cita": null, "importe": null, "importe_de": null, "divisa": "MXN", "categoria_ids": [], "texto": null, "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "v", "ocurrencia": "2026-01-01", "fecha": "2026-01-01", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": null, "firme": false, "importeCubierto": null }
+        ],
+        "reclamados": []
+      }
+    },
+    {
+      "nombre": "mantenimiento > cargo de 2000 → cubierto",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": "coche", "clase": "mantenimiento", "tipo": "mantenimiento", "concepto": "Concepto", "ancla": "ultima_vez", "fecha": "2026-03-01", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 4000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "taller", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-03-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [
+        { "id": "t", "fecha": "2027-03-10", "comentario": "TALLER SA", "gasto": 2000, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" }
+      ],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "v", "ocurrencia": "2027-03-01", "fecha": "2027-03-10", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t", "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": 2000 },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-10", "fecha": "2028-03-10", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 2000, "firme": false, "importeCubierto": null }
+        ],
+        "reclamados": ["t"]
+      }
+    },
+    {
+      "nombre": "mantenimiento > cargo de 8000 → cubierto",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": "coche", "clase": "mantenimiento", "tipo": "mantenimiento", "concepto": "Concepto", "ancla": "ultima_vez", "fecha": "2026-03-01", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 4000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "taller", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-03-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [
+        { "id": "t", "fecha": "2027-03-10", "comentario": "TALLER SA", "gasto": 8000, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" }
+      ],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "v", "ocurrencia": "2027-03-01", "fecha": "2027-03-10", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t", "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": 8000 },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-10", "fecha": "2028-03-10", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 8000, "firme": false, "importeCubierto": null }
+        ],
+        "reclamados": ["t"]
+      }
+    },
+    {
+      "nombre": "mantenimiento > cargo de 1999 → por_confirmar",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": "coche", "clase": "mantenimiento", "tipo": "mantenimiento", "concepto": "Concepto", "ancla": "ultima_vez", "fecha": "2026-03-01", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 4000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "taller", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-03-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [
+        { "id": "t", "fecha": "2027-03-10", "comentario": "TALLER SA", "gasto": 1999, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" }
+      ],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "v", "ocurrencia": "2027-03-01", "fecha": "2027-03-01", "estado": "por_confirmar", "candidatos": ["t"], "cubiertoPor": null, "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": null }
+        ],
+        "reclamados": ["t"]
+      }
+    },
+    {
+      "nombre": "mantenimiento > cargo de 8001 → por_confirmar",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": "coche", "clase": "mantenimiento", "tipo": "mantenimiento", "concepto": "Concepto", "ancla": "ultima_vez", "fecha": "2026-03-01", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 4000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "taller", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-03-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [
+        { "id": "t", "fecha": "2027-03-10", "comentario": "TALLER SA", "gasto": 8001, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" }
+      ],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "v", "ocurrencia": "2027-03-01", "fecha": "2027-03-01", "estado": "por_confirmar", "candidatos": ["t"], "cubiertoPor": null, "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": null }
+        ],
+        "reclamados": ["t"]
+      }
+    },
+    {
+      "nombre": "mantenimiento > la siguiente cuenta desde que se hizo",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": "coche", "clase": "mantenimiento", "tipo": "mantenimiento", "concepto": "Concepto", "ancla": "ultima_vez", "fecha": "2026-03-01", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 4000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "taller", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-03-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [
+        { "id": "t", "fecha": "2027-03-10", "comentario": "TALLER SA", "gasto": 4000, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" }
+      ],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "v", "ocurrencia": "2027-03-01", "fecha": "2027-03-10", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t", "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": 4000 },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-10", "fecha": "2028-03-10", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": null }
+        ],
+        "reclamados": ["t"]
+      }
+    },
+    {
+      "nombre": "mantenimiento > un segundo cargo posterior no reabre el primero",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": "coche", "clase": "mantenimiento", "tipo": "mantenimiento", "concepto": "Concepto", "ancla": "ultima_vez", "fecha": "2026-03-01", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 4000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "taller", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-03-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [
+        { "id": "t", "fecha": "2027-03-10", "comentario": "TALLER SA", "gasto": 4000, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" },
+        { "id": "u", "fecha": "2027-04-15", "comentario": "TALLER SA", "gasto": 4000, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" }
+      ],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "v", "ocurrencia": "2027-03-01", "fecha": "2027-03-10", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t", "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": 4000 },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-10", "fecha": "2028-03-10", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": null }
+        ],
+        "reclamados": ["t", "u"]
+      }
+    },
+    {
+      "nombre": "mantenimiento > uno dudoso bloquea a los siguientes hasta confirmar",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": "coche", "clase": "mantenimiento", "tipo": "mantenimiento", "concepto": "Concepto", "ancla": "ultima_vez", "fecha": "2026-03-01", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 4000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "taller", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-03-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [
+        { "id": "t", "fecha": "2027-03-10", "comentario": "TALLER SA", "gasto": 100, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" },
+        { "id": "u", "fecha": "2027-03-15", "comentario": "TALLER SA", "gasto": 4000, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" }
+      ],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "v", "ocurrencia": "2027-03-01", "fecha": "2027-03-01", "estado": "por_confirmar", "candidatos": ["t", "u"], "cubiertoPor": null, "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": null }
+        ],
+        "reclamados": ["t", "u"]
+      }
+    },
+    {
+      "nombre": "mantenimiento > rechazar el dudoso deja cerrar con el siguiente",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": "coche", "clase": "mantenimiento", "tipo": "mantenimiento", "concepto": "Concepto", "ancla": "ultima_vez", "fecha": "2026-03-01", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 4000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "taller", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-03-01T00:00:00Z" }
+      ],
+      "decisiones": [
+        { "id": "d", "vencimiento_id": "v", "ocurrencia": "2027-03-01", "tipo": "rechazado", "fecha_real": null, "transaccion_id": "t" }
+      ],
+      "lecturas": [],
+      "transacciones": [
+        { "id": "t", "fecha": "2027-03-10", "comentario": "TALLER SA", "gasto": 100, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" },
+        { "id": "u", "fecha": "2027-03-15", "comentario": "TALLER SA", "gasto": 4000, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" }
+      ],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "v", "ocurrencia": "2027-03-01", "fecha": "2027-03-15", "estado": "cubierto", "candidatos": [], "cubiertoPor": "u", "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": 4000 },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-15", "fecha": "2028-03-15", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": null }
+        ],
+        "reclamados": ["u"]
+      }
+    },
+    {
+      "nombre": "mantenimiento > dos tareas del mismo activo: pregunta en las dos; vinculadas al mismo cargo, quedan cubiertas",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "a", "activo_id": "coche", "clase": "mantenimiento", "tipo": "mantenimiento", "concepto": "Concepto", "ancla": "ultima_vez", "fecha": "2026-03-01", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 4000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "taller", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-03-01T00:00:00Z" },
+        { "id": "b", "activo_id": "coche", "clase": "mantenimiento", "tipo": "mantenimiento", "concepto": "Frenos", "ancla": "ultima_vez", "fecha": "2026-03-01", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 4000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "taller", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-03-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [
+        { "id": "t", "fecha": "2027-03-10", "comentario": "TALLER SA", "gasto": 4000, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" }
+      ],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "a", "ocurrencia": "2027-03-01", "fecha": "2027-03-01", "estado": "por_confirmar", "candidatos": ["t"], "cubiertoPor": null, "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": null },
+          { "vencimientoId": "b", "ocurrencia": "2027-03-01", "fecha": "2027-03-01", "estado": "por_confirmar", "candidatos": ["t"], "cubiertoPor": null, "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": null }
+        ],
+        "reclamados": ["t"]
+      }
+    },
+    {
+      "nombre": "mantenimiento > dos tareas del mismo activo: pregunta en las dos; vinculadas al mismo cargo, quedan cubiertas",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "a", "activo_id": "coche", "clase": "mantenimiento", "tipo": "mantenimiento", "concepto": "Concepto", "ancla": "ultima_vez", "fecha": "2026-03-01", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 4000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "taller", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-03-01T00:00:00Z" },
+        { "id": "b", "activo_id": "coche", "clase": "mantenimiento", "tipo": "mantenimiento", "concepto": "Frenos", "ancla": "ultima_vez", "fecha": "2026-03-01", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 4000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "taller", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-03-01T00:00:00Z" }
+      ],
+      "decisiones": [
+        { "id": "a", "vencimiento_id": "a", "ocurrencia": "2027-03-01", "tipo": "vinculado", "fecha_real": null, "transaccion_id": "t" },
+        { "id": "b", "vencimiento_id": "b", "ocurrencia": "2027-03-01", "tipo": "vinculado", "fecha_real": null, "transaccion_id": "t" }
+      ],
+      "lecturas": [],
+      "transacciones": [
+        { "id": "t", "fecha": "2027-03-10", "comentario": "TALLER SA", "gasto": 4000, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" }
+      ],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "a", "ocurrencia": "2027-03-01", "fecha": "2027-03-10", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t", "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": 4000 },
+          { "vencimientoId": "b", "ocurrencia": "2027-03-01", "fecha": "2027-03-10", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t", "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": 4000 },
+          { "vencimientoId": "a", "ocurrencia": "2028-03-10", "fecha": "2028-03-10", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": null },
+          { "vencimientoId": "b", "ocurrencia": "2028-03-10", "fecha": "2028-03-10", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": null }
+        ],
+        "reclamados": ["t"]
+      }
+    },
+    {
+      "nombre": "mantenimiento > taller común a dos activos: pregunta aunque solo una tarea esté pendiente",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": "coche", "clase": "mantenimiento", "tipo": "mantenimiento", "concepto": "Concepto", "ancla": "ultima_vez", "fecha": "2026-03-01", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 4000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "taller", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-03-01T00:00:00Z" },
+        { "id": "m", "activo_id": "moto", "clase": "mantenimiento", "tipo": "mantenimiento", "concepto": "Concepto", "ancla": "ultima_vez", "fecha": "2027-04-01", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 4000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "taller", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-03-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [
+        { "id": "t", "fecha": "2027-03-10", "comentario": "TALLER SA", "gasto": 4000, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" }
+      ],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "v", "ocurrencia": "2027-03-01", "fecha": "2027-03-01", "estado": "por_confirmar", "candidatos": ["t"], "cubiertoPor": null, "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": null },
+          { "vencimientoId": "m", "ocurrencia": "2028-04-01", "fecha": "2028-04-01", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": null }
+        ],
+        "reclamados": ["t"]
+      }
+    },
+    {
+      "nombre": "mantenimiento > un cargo anterior al alta no cierra",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": "coche", "clase": "mantenimiento", "tipo": "mantenimiento", "concepto": "Concepto", "ancla": "ultima_vez", "fecha": "2026-03-01", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 4000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "taller", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2027-04-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [
+        { "id": "t", "fecha": "2027-03-10", "comentario": "TALLER SA", "gasto": 4000, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" }
+      ],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "v", "ocurrencia": "2027-03-01", "fecha": "2027-03-01", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": null }
+        ],
+        "reclamados": ["t"]
+      }
+    },
+    {
+      "nombre": "mantenimiento > vencido no caduca",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": "coche", "clase": "mantenimiento", "tipo": "mantenimiento", "concepto": "Concepto", "ancla": "ultima_vez", "fecha": "2025-10-01", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 4000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "taller", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-03-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "v", "ocurrencia": "2026-10-01", "fecha": "2026-10-01", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": null }
+        ],
+        "reclamados": []
+      }
+    },
+    {
+      "nombre": "mantenimiento > sin subcategoría vence al día siguiente",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": "coche", "clase": "mantenimiento", "tipo": "mantenimiento", "concepto": "Concepto", "ancla": "ultima_vez", "fecha": "2026-04-19", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 4000, "importe_de": null, "divisa": "MXN", "categoria_ids": [], "texto": "taller", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-03-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "v", "ocurrencia": "2027-04-19", "fecha": "2027-04-19", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": null }
+        ],
+        "reclamados": []
+      }
+    },
+    {
+      "nombre": "mantenimiento > hecho cuenta desde la fecha real, aunque la clave de la ocurrencia haya cambiado",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": "coche", "clase": "mantenimiento", "tipo": "mantenimiento", "concepto": "Concepto", "ancla": "ultima_vez", "fecha": "2026-03-01", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 4000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "taller", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-03-01T00:00:00Z" }
+      ],
+      "decisiones": [
+        { "id": "d", "vencimiento_id": "v", "ocurrencia": "2027-02-20", "tipo": "hecho", "fecha_real": "2027-04-01", "transaccion_id": null }
+      ],
+      "lecturas": [],
+      "transacciones": [],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "v", "ocurrencia": "2027-02-20", "fecha": "2027-04-01", "estado": "cubierto", "candidatos": [], "cubiertoPor": null, "hechoEl": "2027-04-01", "importe": 4000, "firme": false, "importeCubierto": null },
+          { "vencimientoId": "v", "ocurrencia": "2028-04-01", "fecha": "2028-04-01", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": null }
+        ],
+        "reclamados": []
+      }
+    },
+    {
+      "nombre": "mantenimiento > por km, con lecturas",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": "coche", "clase": "mantenimiento", "tipo": "mantenimiento", "concepto": "Concepto", "ancla": "ultima_vez", "fecha": "2027-01-01", "cada_meses": null, "cada_km": 5000, "ultimo_km": 10000, "cita": null, "importe": 4000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "taller", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-03-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [
+        { "activo_id": "coche", "fecha": "2027-01-01", "km": 10000, "km_anual": 18250 }
+      ],
+      "transacciones": [],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "v", "ocurrencia": "2027-04-11", "fecha": "2027-04-11", "estado": "pendiente_importar", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 4000, "firme": false, "importeCubierto": null }
+        ],
+        "reclamados": []
+      }
+    },
+    {
+      "nombre": "mantenimiento > por km y sin lecturas no hay ocurrencia",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": "coche", "clase": "mantenimiento", "tipo": "mantenimiento", "concepto": "Concepto", "ancla": "ultima_vez", "fecha": "2026-03-01", "cada_meses": null, "cada_km": 5000, "ultimo_km": null, "cita": null, "importe": 4000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "taller", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-03-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [],
+      "esperado": { "ocurrencias": [], "reclamados": [] }
+    },
+    {
+      "nombre": "cita > cambia la fecha de la ocurrencia más cercana sin cubrir y no su clave",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": "2027-05-10", "importe": 1000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "seguro", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-05-10", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null }
+        ],
+        "reclamados": []
+      }
+    },
+    {
+      "nombre": "cita > cubierta la ocurrencia, la cita no pasa a la siguiente",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": "2027-05-10", "importe": 1000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "seguro", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [
+        { "id": "t", "fecha": "2027-03-20", "comentario": "SEGURO 2027", "gasto": 1000, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" }
+      ],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-05-10", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t", "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": 1000 },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null }
+        ],
+        "reclamados": ["t"]
+      }
+    },
+    {
+      "nombre": "cita > en mantenimiento solo vale si es posterior a la última vez",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": null, "clase": "mantenimiento", "tipo": "otro", "concepto": "Concepto", "ancla": "ultima_vez", "fecha": "2026-06-01", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": "2027-08-01", "importe": null, "importe_de": null, "divisa": "MXN", "categoria_ids": [], "texto": null, "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "v", "ocurrencia": "2027-06-01", "fecha": "2027-08-01", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": null, "firme": false, "importeCubierto": null }
+        ],
+        "reclamados": []
+      }
+    },
+    {
+      "nombre": "cita > en mantenimiento solo vale si es posterior a la última vez",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": null, "clase": "mantenimiento", "tipo": "otro", "concepto": "Concepto", "ancla": "ultima_vez", "fecha": "2026-06-01", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": "2026-05-01", "importe": null, "importe_de": null, "divisa": "MXN", "categoria_ids": [], "texto": null, "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "v", "ocurrencia": "2027-06-01", "fecha": "2027-06-01", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": null, "firme": false, "importeCubierto": null }
+        ],
+        "reclamados": []
+      }
+    },
+    {
+      "nombre": "reclamados > incluye los que coinciden por texto aunque no cubran nada",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 1000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "seguro", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [
+        { "id": "t", "fecha": "2026-10-20", "comentario": "SEGURO 2027", "gasto": 80, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" }
+      ],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null }
+        ],
+        "reclamados": ["t"]
+      }
+    },
+    {
+      "nombre": "reclamados > sin texto no reclama lo que no es candidato",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 1000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": null, "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [
+        { "id": "t", "fecha": "2026-10-20", "comentario": "SEGURO 2027", "gasto": 80, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" }
+      ],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null }
+        ],
+        "reclamados": []
+      }
+    },
+    {
+      "nombre": "reclamados > un cobro no reclama gastos",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "v", "activo_id": null, "clase": "cobro", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 1000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "seguro", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [
+        { "id": "t", "fecha": "2027-03-20", "comentario": "SEGURO 2027", "gasto": 1000, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" }
+      ],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "v", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "vencido", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null },
+          { "vencimientoId": "v", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null }
+        ],
+        "reclamados": []
+      }
+    },
+    {
+      "nombre": "el orden de entrada no cambia el resultado",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "c", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-06-30", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 1000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "2027", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" },
+        { "id": "b", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 472, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "seguro", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" },
+        { "id": "a", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 454, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "seguro", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [
+        { "id": "t4", "fecha": "2026-03-20", "comentario": "SEGURO", "gasto": 470, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" },
+        { "id": "t3", "fecha": "2026-03-20", "comentario": "SEGURO", "gasto": 455, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" },
+        { "id": "t2", "fecha": "2027-03-20", "comentario": "SEGURO 2027", "gasto": 460, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" },
+        { "id": "t1", "fecha": "2027-03-20", "comentario": "SEGURO 2027", "gasto": 480, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" }
+      ],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "a", "ocurrencia": "2026-03-31", "fecha": "2026-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t3", "hechoEl": null, "importe": 454, "firme": false, "importeCubierto": 455 },
+          { "vencimientoId": "b", "ocurrencia": "2026-03-31", "fecha": "2026-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t4", "hechoEl": null, "importe": 472, "firme": false, "importeCubierto": 470 },
+          { "vencimientoId": "a", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t2", "hechoEl": null, "importe": 455, "firme": false, "importeCubierto": 460 },
+          { "vencimientoId": "b", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t1", "hechoEl": null, "importe": 470, "firme": false, "importeCubierto": 480 },
+          { "vencimientoId": "c", "ocurrencia": "2027-06-30", "fecha": "2027-06-30", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null },
+          { "vencimientoId": "a", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 460, "firme": false, "importeCubierto": null },
+          { "vencimientoId": "b", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 480, "firme": false, "importeCubierto": null }
+        ],
+        "reclamados": ["t1", "t2", "t3", "t4"]
+      }
+    },
+    {
+      "nombre": "el orden de entrada no cambia el resultado",
+      "now": "2027-04-20T00:00:00",
+      "hasta": "2027-04-20",
+      "vencimientos": [
+        { "id": "a", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 454, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "seguro", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" },
+        { "id": "b", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-03-31", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 472, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "seguro", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" },
+        { "id": "c", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2027-06-30", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 1000, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "2027", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [
+        { "id": "t1", "fecha": "2027-03-20", "comentario": "SEGURO 2027", "gasto": 480, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" },
+        { "id": "t2", "fecha": "2027-03-20", "comentario": "SEGURO 2027", "gasto": 460, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" },
+        { "id": "t3", "fecha": "2026-03-20", "comentario": "SEGURO", "gasto": 455, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" },
+        { "id": "t4", "fecha": "2026-03-20", "comentario": "SEGURO", "gasto": 470, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" }
+      ],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "a", "ocurrencia": "2026-03-31", "fecha": "2026-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t3", "hechoEl": null, "importe": 454, "firme": false, "importeCubierto": 455 },
+          { "vencimientoId": "b", "ocurrencia": "2026-03-31", "fecha": "2026-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t4", "hechoEl": null, "importe": 472, "firme": false, "importeCubierto": 470 },
+          { "vencimientoId": "a", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t2", "hechoEl": null, "importe": 455, "firme": false, "importeCubierto": 460 },
+          { "vencimientoId": "b", "ocurrencia": "2027-03-31", "fecha": "2027-03-31", "estado": "cubierto", "candidatos": [], "cubiertoPor": "t1", "hechoEl": null, "importe": 470, "firme": false, "importeCubierto": 480 },
+          { "vencimientoId": "c", "ocurrencia": "2027-06-30", "fecha": "2027-06-30", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 1000, "firme": false, "importeCubierto": null },
+          { "vencimientoId": "a", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 460, "firme": false, "importeCubierto": null },
+          { "vencimientoId": "b", "ocurrencia": "2028-03-31", "fecha": "2028-03-31", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 480, "firme": false, "importeCubierto": null }
+        ],
+        "reclamados": ["t1", "t2", "t3", "t4"]
+      }
+    }
+  ]
+}

@@ -1,0 +1,398 @@
+import Foundation
+
+/// Fila de vencimientos (src/lib/finance/vencimientos/tipos.ts). Fechas 'YYYY-MM-DD' locales.
+public struct Vencimiento: Codable, Sendable, Identifiable, Hashable {
+    public let id: String
+    public let activoId: String?
+    /// pago, documento, mantenimiento o cobro.
+    public let clase: String
+    public let concepto: String
+    /// fija o ultima_vez.
+    public let ancla: String
+    public let fecha: String
+    public let cadaMeses: Int?
+    public let cadaKm: Int?
+    public let ultimoKm: Int?
+    public let cita: String?
+    public let importe: Double?
+    public let importeDe: String?
+    public let divisa: String
+    public let categoriaIds: [String]
+    public let texto: String?
+    public let activa: Bool
+    public let archivado: Bool
+    public let createdAt: String
+    enum CodingKeys: String, CodingKey {
+        case id, clase, concepto, ancla, fecha, cita, importe, divisa, texto, activa, archivado
+        case activoId = "activo_id", cadaMeses = "cada_meses", cadaKm = "cada_km", ultimoKm = "ultimo_km"
+        case importeDe = "importe_de", categoriaIds = "categoria_ids", createdAt = "created_at"
+    }
+}
+
+/// Fila de vencimiento_decisiones.
+public struct DecisionVencimiento: Codable, Sendable, Identifiable, Hashable {
+    public let id: String
+    public let vencimientoId: String
+    public let ocurrencia: String
+    /// vinculado, rechazado o hecho.
+    public let tipo: String
+    public let fechaReal: String?
+    public let transaccionId: String?
+    enum CodingKeys: String, CodingKey {
+        case id, ocurrencia, tipo
+        case vencimientoId = "vencimiento_id", fechaReal = "fecha_real", transaccionId = "transaccion_id"
+    }
+}
+
+/// Fila de activo_kilometrajes.
+public struct LecturaKm: Codable, Sendable, Hashable {
+    public let activoId: String
+    public let fecha: String
+    public let km: Int
+    public let kmAnual: Int?
+    enum CodingKeys: String, CodingKey { case fecha, km, activoId = "activo_id", kmAnual = "km_anual" }
+}
+
+/// Port fiel de src/lib/finance/vencimientos (fixture shared/fixtures/vencimientos.json).
+public enum Vencimientos {
+    public enum Estado: String, Codable, Sendable {
+        case cubierto, proximo, pendienteImportar = "pendiente_importar", vencido, sinConfirmar = "sin_confirmar", porConfirmar = "por_confirmar"
+    }
+
+    public struct Ocurrencia: Codable, Sendable, Equatable {
+        public let vencimientoId: String
+        /// Clave estable.
+        public let ocurrencia: String
+        /// Fecha que se muestra: la ocurrencia o su cita.
+        public let fecha: String
+        public let estado: Estado
+        public let candidatos: [String]
+        public let cubiertoPor: String?
+        public let hechoEl: String?
+        public let importe: Double?
+        public let firme: Bool
+        public let importeCubierto: Double?
+    }
+
+    public struct Evaluacion: Sendable {
+        public let ocurrencias: [Ocurrencia]
+        public let reclamados: Set<String>
+    }
+
+    // Reglas de la spec (REGLAS en tipos.ts).
+    static let diasAntes = 60, diasDespues = 120, diasAntesMantenimiento = 90, diasTrasUltimaVez = 30
+    static let mesesHistorico = 24, diasVencido = 90, gemelosMax = 6, diasRitmo = 90
+
+    // MARK: Texto
+
+    /// Minúsculas, sin acentos (la ñ se conserva) y con los signos como espacios.
+    public static func normalizarTexto(_ s: String) -> String {
+        let marca: Unicode.Scalar = "\u{1}", enie: Unicode.Scalar = "ñ"
+        var intermedio = String.UnicodeScalarView()
+        for u in s.precomposedStringWithCanonicalMapping.lowercased().unicodeScalars { intermedio.append(u == enie ? marca : u) }
+        var salida = String.UnicodeScalarView()
+        var hueco = false
+        for u in String(intermedio).decomposedStringWithCanonicalMapping.unicodeScalars where !(0x300...0x36F).contains(u.value) {
+            let letra = u == marca ? enie : u
+            if letra == enie || ("a"..."z").contains(letra) || ("0"..."9").contains(letra) {
+                if hueco && !salida.isEmpty { salida.append(" ") }
+                salida.append(letra)
+                hueco = false
+            } else { hueco = true }
+        }
+        return String(salida)
+    }
+
+    // MARK: Fechas
+
+    static func ocurrenciasFijas(_ v: Vencimiento, hasta: String) -> [String] {
+        guard let n = v.cadaMeses else { return [v.fecha] }
+        var salida: [String] = []
+        var i = -(mesesHistorico / n)
+        while true {
+            let f = DiasISO.sumarMeses(v.fecha, n * i)
+            salida.append(f)
+            if f > hasta && i >= 0 { return salida }
+            i += 1
+        }
+    }
+
+    private static func semi(_ a: String, _ b: String) -> Int { DiasISO.entre(a, b) / 2 }
+
+    private static func finVentana(_ v: Vencimiento, _ n: Int, _ i: Int) -> String {
+        let o = DiasISO.sumarMeses(v.fecha, n * i)
+        return DiasISO.sumar(o, min(diasDespues, semi(o, DiasISO.sumarMeses(v.fecha, n * (i + 1)))))
+    }
+
+    static func ventana(_ v: Vencimiento, _ ocurrencia: String, ultima: String? = nil) -> (desde: String, hasta: String?) {
+        if v.ancla == "ultima_vez" {
+            let base = ultima ?? v.fecha
+            let antes = v.cadaMeses.map { min(diasAntesMantenimiento, semi(base, DiasISO.sumarMeses(base, $0))) } ?? diasAntesMantenimiento
+            return (max(DiasISO.sumar(ocurrencia, -antes), DiasISO.sumar(base, diasTrasUltimaVez)), nil)
+        }
+        guard let n = v.cadaMeses else { return (DiasISO.sumar(ocurrencia, -diasAntes), DiasISO.sumar(ocurrencia, diasDespues)) }
+        let (a, b) = (DiasISO.partes(v.fecha), DiasISO.partes(ocurrencia))
+        let i = Int((Double((b.y - a.y) * 12 + b.m - a.m) / Double(n)).rounded())
+        let s = semi(ocurrencia, DiasISO.sumarMeses(v.fecha, n * (i + 1)))
+        return (max(DiasISO.sumar(ocurrencia, -min(diasAntes, s)), DiasISO.sumar(finVentana(v, n, i - 1), 1)), finVentana(v, n, i))
+    }
+
+    static func ritmo(_ o: [LecturaKm]) -> Double? {
+        if let u = o.last, let p = o.dropLast().last {
+            let dias = DiasISO.entre(p.fecha, u.fecha)
+            if dias >= diasRitmo { return Double(u.km - p.km) / Double(dias) }
+        }
+        guard let anual = o.last(where: { $0.kmAnual != nil })?.kmAnual else { return nil }
+        return Double(anual) / 365
+    }
+
+    public static func kmEstimado(_ lecturas: [LecturaKm], _ fecha: String) -> Double? {
+        let o = lecturas.sorted { $0.fecha < $1.fecha }
+        guard let u = o.last, let r = ritmo(o) else { return nil }
+        // Math.round de JavaScript: el medio sube.
+        return max(0, (Double(u.km) + r * Double(DiasISO.entre(u.fecha, fecha)) + 0.5).rounded(.down))
+    }
+
+    static func fechaParaKm(_ lecturas: [LecturaKm], _ km: Double) -> String? {
+        let o = lecturas.sorted { $0.fecha < $1.fecha }
+        guard let u = o.last, let r = ritmo(o), r > 0 else { return nil }
+        return DiasISO.sumar(u.fecha, Int(((km - Double(u.km)) / r).rounded(.up)))
+    }
+
+    static func proximaPorUltimaVez(_ v: Vencimiento, fecha: String, km: Double?, lecturas: [LecturaKm]) -> String? {
+        let porTiempo = v.cadaMeses.map { DiasISO.sumarMeses(fecha, $0) }
+        var porKm: String?
+        if let cada = v.cadaKm {
+            let propias = lecturas.filter { $0.activoId == v.activoId }
+            if let base = km ?? kmEstimado(propias, fecha) { porKm = fechaParaKm(propias, base + Double(cada)) }
+        }
+        if let t = porTiempo, let k = porKm { return min(t, k) }
+        return porTiempo ?? porKm
+    }
+
+    // MARK: Cierre
+
+    private final class Mov {
+        let id: String, fecha: String, categoria: String, divisa: String, gasto: Double, ingreso: Double, palabras: Set<String>
+        init(_ t: Transaccion) {
+            id = t.id; fecha = String(t.fecha.prefix(10)); categoria = t.subcategoriaId; divisa = t.divisa; gasto = t.gasto; ingreso = t.ingreso
+            palabras = Set(Vencimientos.normalizarTexto(t.comentario).split(separator: " ").map(String.init))
+        }
+    }
+
+    private struct Criterio {
+        let v: Vencimiento, palabras: [String], grupo: String
+        init(_ v: Vencimiento) {
+            let texto = Vencimientos.normalizarTexto(v.texto ?? "")
+            self.v = v
+            palabras = texto.split(separator: " ").map(String.init)
+            grupo = [v.clase, v.divisa, texto, v.categoriaIds.sorted().joined(separator: ",")].joined(separator: "|")
+        }
+        func importe(_ m: Mov) -> Double { v.clase == "cobro" ? m.ingreso : m.gasto }
+        func coincide(_ m: Mov) -> Bool {
+            v.clase != "documento" && importe(m) > 0 && m.divisa == v.divisa && v.categoriaIds.contains(m.categoria) && palabras.allSatisfy(m.palabras.contains)
+        }
+        /// Sin texto solo se cierra solo si nadie de otro grupo vigila las mismas subcategorías y divisa.
+        func puedeCerrar(_ todos: [Criterio]) -> Bool {
+            !palabras.isEmpty || !todos.contains { o in
+                o.grupo != grupo && o.v.clase != "documento" && (o.v.clase == "cobro") == (v.clase == "cobro")
+                    && o.v.divisa == v.divisa && o.v.categoriaIds.contains { v.categoriaIds.contains($0) }
+            }
+        }
+        func enMargen(_ importe: Double, _ referencia: Double?) -> Bool {
+            guard let ref = referencia, ref != 0 else { return false }
+            let r = importe / ref, e = 1e-9
+            return v.clase == "mantenimiento" ? r >= 0.5 - e && r <= 2 + e : abs(r - 1) <= 0.35 + e
+        }
+    }
+
+    private final class Fija {
+        let c: Criterio, ocurrencia: String, fecha: String, historica: Bool, candidatos: [Mov], hechoEl: String?
+        var dudosa = false, cubiertoPor: Mov?, referencia: Double?, firme = false
+        var padre: Fija?
+        init(c: Criterio, ocurrencia: String, fecha: String, historica: Bool, candidatos: [Mov], cubiertoPor: Mov?, hechoEl: String?) {
+            self.c = c; self.ocurrencia = ocurrencia; self.fecha = fecha; self.historica = historica
+            self.candidatos = candidatos; self.cubiertoPor = cubiertoPor; self.hechoEl = hechoEl
+        }
+        var raiz: Fija { var r = self; while let p = r.padre { r = p }; return r }
+    }
+
+    private final class Viva {
+        let c: Criterio
+        var fecha: String, km: Double?, dudosos: [Mov] = [], ultimoImporte: Double?
+        init(_ c: Criterio) { self.c = c; fecha = c.v.fecha; km = c.v.ultimoKm.map(Double.init) }
+        var referencia: Double? { ultimoImporte ?? c.v.importe }
+    }
+
+    private static func permutaciones(_ n: Int) -> [[Int]] {
+        n == 0 ? [[]] : permutaciones(n - 1).flatMap { p in (0..<n).map { i in Array(p[..<i]) + [n - 1] + Array(p[i...]) } }
+    }
+
+    /// Único reparto óptimo entre ocurrencias y movimientos; nil si no lo hay o hay empate.
+    private static func repartir(_ ocs: [Fija], _ movs: [Mov]) -> [Mov]? {
+        guard ocs.count == movs.count, ocs.count <= gemelosMax else { return nil }
+        var mejor: (movs: [Mov], importe: Double, dias: Int)?
+        var empate = false
+        for p in permutaciones(ocs.count) {
+            let orden = p.map { movs[$0] }
+            let pares = Array(zip(ocs, orden))
+            guard pares.allSatisfy({ o, m in o.candidatos.contains { $0 === m } && o.c.enMargen(o.c.importe(m), o.referencia) }) else { continue }
+            let importe = pares.reduce(0.0) { $0 + abs($1.0.c.importe($1.1) / $1.0.referencia! - 1) }
+            let dias = pares.reduce(0) { $0 + abs(DiasISO.entre($1.0.ocurrencia, $1.1.fecha)) }
+            if let m = mejor {
+                let dif = abs(importe - m.importe) > 1e-9 ? importe - m.importe : Double(dias - m.dias)
+                if dif < 0 { mejor = (orden, importe, dias); empate = false } else if dif == 0 { empate = true }
+            } else { mejor = (orden, importe, dias) }
+        }
+        return empate ? nil : mejor?.movs
+    }
+
+    /// Estado de cada vencimiento, deducido de los movimientos y de las decisiones.
+    public static func evaluar(vencimientos: [Vencimiento], decisiones: [DecisionVencimiento], lecturas: [LecturaKm], movimientos: [Transaccion],
+                               hasta: String, now: Date, calendario: Calendar) -> Evaluacion {
+        let hoy = Fechas.isoLocal(now, calendario: calendario)
+        let corte = Fechas.isoLocal(Fechas.finMesAnterior(now, calendario: calendario), calendario: calendario)
+        let criterios = vencimientos.sorted { $0.id < $1.id }.map(Criterio.init)
+        let noArchivados = criterios.filter { !$0.v.archivado }
+        let activos = noArchivados.filter(\.v.activa)
+        let vigiladas = Set(vencimientos.flatMap(\.categoriaIds))
+        let vinculadosPorUsuario = Set(decisiones.filter { $0.tipo == "vinculado" }.compactMap(\.transaccionId))
+        let movs = movimientos.filter { vigiladas.contains($0.subcategoriaId) || vinculadosPorUsuario.contains($0.id) }.map(Mov.init)
+            .sorted { ($0.fecha, $0.id) < ($1.fecha, $1.id) }
+        let movPorId = Dictionary(movs.map { ($0.id, $0) }, uniquingKeysWith: { $1 })
+        let vinculados = vinculadosPorUsuario.filter { movPorId[$0] != nil }
+        var rechazos: [String: Set<String>] = [:]
+        for d in decisiones where d.tipo == "rechazado" { if let t = d.transaccionId { rechazos[d.vencimientoId, default: []].insert(t) } }
+        func rechazado(_ c: Criterio, _ m: Mov) -> Bool { rechazos[c.v.id]?.contains(m.id) ?? false }
+
+        var reclamados = Set(vinculados)
+        for c in criterios where !c.palabras.isEmpty && (c.v.clase == "pago" || c.v.clase == "mantenimiento") {
+            for m in movs where c.coincide(m) && !rechazado(c, m) { reclamados.insert(m.id) }
+        }
+
+        func estado(_ v: Vencimiento, _ fecha: String) -> Estado {
+            if fecha >= hoy { return .proximo }
+            if v.clase == "documento" || (v.clase == "mantenimiento" && v.categoriaIds.isEmpty) { return .vencido }
+            if fecha > corte { return .pendienteImportar }
+            return v.clase == "mantenimiento" || fecha >= DiasISO.sumar(corte, -diasVencido) ? .vencido : .sinConfirmar
+        }
+
+        // Ancla fija
+        let flotantes = activos.filter { $0.v.ancla == "ultima_vez" }
+        var fijas: [Fija] = []
+        for c in activos where c.v.ancla == "fija" {
+            let v = c.v
+            let fechas = ocurrenciasFijas(v, hasta: hasta)
+            var citada: String?
+            if let cita = v.cita {
+                for f in fechas where f >= v.fecha {
+                    if let m = citada { if abs(DiasISO.entre(f, cita)) < abs(DiasISO.entre(m, cita)) { citada = f } } else { citada = f }
+                }
+            }
+            var usados = Set<String>()
+            for o in fechas {
+                let conCita = o == citada
+                let cierre = decisiones.first { d in
+                    d.vencimientoId == v.id && d.ocurrencia == o && (d.tipo == "hecho" || (d.tipo == "vinculado" && movPorId[d.transaccionId ?? ""] != nil))
+                }
+                let w = ventana(v, o)
+                let desde = conCita ? min(w.desde, DiasISO.sumar(v.cita!, -30)) : w.desde
+                let fin = conCita ? max(w.hasta!, DiasISO.sumar(v.cita!, 30)) : w.hasta!
+                let candidatos = cierre != nil ? [] : movs.filter {
+                    $0.fecha >= desde && $0.fecha <= fin && !usados.contains($0.id) && !vinculados.contains($0.id) && c.coincide($0) && !rechazado(c, $0)
+                }
+                candidatos.forEach { usados.insert($0.id) }
+                fijas.append(Fija(c: c, ocurrencia: o, fecha: conCita ? v.cita! : o, historica: o < v.fecha, candidatos: candidatos,
+                                  cubiertoPor: cierre?.tipo == "vinculado" ? movPorId[cierre!.transaccionId!] : nil,
+                                  hechoEl: cierre?.tipo == "hecho" ? cierre!.fechaReal ?? o : nil))
+            }
+        }
+
+        var gruposDe: [String: Set<String>] = [:]
+        for o in fijas { for m in o.candidatos { gruposDe[m.id, default: []].insert(o.c.grupo) } }
+        for c in flotantes { for m in movs where gruposDe[m.id] != nil && c.coincide(m) && !rechazado(c, m) && m.fecha >= c.v.createdAt.prefix(10) { gruposDe[m.id]!.insert(c.grupo) } }
+
+        var primera: [String: Fija] = [:]
+        for o in fijas { for m in o.candidatos {
+            if let p = primera[m.id] { let (a, b) = (o.raiz, p.raiz); if a !== b { a.padre = b } } else { primera[m.id] = o }
+        } }
+        let componentes = Dictionary(grouping: fijas) { ObjectIdentifier($0.raiz) }.values
+            .map { $0.sorted { ($0.ocurrencia, $0.c.v.id) < ($1.ocurrencia, $1.c.v.id) } }
+            .sorted { ($0[0].ocurrencia, $0[0].c.v.id) < ($1[0].ocurrencia, $1[0].c.v.id) }
+
+        var cubiertas: [String: [(ocurrencia: String, importe: Double)]] = [:]
+        func anotar(_ o: Fija) { cubiertas[o.c.v.id, default: []].append((o.ocurrencia, o.c.importe(o.cubiertoPor!))) }
+        for o in fijas where o.cubiertoPor != nil { anotar(o) }
+        func ponerReferencia(_ o: Fija) {
+            let v = o.c.v
+            o.firme = v.importe != nil && v.importeDe == o.ocurrencia
+            let previa = (cubiertas[v.id] ?? []).filter { $0.ocurrencia < o.ocurrencia }.max { $0.ocurrencia < $1.ocurrencia }
+            o.referencia = o.firme ? v.importe : previa?.importe ?? v.importe
+        }
+        for ocs in componentes {
+            ocs.forEach(ponerReferencia)
+            let pendientes = ocs.filter { !$0.candidatos.isEmpty }
+            if pendientes.isEmpty { continue }
+            var vistos = Set<String>()
+            let suyos = pendientes.flatMap(\.candidatos).filter { vistos.insert($0.id).inserted }.sorted { ($0.fecha, $0.id) < ($1.fecha, $1.id) }
+            let compartido = suyos.contains { (gruposDe[$0.id]?.count ?? 0) > 1 }
+            let reparto = compartido || !pendientes.allSatisfy({ $0.c.puedeCerrar(noArchivados) }) ? nil : repartir(pendientes, suyos)
+            for (i, o) in pendientes.enumerated() {
+                if let r = reparto { o.cubiertoPor = r[i]; anotar(o) } else { o.dudosa = true }
+            }
+            suyos.forEach { reclamados.insert($0.id) }
+        }
+        fijas.forEach(ponerReferencia)
+
+        var salida: [Ocurrencia] = fijas.filter { !$0.historica || $0.cubiertoPor != nil || $0.hechoEl != nil }.map { o in
+            Ocurrencia(vencimientoId: o.c.v.id, ocurrencia: o.ocurrencia, fecha: o.fecha,
+                       estado: o.cubiertoPor != nil || o.hechoEl != nil ? .cubierto : o.dudosa ? .porConfirmar : estado(o.c.v, o.fecha),
+                       candidatos: o.dudosa ? o.candidatos.map(\.id) : [], cubiertoPor: o.cubiertoPor?.id, hechoEl: o.hechoEl,
+                       importe: o.referencia, firme: o.firme, importeCubierto: o.cubiertoPor.map { o.c.importe($0) })
+        }
+
+        // Última vez (mantenimiento)
+        let vivas = flotantes.map(Viva.init)
+        func abierta(_ x: Viva) -> (ocurrencia: String, fecha: String)? {
+            let o = proximaPorUltimaVez(x.c.v, fecha: x.fecha, km: x.km, lecturas: lecturas)
+            let cita = x.c.v.cita.flatMap { $0 > x.fecha ? $0 : nil }
+            guard let o else { return cita.map { ($0, $0) } }
+            return (o, cita ?? o)
+        }
+        func cubrir(_ x: Viva, _ clave: String, _ fecha: String, _ m: Mov?) {
+            salida.append(Ocurrencia(vencimientoId: x.c.v.id, ocurrencia: clave, fecha: fecha, estado: .cubierto, candidatos: [], cubiertoPor: m?.id,
+                                     hechoEl: m == nil ? fecha : nil, importe: x.referencia, firme: false, importeCubierto: m.map { x.c.importe($0) }))
+            if let m { x.ultimoImporte = x.c.importe(m); reclamados.insert(m.id) }
+            if fecha >= x.fecha { x.fecha = fecha; x.km = nil }
+            x.dudosos = []
+        }
+        func procesar(_ m: Mov) {
+            let encajan = vivas.filter { x in
+                guard m.fecha >= x.c.v.createdAt.prefix(10), x.c.coincide(m), !rechazado(x.c, m), let a = abierta(x) else { return false }
+                return m.fecha >= ventana(x.c.v, a.fecha, ultima: x.fecha).desde
+            }
+            guard let x = encajan.first else { return }
+            let deOtroActivo = noArchivados.contains { $0.v.ancla == "ultima_vez" && $0.v.activoId != x.c.v.activoId && $0.coincide(m) && !rechazado($0, m) }
+            let solo = encajan.count == 1 && x.dudosos.isEmpty && gruposDe[m.id] == nil && !deOtroActivo && x.c.puedeCerrar(noArchivados)
+            if solo && x.c.enMargen(x.c.importe(m), x.referencia) { cubrir(x, abierta(x)!.ocurrencia, m.fecha, m) }
+            else { encajan.forEach { $0.dudosos.append(m) }; reclamados.insert(m.id) }
+        }
+        var eventos: [(fecha: String, orden: Int, id: String, hacer: () -> Void)] = []
+        for x in vivas { for d in decisiones where d.vencimientoId == x.c.v.id && d.tipo != "rechazado" {
+            let m = d.tipo == "vinculado" ? movPorId[d.transaccionId ?? ""] : nil
+            if d.tipo == "vinculado" && m == nil { continue }
+            let fecha = m?.fecha ?? d.fechaReal ?? d.ocurrencia
+            eventos.append((fecha, 0, d.id, { cubrir(x, d.ocurrencia, fecha, m) }))
+        } }
+        for m in movs where !vinculados.contains(m.id) { eventos.append((m.fecha, 1, m.id, { procesar(m) })) }
+        eventos.sorted { ($0.fecha, $0.orden, $0.id) < ($1.fecha, $1.orden, $1.id) }.forEach { $0.hacer() }
+        for x in vivas {
+            guard let a = abierta(x) else { continue }
+            salida.append(Ocurrencia(vencimientoId: x.c.v.id, ocurrencia: a.ocurrencia, fecha: a.fecha,
+                                     estado: x.dudosos.isEmpty ? estado(x.c.v, a.fecha) : .porConfirmar, candidatos: x.dudosos.map(\.id),
+                                     cubiertoPor: nil, hechoEl: nil, importe: x.referencia, firme: false, importeCubierto: nil))
+        }
+        salida.sort { ($0.fecha, $0.vencimientoId, $0.ocurrencia) < ($1.fecha, $1.vencimientoId, $1.ocurrencia) }
+        return Evaluacion(ocurrencias: salida, reclamados: reclamados)
+    }
+}

@@ -3,13 +3,14 @@ import Testing
 @testable import SaviumCore
 
 struct FixturePorPagar: Decodable {
-    struct Tx: Decodable { let id: String; let fecha: String; let gasto: Double; let divisa: String; let subcategoriaId: String }
+    struct Tx: Decodable { let id: String; let fecha: String; let gasto: Double; let divisa: String; let subcategoriaId: String; let comentario: String? }
     struct Cta: Decodable { let id: String; let nombre: String; let tipo: String; let saldoActual: Double; let divisa: String; let vendida: Bool? }
     struct Cat: Decodable { let id: String; let categoria: String; let subcategoria: String; let tipo: String; let frecuencia_seguimiento: String? }
     struct Fila: Decodable { let id: String; let concepto: String; let tipo: String; let monto: Double; let divisa: String; let fecha: String; let detalle: String }
     struct Caso: Decodable {
         let nombre: String; let horizonte: Int
         let suscripciones: [Suscripcion]?; let categorias: [Cat]?; let transacciones: [Tx]?; let cuentas: [Cta]?
+        let vencimientos: [Vencimiento]?; let decisiones: [DecisionVencimiento]?; let anualesInactivos: [String]?
         let esperado: [Fila]?; let esperadoIds: [String]?
     }
     let now: String
@@ -27,10 +28,11 @@ struct PorPagarTests {
         let now = try #require(Fechas.horaLocal(f.now, calendario: cal))
         for c in f.casos {
             let filas = PorPagar.calcular(
-                movimientos: (c.transacciones ?? []).map { Transaccion(id: $0.id, fecha: $0.fecha, gasto: $0.gasto, divisa: $0.divisa, subcategoriaId: $0.subcategoriaId) },
+                movimientos: (c.transacciones ?? []).map { Transaccion(id: $0.id, fecha: $0.fecha, comentario: $0.comentario ?? "", gasto: $0.gasto, divisa: $0.divisa, subcategoriaId: $0.subcategoriaId) },
                 categorias: (c.categorias ?? []).map { Categoria(id: $0.id, categoria: $0.categoria, subcategoria: $0.subcategoria, tipo: $0.tipo, frecuenciaSeguimiento: $0.frecuencia_seguimiento) },
                 cuentas: (c.cuentas ?? []).map { Cuenta(id: $0.id, nombre: $0.nombre, tipo: $0.tipo, divisa: $0.divisa, vendida: $0.vendida ?? false, saldoInicial: 0, saldoActual: $0.saldoActual) },
                 suscripciones: c.suscripciones ?? [],
+                vencimientos: c.vencimientos ?? [], decisiones: c.decisiones ?? [], anualesInactivos: Set(c.anualesInactivos ?? []),
                 horizonte: c.horizonte, monedaBase: f.monedaBase, now: now, calendario: cal)
             if let ids = c.esperadoIds {
                 #expect(filas.map(\.id) == ids, "\(c.nombre)")

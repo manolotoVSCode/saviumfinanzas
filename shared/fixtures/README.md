@@ -14,3 +14,7 @@ Convenciones:
 - `tasas`: MXN por unidad. Importes con tolerancia de 1e-6.
 - `inversiones.json` · `capitalCuenta`: saldo inicial y `capital_neto` (aportaciones − retiros,
   vista `saldos_cuentas`) de cada cuenta vinculada; entran en el invertido vía `aportesCuenta`.
+- `vencimientos.json` · `casos`: entrada y salida completas del motor (`evaluarVencimientos` / `Vencimientos.evaluar`).
+  `hasta` es un día local; `reclamados` va ordenado.
+- `anuales.json` · `normalizacion`: contrato del id de los anuales detectados, guardado en `anuales_inactivos`.
+  No cambiar sin migrar los datos.

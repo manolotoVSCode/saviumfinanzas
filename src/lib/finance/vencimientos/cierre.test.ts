@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Transaction } from '@/types/finance';
+import fixture from '../../../../shared/fixtures/vencimientos.json';
 import { parseFechaLocal } from '../fechas';
 import { evaluarVencimientos, normalizarTexto } from './cierre';
 import { dec, mov, venc } from './pruebas';
@@ -277,4 +278,16 @@ it('el orden de entrada no cambia el resultado', () => {
   const ts = [cargo('t1', '2027-03-20', 480), cargo('t2', '2027-03-20', 460), cargo('t3', '2026-03-20', 455, 'SEGURO'), cargo('t4', '2026-03-20', 470, 'SEGURO')];
   const plano = (r: ReturnType<typeof evaluar>) => JSON.stringify([r.ocurrencias, [...r.reclamados].sort()]);
   expect(plano(evaluar([...vs].reverse(), [...ts].reverse()))).toBe(plano(evaluar(vs, ts)));
+});
+
+describe('fixture compartido con la app iOS', () => {
+  fixture.normalizacion.forEach(c => it(`normaliza «${c.texto}»`, () => expect(normalizarTexto(c.texto)).toBe(c.esperado)));
+  fixture.casos.forEach((c, i) => it(`${i + 1}. ${c.nombre}`, () => {
+    const r = evaluarVencimientos({
+      vencimientos: c.vencimientos as Vencimiento[], decisiones: c.decisiones as Decision[], lecturas: c.lecturas, now: new Date(c.now), hasta: parseFechaLocal(c.hasta),
+      transacciones: c.transacciones.map(t => mov(t.id, t.fecha, t.gasto, { ingreso: t.ingreso, comentario: t.comentario, subcategoriaId: t.subcategoriaId, divisa: t.divisa as Transaction['divisa'] })),
+    });
+    expect(r.ocurrencias).toEqual(c.esperado.ocurrencias);
+    expect([...r.reclamados].sort()).toEqual(c.esperado.reclamados);
+  }));
 });

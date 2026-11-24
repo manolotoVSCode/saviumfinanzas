@@ -7,6 +7,7 @@ public enum TipoPorPagar: String, Sendable {
     case tarjeta = "Tarjeta de crédito"
     case prestamo = "Préstamo"
     case provision = "Provisión"
+    case vencimiento = "Vencimiento"
 }
 
 public struct FilaPorPagar: Sendable, Identifiable {
@@ -47,8 +48,10 @@ public enum PorPagar {
     }
 
     /// Subcategorías cuyos movimientos necesita `calcular` (para no descargar todo el historial).
-    public static func subcategoriasRelevantes(_ categorias: [Categoria]) -> [String] {
-        categorias.filter { $0.tipo == "Gastos" && ($0.frecuenciaSeguimiento == "anual" || esPrestamo($0) || esObligacionFija($0)) }.map(\.id)
+    public static func subcategoriasRelevantes(_ categorias: [Categoria], vencimientos: [Vencimiento] = []) -> [String] {
+        let base = categorias.filter { $0.tipo == "Gastos" && ($0.frecuenciaSeguimiento == "anual" || esPrestamo($0) || esObligacionFija($0)) }.map(\.id)
+        var vistas = Set(base)
+        return base + vencimientos.flatMap(\.categoriaIds).filter { vistas.insert($0).inserted }
     }
 
     /// Meses entre pagos de una provisión recurrente; nil si es de pago único.
@@ -70,6 +73,8 @@ public enum PorPagar {
 
     public static func calcular(movimientos: [Transaccion], categorias: [Categoria], cuentas: [Cuenta], suscripciones: [Suscripcion],
                                 provisiones: [ProvisionCxP] = [],
+                                vencimientos: [Vencimiento] = [], decisiones: [DecisionVencimiento] = [], lecturas: [LecturaKm] = [],
+                                anualesInactivos: Set<String> = [],
                                 horizonte: Int, monedaBase: Divisa, now: Date, calendario: Calendar) -> [FilaPorPagar] {
         let limite = calendario.date(byAdding: .day, value: horizonte, to: now)!
         let hoy = calendario.startOfDay(for: now)
@@ -93,16 +98,19 @@ public enum PorPagar {
                                 divisa: monedaBase, fechaEstimada: px, detalle: s.frecuencia)
         }
 
-        // 2) Pagos anuales: último pago + 1 año, rodando hacia delante.
-        var anuales: [FilaPorPagar] = []
-        for cat in categorias where cat.frecuenciaSeguimiento == "anual" && cat.tipo == "Gastos" && !esPrestamo(cat) {
-            guard let last = pagosDe(cat.id).first else { continue }
-            var next = sumar(.year, 1, diaDe(last))
-            while next < now { next = sumar(.year, 1, next) }
-            if next <= limite {
-                anuales.append(FilaPorPagar(id: "anual-\(cat.id)", concepto: "\(cat.categoria) · \(cat.subcategoria)", tipo: .pagoAnual,
-                                            monto: last.gasto, divisa: divisa(last.divisa), fechaEstimada: next, detalle: "Estimado según último pago"))
-            }
+        // Los movimientos de un vencimiento no cuentan como anual ni recurrente detectado.
+        let ev = Vencimientos.evaluar(vencimientos: vencimientos, decisiones: decisiones, lecturas: lecturas, movimientos: movimientos,
+                                      hasta: Fechas.isoLocal(limite, calendario: calendario), now: now, calendario: calendario)
+
+        // 2) Pagos anuales detectados: uno por concepto, con su próxima fecha aunque ya haya pasado.
+        let vigentes = AnualesDetectados.vigentes(
+            AnualesDetectados.grupos(categorias: categorias.filter { !esPrestamo($0) }, movimientos: movimientos, calendario: calendario),
+            inactivos: anualesInactivos, reclamados: ev.reclamados, now: now, calendario: calendario)
+        let anuales: [FilaPorPagar] = vigentes.filter { $0.proximo <= limite }.map { g in
+            let varios = vigentes.filter { $0.categoria.id == g.categoria.id }.count > 1
+            let concepto = [g.categoria.categoria, g.categoria.subcategoria] + (varios ? [g.concepto] : [])
+            return FilaPorPagar(id: "anual-\(g.id)", concepto: concepto.joined(separator: " · "), tipo: .pagoAnual,
+                                monto: g.monto, divisa: divisa(g.divisa), fechaEstimada: g.proximo, detalle: "Estimado según último pago")
         }
 
         // 3) Recurrentes por subcategoría + divisa, con periodicidad detectada.
@@ -110,7 +118,7 @@ public enum PorPagar {
         let catsPorId = Dictionary(categorias.map { ($0.id, $0) }, uniquingKeysWith: { _, ultima in ultima })
         var grupos: [(cat: Categoria, divisa: String, movs: [Transaccion])] = []
         var indice: [String: Int] = [:]
-        for t in movimientos {
+        for t in movimientos where !ev.reclamados.contains(t.id) {
             guard !t.subcategoriaId.isEmpty, t.gasto > 0, diaDe(t) >= desde,
                   let cat = catsPorId[t.subcategoriaId], cat.tipo == "Gastos", esObligacionFija(cat),
                   cat.frecuenciaSeguimiento != "anual" else { continue }
@@ -175,7 +183,19 @@ public enum PorPagar {
             }
         }
 
-        return (subs + anuales + recurrentes + tarjetas + prestamos + provs).enumerated().sorted { a, b in
+        // 7) Vencimientos sin cubrir. Los dudosos no: su movimiento ya existe.
+        let porId = Dictionary(vencimientos.map { ($0.id, $0) }, uniquingKeysWith: { $1 })
+        let vencs: [FilaPorPagar] = ev.ocurrencias.compactMap { o in
+            guard let v = porId[o.vencimientoId], v.clase == "pago" || v.clase == "mantenimiento",
+                  [.proximo, .pendienteImportar, .vencido].contains(o.estado), let importe = o.importe, importe != 0,
+                  let fecha = Fechas.diaLocal(o.fecha, calendario: calendario), fecha <= limite else { return nil }
+            let mantenimiento = v.clase == "mantenimiento"
+            let base = o.estado == .proximo ? (mantenimiento ? "Mantenimiento" : "Vence el pago") : mantenimiento ? "Pendiente de hacer" : nil
+            return FilaPorPagar(id: "venc-\(v.id)-\(o.ocurrencia)", concepto: v.concepto, tipo: .vencimiento, monto: importe, divisa: divisa(v.divisa),
+                                fechaEstimada: fecha, detalle: base.map { $0 + (o.firme ? "" : " · estimado") } ?? "Sin ver el pago en lo importado")
+        }
+
+        return (subs + anuales + recurrentes + tarjetas + prestamos + provs + vencs).enumerated().sorted { a, b in
             a.element.fechaEstimada != b.element.fechaEstimada ? a.element.fechaEstimada < b.element.fechaEstimada : a.offset < b.offset
         }.map(\.element)
     }
