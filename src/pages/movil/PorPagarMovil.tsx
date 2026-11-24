@@ -79,7 +79,7 @@ const PorPagarMovil = () => {
                   <div className="flex flex-wrap items-center gap-2 mt-1">
                     <Badge variant="outline" className="text-sm font-normal">{r.tipo}</Badge>
                     <span className={cn('text-sm', pronto ? 'text-destructive font-medium' : 'text-muted-foreground')}>
-                      {formatFechaCorta(r.fechaEstimada)} · en {dias} d
+                      {formatFechaCorta(r.fechaEstimada)} · {dias < 0 ? `hace ${-dias} d` : `en ${dias} d`}
                     </span>
                   </div>
                 </div>
