@@ -45,7 +45,7 @@ export const ETIQUETA_FRECUENCIA: Record<ProvisionFrecuencia, string> = {
 };
 
 /** Suma meses sin desbordar: 31-ene + 1 mes = 28/29-feb, no 3-mar. */
-const sumarMeses = (d: Date, meses: number): Date => {
+export const sumarMeses = (d: Date, meses: number): Date => {
   const r = new Date(d.getFullYear(), d.getMonth() + meses, 1);
   const ultimoDia = new Date(r.getFullYear(), r.getMonth() + 1, 0).getDate();
   r.setDate(Math.min(d.getDate(), ultimoDia));
