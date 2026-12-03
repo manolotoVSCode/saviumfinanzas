@@ -2,6 +2,7 @@ import Foundation
 import Observation
 import OSLog
 import SaviumCore
+import WidgetKit
 
 /// Datos de todas las pestañas salvo la lista paginada de Movimientos. Una sola carga en paralelo
 /// para que Resumen, Patrimonio y Pendientes (y el globo de vencidos) cuadren entre sí.
@@ -66,6 +67,8 @@ final class DatosStore {
         generacion += 1
         // Cerrar sesión o entrar/salir del señuelo: ningún aviso de la cuenta anterior sigue programado.
         Task { await AvisosLocales.compartidos.borrar() }
+        InstantaneaWidget.borrar()
+        WidgetCenter.shared.reloadAllTimelines()
     }
     var cal: Calendar { .current }
 
@@ -137,6 +140,7 @@ final class DatosStore {
             }
             if tieneLectores && !soloLectura { AlertaEmergencia.compartida.prepararPermiso() }
             await AvisosLocales.compartidos.programar(datos: self, app: app)
+            actualizarWidgets(app)
         } catch {
             Logger(subsystem: "com.manoloto.savium", category: "datos").error("Error al cargar: \(String(describing: error), privacy: .public)")
             if mia == generacion, !ModoSenuelo.activo { self.error = "Sin conexión" }
@@ -337,6 +341,32 @@ final class DatosStore {
         PorPagar.calcular(movimientos: movimientosPorPagar, categorias: categorias, cuentas: cuentas, suscripciones: suscripciones,
                           provisiones: provisiones, vencimientos: vencimientos, decisiones: decisionesVencimiento, lecturas: kilometrajes,
                           anualesInactivos: anualesInactivos, horizonte: horizonte, monedaBase: app.divisa, now: .now, calendario: cal)
+    }
+
+    // MARK: Widgets
+
+    /// Próximos 30 días sin importes. La lectora no deja nada (el widget es del titular de ese iPhone).
+    private func actualizarWidgets(_ app: AppModel) {
+        guard !ModoSenuelo.activo else { return }
+        if soloLectura { InstantaneaWidget.borrar() } else {
+            let filas = porPagar(app, horizonte: 30).filter { $0.tipo != .tarjeta }
+            InstantaneaWidget(actualizado: .now, proximos: filas.prefix(10).map {
+                .init(id: $0.id, concepto: $0.concepto, fecha: $0.fechaEstimada, icono: Self.icono($0.tipo))
+            }, atencion: vencimientosQuePidenAtencion()).guardar()
+        }
+        WidgetCenter.shared.reloadAllTimelines()
+    }
+
+    private static func icono(_ t: TipoPorPagar) -> String {
+        switch t {
+        case .suscripcion: "repeat"
+        case .pagoAnual: "calendar"
+        case .recurrente: "arrow.triangle.2.circlepath"
+        case .tarjeta: "creditcard"
+        case .prestamo: "building.columns"
+        case .provision: "tray.full"
+        case .vencimiento: "calendar.badge.clock"
+        }
     }
 
     // MARK: Informes

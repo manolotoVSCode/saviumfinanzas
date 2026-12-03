@@ -14,10 +14,11 @@ targets:
   Savium:
     type: application
     platform: iOS
-    sources: [Savium]
+    sources: [Savium, Compartido]
     dependencies:
       - package: Supabase
       - package: SaviumCore
+      - target: SaviumWidgets
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.manoloto.savium
@@ -38,3 +39,30 @@ targets:
         SWIFT_VERSION: "6.0"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+  SaviumWidgets:
+    type: app-extension
+    platform: iOS
+    sources: [SaviumWidgets, Compartido]
+    info:
+      path: SaviumWidgets/Info.plist
+      properties:
+        CFBundleDisplayName: Savium
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: SaviumWidgets/SaviumWidgets.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.manoloto.savium]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.manoloto.savium.widgets
+        DEVELOPMENT_TEAM: FY5F6RR37J
+        CODE_SIGN_STYLE: Automatic
+        MARKETING_VERSION: "2.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "6.0"
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) WIDGET"
+        TARGETED_DEVICE_FAMILY: "1"
+        SKIP_INSTALL: YES
