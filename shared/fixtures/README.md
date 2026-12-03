@@ -18,3 +18,5 @@ Convenciones:
   `hasta` es un día local; `reclamados` va ordenado.
 - `anuales.json` · `normalizacion`: contrato del id de los anuales detectados, guardado en `anuales_inactivos`.
   No cambiar sin migrar los datos.
+- `patrimonio_separado.json`: filas de la vista `patrimonio_por_divisa` → activos, pasivos, neto y su reparto en
+  disponible (efectivo + inversiones − tarjetas), inmuebles netos (bien raíz − hipoteca) y empresas. Los tres suman el neto.

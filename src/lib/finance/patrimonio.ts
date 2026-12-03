@@ -80,3 +80,22 @@ export const computePatrimonio = (
 
   return { activosPorMoneda, pasivosPorMoneda, activos, pasivos, patrimonioNeto: activos.total - pasivos.total };
 };
+
+export interface PatrimonioSeparado {
+  /** Lo que no hay que vender: efectivo, bancos e inversiones menos tarjetas. */
+  disponible: number;
+  /** Bienes raíces menos hipoteca. */
+  inmueblesNetos: number;
+  /** Empresas privadas. */
+  empresas: number;
+}
+
+/**
+ * Patrimonio partido en disponible, inmuebles netos y empresas; los tres suman el neto.
+ * Contrato con la app iOS (Patrimonio.Resultado): shared/fixtures/patrimonio_separado.json.
+ */
+export const separarPatrimonio = ({ activos, pasivos }: Pick<Patrimonio, 'activos' | 'pasivos'>): PatrimonioSeparado => ({
+  disponible: activos.efectivoBancos + activos.inversiones - pasivos.tarjetasCredito,
+  inmueblesNetos: activos.bienRaiz - pasivos.hipoteca,
+  empresas: activos.empresasPrivadas,
+});

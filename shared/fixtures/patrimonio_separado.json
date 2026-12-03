@@ -1,0 +1,40 @@
+{
+  "tasas": { "MXN": 1, "USD": 20, "EUR": 22 },
+  "casos": [
+    {
+      "nombre": "todos los rubros y tres divisas",
+      "moneda": "MXN",
+      "filas": [
+        { "divisa": "MXN", "clase": "activo", "rubro": "efectivo_bancos", "importe": 100000 },
+        { "divisa": "EUR", "clase": "activo", "rubro": "efectivo_bancos", "importe": 1000 },
+        { "divisa": "USD", "clase": "activo", "rubro": "inversiones", "importe": 5000 },
+        { "divisa": "MXN", "clase": "activo", "rubro": "empresas_privadas", "importe": 250000 },
+        { "divisa": "MXN", "clase": "activo", "rubro": "bien_raiz", "importe": 3000000 },
+        { "divisa": "MXN", "clase": "pasivo", "rubro": "tarjetas_credito", "importe": 20000 },
+        { "divisa": "MXN", "clase": "pasivo", "rubro": "hipoteca", "importe": 1200000 }
+      ],
+      "esperado": { "activos": 3472000, "pasivos": 1220000, "neto": 2252000, "disponible": 202000, "inmueblesNetos": 1800000, "empresas": 250000 }
+    },
+    {
+      "nombre": "hipoteca mayor que el inmueble",
+      "moneda": "MXN",
+      "filas": [
+        { "divisa": "MXN", "clase": "activo", "rubro": "efectivo_bancos", "importe": 10000 },
+        { "divisa": "MXN", "clase": "activo", "rubro": "bien_raiz", "importe": 500000 },
+        { "divisa": "MXN", "clase": "pasivo", "rubro": "hipoteca", "importe": 800000 }
+      ],
+      "esperado": { "activos": 510000, "pasivos": 800000, "neto": -290000, "disponible": 10000, "inmueblesNetos": -300000, "empresas": 0 }
+    },
+    {
+      "nombre": "en dólares",
+      "moneda": "USD",
+      "filas": [
+        { "divisa": "MXN", "clase": "activo", "rubro": "efectivo_bancos", "importe": 40000 },
+        { "divisa": "MXN", "clase": "activo", "rubro": "bien_raiz", "importe": 2000000 },
+        { "divisa": "USD", "clase": "pasivo", "rubro": "tarjetas_credito", "importe": 500 },
+        { "divisa": "MXN", "clase": "pasivo", "rubro": "hipoteca", "importe": 1000000 }
+      ],
+      "esperado": { "activos": 102000, "pasivos": 50500, "neto": 51500, "disponible": 1500, "inmueblesNetos": 50000, "empresas": 0 }
+    }
+  ]
+}

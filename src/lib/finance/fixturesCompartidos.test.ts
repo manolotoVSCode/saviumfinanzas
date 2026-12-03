@@ -7,6 +7,8 @@ import mesAnterior from '../../../shared/fixtures/mes_anterior.json';
 import cxp from '../../../shared/fixtures/cxp.json';
 import inversiones from '../../../shared/fixtures/inversiones.json';
 import alertasCripto from '../../../shared/fixtures/alertas_cripto.json';
+import patrimonioSeparado from '../../../shared/fixtures/patrimonio_separado.json';
+import { computePatrimonio, mapPatrimonio, separarPatrimonio } from './patrimonio';
 import { parseFechaLocal, toFechaISO } from './fechas';
 import { convertWithRates, Tasas } from './currency';
 import { ConvertCurrency, CurrencyCode, computeDashboardMetrics } from './dashboardMetrics';
@@ -162,4 +164,19 @@ describe('fixtures compartidos · alertas cripto', () => {
       .toEqual(alertasCripto.esperado.map((e) => ({ key: e.clave, amount: expect.closeTo(e.valorUSD, TOL), severity: e.arriba ? 'media' : 'alta' })));
     expect(r.map((a) => a.title)).toEqual(alertasCripto.esperado.map((e) => `${e.simbolo} ${e.pct >= 0 ? '+' : '−'}${Math.abs(e.pct).toFixed(1)}%`));
   });
+});
+
+describe('fixtures compartidos · patrimonio separado', () => {
+  patrimonioSeparado.casos.forEach(c => it(c.nombre, () => {
+    const p = computePatrimonio(mapPatrimonio(c.filas), convertir(patrimonioSeparado.tasas as Tasas), c.moneda as CurrencyCode);
+    const sep = separarPatrimonio(p);
+    const e = c.esperado;
+    expect(p.activos.total).toBeCloseTo(e.activos, TOL);
+    expect(p.pasivos.total).toBeCloseTo(e.pasivos, TOL);
+    expect(p.patrimonioNeto).toBeCloseTo(e.neto, TOL);
+    expect(sep.disponible).toBeCloseTo(e.disponible, TOL);
+    expect(sep.inmueblesNetos).toBeCloseTo(e.inmueblesNetos, TOL);
+    expect(sep.empresas).toBeCloseTo(e.empresas, TOL);
+    expect(sep.disponible + sep.inmueblesNetos + sep.empresas).toBeCloseTo(p.patrimonioNeto, TOL);
+  }));
 });
