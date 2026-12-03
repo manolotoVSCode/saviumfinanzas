@@ -77,13 +77,12 @@ struct PestanasView: View {
 }
 
 struct BarraPestanas: View {
-    /// Alto que ocupa la barra sobre el borde inferior seguro (botones 48 + márgenes).
-    static let alto: CGFloat = 64
+    /// Alto que ocupa la barra sobre el borde inferior seguro (botones 44 + márgenes).
+    static let alto: CGFloat = 60
     @Environment(AppModel.self) private var app
     @Environment(DatosStore.self) private var datos
-    // Crecen con el tamaño de letra del sistema, con tope para que la barra no se desborde.
-    @ScaledMetric(relativeTo: .body) private var tamIcono: CGFloat = 20
-    @ScaledMetric(relativeTo: .caption2) private var tamTexto: CGFloat = 10
+    // Crece con el tamaño de letra del sistema, con tope para que la barra no se desborde.
+    @ScaledMetric(relativeTo: .body) private var tamIcono: CGFloat = 22
 
     private let items: [(pestana: Pestana, titulo: String, icono: String)] = [
         (.resumen, "Inicio", "chart.pie"),
@@ -100,21 +99,17 @@ struct BarraPestanas: View {
             ForEach(items, id: \.pestana) { item in
                 let activa = app.pestana == item.pestana
                 Button { app.pestana = item.pestana } label: {
-                    VStack(spacing: 3) {
-                        Image(systemName: item.icono)
-                            .symbolVariant(activa ? .fill : .none)
-                            .font(.system(size: min(tamIcono, 26), weight: .medium))
-                            .frame(height: min(tamIcono, 26) + 4)
-                            .overlay(alignment: .topTrailing) {
-                                if item.pestana == .pendientes && vencidos > 0 {
-                                    Text("\(vencidos)").font(.caption2.bold()).foregroundStyle(.white)
-                                        .padding(.horizontal, 5).background(.red, in: .capsule).offset(x: 10, y: -6)
-                                }
+                    // Solo iconos (decisión del usuario, 2026-12-03): con nombres no cabían en 5 pestañas.
+                    Image(systemName: item.icono)
+                        .symbolVariant(activa ? .fill : .none)
+                        .font(.system(size: min(tamIcono, 28), weight: activa ? .semibold : .regular))
+                        .overlay(alignment: .topTrailing) {
+                            if item.pestana == .pendientes && vencidos > 0 {
+                                Text("\(vencidos)").font(.caption2.bold()).foregroundStyle(.white)
+                                    .padding(.horizontal, 5).background(.red, in: .capsule).offset(x: 12, y: -8)
                             }
-                        Text(item.titulo).font(.system(size: min(tamTexto, 13), weight: activa ? .semibold : .medium))
-                            .lineLimit(1).minimumScaleFactor(0.7)
-                    }
-                    .frame(maxWidth: .infinity, minHeight: 48)
+                        }
+                        .frame(maxWidth: .infinity, minHeight: 44)
                     .contentShape(.rect)
                     .foregroundStyle(activa ? Color.accentColor : Color.primary)
                 }
