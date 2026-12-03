@@ -9,6 +9,16 @@ interface ChangelogEntry {
 
 const changelog: ChangelogEntry[] = [
   {
+    version: '11.1',
+    date: 'Diciembre 2026',
+    changes: [
+      { icon: <Wallet className="h-4 w-4" />, text: 'Dashboard: franja de patrimonio debajo de pagos grandes y pendientes, con el patrimonio disponible (efectivo, bancos e inversiones menos tarjetas) aparte de los inmuebles netos de hipoteca y de las empresas', type: 'feature' },
+      { icon: <BarChart3 className="h-4 w-4" />, text: 'Dashboard: activos y pasivos abiertos por tipo, con su porcentaje, su importe por moneda y las cuentas a un toque', type: 'improvement' },
+      { icon: <BarChart3 className="h-4 w-4" />, text: 'Informes: nueva pestaña Categorías con el top 10, el donut y la tasa de ahorro mensual; el dashboard deja la tasa de ahorro del año en la tarjeta anual', type: 'improvement' },
+      { icon: <Zap className="h-4 w-4" />, text: 'La distribución de activos incluye los bienes raíces', type: 'fix' },
+    ],
+  },
+  {
     version: '11.0',
     date: 'Noviembre 2026',
     changes: [
