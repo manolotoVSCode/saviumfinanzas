@@ -4,7 +4,9 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from '@/hooks/use-toast';
 import { financeQueryKeys, STALE_TIME } from '@/lib/finance/queryKeys';
-import { isPendingActive, isPendingOverdue } from '@/lib/finance/pendingsSummary';
+import { computePendingsSummary, isPendingActive, isPendingOverdue } from '@/lib/finance/pendingsSummary';
+import { useExchangeRates } from '@/hooks/useExchangeRates';
+import { useAppConfig } from '@/hooks/useAppConfig';
 import { toFechaISO } from '@/lib/finance/fechas';
 
 export type PendingTipo = 'reembolso_gasto' | 'ingreso_esperado';
@@ -157,11 +159,12 @@ export const usePendings = () => {
     [pendings]
   );
 
+  // Cada pendiente se convierte de su divisa a la del usuario: sumar 20,000 EUR como 20,000 MXN falseaba el total.
+  const { convertCurrency } = useExchangeRates();
+  const { config } = useAppConfig();
   const totalPendientePorCobrar = useMemo(
-    () => pendings
-      .filter(p => p.estado === 'pendiente' || p.estado === 'cobrado_parcial')
-      .reduce((sum, p) => sum + (p.monto_esperado - (p.monto_cobrado ?? 0)), 0),
-    [pendings]
+    () => computePendingsSummary(pendings, convertCurrency, config.currency).total,
+    [pendings, convertCurrency, config.currency]
   );
 
   return {

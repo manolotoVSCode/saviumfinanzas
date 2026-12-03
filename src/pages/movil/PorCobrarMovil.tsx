@@ -20,7 +20,7 @@ const PorCobrarMovil = () => {
   const { convertCurrency } = useExchangeRates();
   const { currency } = useMobileCurrency();
 
-  // El total NO usa totalPendientePorCobrar (suma sin convertir): se convierte fila a fila.
+  // Aquí la divisa es la del selector móvil, no la del perfil: por eso no usa totalPendientePorCobrar.
   const resumen = useMemo(
     () => computePendingsSummary(pendings, convertCurrency, currency),
     [pendings, convertCurrency, currency],

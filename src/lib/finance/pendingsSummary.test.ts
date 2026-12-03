@@ -51,6 +51,17 @@ describe('computePendingsSummary', () => {
     expect(computePendingsSummary(list, convert, 'USD', NOW).total).toBe(125);
   });
 
+  it('EUR y MXN mezclados no se suman como si fueran la misma divisa (cabecera del Dashboard)', () => {
+    const list = [
+      pending({ id: 'eur', monto_esperado: 1000, divisa: 'EUR', fecha_esperada: '2027-06-30' }),
+      pending({ id: 'mxn', monto_esperado: 500, divisa: 'MXN', fecha_esperada: '2026-09-01' }),
+    ];
+    const r = computePendingsSummary(list, convert, 'MXN', NOW);
+    expect(r.total).toBe(22500);
+    expect(r.total).not.toBe(1500);
+    expect(r.vencidos).toBe(1);
+  });
+
   it('ordena vencidos primero, luego por fecha, y sin fecha al final', () => {
     const r = computePendingsSummary([
       pending({ id: 'sin-fecha', fecha_esperada: null }),
