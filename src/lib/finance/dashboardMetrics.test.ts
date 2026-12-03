@@ -90,4 +90,14 @@ describe('computeDashboardMetrics · activos, pasivos y patrimonio', () => {
     expect(m.patrimonioNeto).toBe(3100);
     expect(m.activosPorMoneda.USD.inversiones).toBe(100);
   });
+
+  it('la distribución de activos incluye bienes raíces y suma 100 %', () => {
+    const filas: PatrimonioFila[] = [
+      { divisa: 'MXN', clase: 'activo', rubro: 'efectivo_bancos', importe: 1000 },
+      { divisa: 'MXN', clase: 'activo', rubro: 'bien_raiz', importe: 3000 },
+    ];
+    const m = computeDashboardMetrics([], [], filas, convert, 'MXN', NOW);
+    expect(m.distribucionActivos.map(d => d.categoria)).toEqual(['Efectivo/Bancos', 'Bienes Raíces']);
+    expect(m.distribucionActivos.reduce((s, d) => s + d.porcentaje, 0)).toBe(100);
+  });
 });

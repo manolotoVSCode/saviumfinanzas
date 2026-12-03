@@ -201,7 +201,8 @@ export const computeDashboardMetrics = (
     const distribucionActivos = [
       { categoria: 'Efectivo/Bancos', monto: activos.efectivoBancos, porcentaje: activos.total > 0 ? (activos.efectivoBancos / activos.total) * 100 : 0 },
       { categoria: 'Inversiones', monto: activos.inversiones, porcentaje: activos.total > 0 ? (activos.inversiones / activos.total) * 100 : 0 },
-      { categoria: 'Empresas', monto: activos.empresasPrivadas, porcentaje: activos.total > 0 ? (activos.empresasPrivadas / activos.total) * 100 : 0 }
+      { categoria: 'Empresas', monto: activos.empresasPrivadas, porcentaje: activos.total > 0 ? (activos.empresasPrivadas / activos.total) * 100 : 0 },
+      { categoria: 'Bienes Raíces', monto: activos.bienRaiz, porcentaje: activos.total > 0 ? (activos.bienRaiz / activos.total) * 100 : 0 }
     ].filter(item => item.monto > 0);
     
     // DISTRIBUCIÓN DE PASIVOS
