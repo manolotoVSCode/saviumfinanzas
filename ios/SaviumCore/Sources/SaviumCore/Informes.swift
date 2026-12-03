@@ -95,6 +95,8 @@ public enum Informes {
         public let pasivos: Double
         public var patrimonio: Double { activos - pasivos }
         public var etiqueta: String { "\(mesesCortos[mes - 1]) \(anio)" }
+        /// Día 1 del mes, para el eje de fechas de la gráfica.
+        public func inicio(_ calendario: Calendar) -> Date { calendario.date(from: DateComponents(year: anio, month: mes, day: 1))! }
     }
 
     static let tiposActivo: Set<String> = ["Efectivo", "Banco", "Ahorros", "Inversiones", "Empresa Propia", "Bien Raíz"]

@@ -171,14 +171,15 @@ private struct HistorialPatrimonio: View {
     @Environment(DatosStore.self) private var datos
     @Environment(AppModel.self) private var app
     @State private var meses: Int? = 24
-    @State private var elegido: String?
+    @State private var elegido: Date?
 
     var body: some View {
         let d = app.divisa.rawValue
+        let cal = Calendar.current
         let puntos = Informes.historialPatrimonio(cuentas: datos.cuentas, movimientos: movimientos, tasas: app.tasas, moneda: app.divisa,
                                                   now: .now, calendario: .current, meses: meses)
         let ultimo = puntos.last
-        let marcado = puntos.first { $0.etiqueta == elegido }
+        let marcado = elegido.flatMap { e in puntos.first { cal.isDate($0.inicio(cal), equalTo: e, toGranularity: .month) } }
         List {
             if let u = ultimo {
                 Section {
@@ -189,20 +190,25 @@ private struct HistorialPatrimonio: View {
                     }
                     .padding(.vertical, 4)
                     Chart(puntos) { p in
-                        AreaMark(x: .value("Mes", p.etiqueta), y: .value("Patrimonio", p.patrimonio))
+                        AreaMark(x: .value("Mes", p.inicio(cal), unit: .month), y: .value("Patrimonio", p.patrimonio))
                             .foregroundStyle(LinearGradient(colors: [.accentColor.opacity(0.35), .accentColor.opacity(0.02)], startPoint: .top, endPoint: .bottom))
                             .interpolationMethod(.monotone)
-                        LineMark(x: .value("Mes", p.etiqueta), y: .value("Patrimonio", p.patrimonio))
+                        LineMark(x: .value("Mes", p.inicio(cal), unit: .month), y: .value("Patrimonio", p.patrimonio))
                             .foregroundStyle(Color.accentColor)
                             .interpolationMethod(.monotone)
                             .lineStyle(StrokeStyle(lineWidth: 2.5))
                         if let m = marcado, m.id == p.id {
-                            RuleMark(x: .value("Mes", p.etiqueta)).foregroundStyle(.secondary.opacity(0.5))
-                            PointMark(x: .value("Mes", p.etiqueta), y: .value("Patrimonio", p.patrimonio)).foregroundStyle(Color.accentColor)
+                            RuleMark(x: .value("Mes", p.inicio(cal), unit: .month)).foregroundStyle(.secondary.opacity(0.5))
+                            PointMark(x: .value("Mes", p.inicio(cal), unit: .month), y: .value("Patrimonio", p.patrimonio)).foregroundStyle(Color.accentColor)
                         }
                     }
                     .chartXSelection(value: $elegido)
-                    .chartXAxis { AxisMarks(values: .automatic(desiredCount: 4)) }
+                    .chartXAxis {
+                        AxisMarks(values: .automatic(desiredCount: 4)) { v in
+                            AxisGridLine()
+                            AxisValueLabel { if let f = v.as(Date.self) { Text(f.formatted(.dateTime.month(.abbreviated).year(.twoDigits).locale(Locale(identifier: "es_MX")))) } }
+                        }
+                    }
                     .chartYAxis { AxisMarks { v in AxisGridLine(); AxisValueLabel { if let n = v.as(Double.self) { Text(n, format: .number.notation(.compactName)) } } } }
                     .frame(height: 240)
                     .padding(.vertical, 8)
@@ -255,10 +261,9 @@ struct Tendencia: View {
     var body: some View {
         let estable = abs(porcentaje) <= 1
         let bueno = (porcentaje > 0) == subirEsBueno
-        Label {
-            Text("\(Formato.porcentaje(abs(porcentaje) / 100, decimales: 1)) contra el mes anterior")
-        } icon: {
+        HStack(spacing: 4) {
             Image(systemName: estable ? "minus" : porcentaje > 0 ? "arrow.up.right" : "arrow.down.right")
+            Text("\(Formato.porcentaje(abs(porcentaje) / 100, decimales: 1)) contra el mes anterior")
         }
         .font(.footnote.weight(.medium))
         .foregroundStyle(estable ? Color.secondary : bueno ? Color.green : Color.red)
