@@ -35,6 +35,9 @@ struct PatrimonioView: View {
             AvisoEstado()
             Section {
                 Linea(titulo: "Patrimonio neto", valor: p.neto, divisa: d, destacado: true)
+                NavigationLink { InformesView(vista: .patrimonio) } label: {
+                    Label("Evolución mes a mes", systemImage: "chart.line.uptrend.xyaxis").foregroundStyle(Color.accentColor)
+                }
                 if !activos.isEmpty {
                     Chart(activos) { r in
                         SectorMark(angle: .value("Importe", p.porRubro[r] ?? 0), innerRadius: .ratio(0.6), angularInset: 1.5)

@@ -25,6 +25,9 @@ final class DatosStore {
     private(set) var decisionesVencimiento: [DecisionVencimiento] = []
     private(set) var kilometrajes: [LecturaKm] = []
     private(set) var anualesInactivos: Set<String> = []
+    /// Historial completo para Informes: se pide al abrirlos, no en cada carga.
+    private(set) var historial: [Transaccion]?
+    private(set) var cargandoHistorial = false
     private(set) var movimientosMesAnterior: [Transaccion] = []
     private(set) var recientes: [Transaccion] = []
     private(set) var umbralesCripto: [UmbralCripto] = []
@@ -57,7 +60,7 @@ final class DatosStore {
     func reiniciar() {
         cuentas = []; cuentasConMovimientos = []; filasPatrimonio = []; categorias = []; pendientes = []; suscripciones = []; provisiones = []
         inversiones = []; valuaciones = []; movimientosPorPagar = []; movimientosMesAnterior = []; recientes = []
-        vencimientos = []; decisionesVencimiento = []; kilometrajes = []; anualesInactivos = []
+        vencimientos = []; decisionesVencimiento = []; kilometrajes = []; anualesInactivos = []; historial = nil
         umbralesCripto = []; comprasCripto = []; preciosCripto = [:]; alertasDescartadas = []; tareas = []; deshacer = nil
         error = nil; actualizado = nil; soloLectura = false; tieneLectores = false; alertaActiva = nil
         generacion += 1
@@ -186,7 +189,7 @@ final class DatosStore {
         cuentas = s.cuentas; cuentasConMovimientos = Set(s.cuentas.map(\.id)); filasPatrimonio = s.filasPatrimonio
         categorias = s.categorias; pendientes = []; suscripciones = s.suscripciones; provisiones = []; inversiones = []; valuaciones = []
         movimientosPorPagar = []; recientes = s.movimientos
-        vencimientos = []; decisionesVencimiento = []; kilometrajes = []; anualesInactivos = []
+        vencimientos = []; decisionesVencimiento = []; kilometrajes = []; anualesInactivos = []; historial = s.movimientos
         umbralesCripto = []; comprasCripto = []; preciosCripto = [:]; alertasDescartadas = []; tareas = []
         movimientosMesAnterior = s.movimientos.filter { $0.fecha >= mes.desde && $0.fecha <= mes.hasta }
         soloLectura = false; error = nil; actualizado = .now
@@ -331,6 +334,24 @@ final class DatosStore {
         PorPagar.calcular(movimientos: movimientosPorPagar, categorias: categorias, cuentas: cuentas, suscripciones: suscripciones,
                           provisiones: provisiones, vencimientos: vencimientos, decisiones: decisionesVencimiento, lecturas: kilometrajes,
                           anualesInactivos: anualesInactivos, horizonte: horizonte, monedaBase: app.divisa, now: .now, calendario: cal)
+    }
+
+    // MARK: Informes
+
+    /// Todos los movimientos (la web los tiene siempre en memoria). `forzar` al tirar hacia abajo.
+    func cargarHistorial(forzar: Bool = false) async {
+        if let s = ModoSenuelo.datos { historial = s.movimientos; return }
+        guard !cargandoHistorial, forzar || historial == nil else { return }
+        let mia = generacion
+        cargandoHistorial = true
+        defer { cargandoHistorial = false }
+        do {
+            let todos = try await repo.movimientos(desde: "1900-01-01", hasta: Fechas.isoLocal(.now, calendario: cal))
+            guard mia == generacion, !ModoSenuelo.activo else { return }
+            historial = todos
+        } catch {
+            Logger(subsystem: "com.manoloto.savium", category: "informes").error("Historial: \(String(describing: error), privacy: .public)")
+        }
     }
 
     // MARK: Vencimientos

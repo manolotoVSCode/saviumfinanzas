@@ -139,6 +139,9 @@ struct ResumenView: View {
                 Linea(titulo: "Ingresos", valor: mes.ingresos, divisa: d)
                 Linea(titulo: "Gastos", valor: mes.gastos, divisa: d)
                 Linea(titulo: "Balance", valor: mes.balance, divisa: d, destacado: true)
+                NavigationLink { InformesView() } label: {
+                    Label("Informes", systemImage: "chart.bar.xaxis").foregroundStyle(Color.accentColor)
+                }
             }
             let categorias = datos.gastosPorCategoria(app)
             if !categorias.isEmpty {
