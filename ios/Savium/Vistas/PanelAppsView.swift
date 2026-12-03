@@ -80,11 +80,11 @@ private struct Fila: View {
     let valor: String
     init(_ titulo: String, _ n: Int, de total: Int? = nil) {
         self.titulo = titulo
-        valor = total.map { "\(n) de \($0)" } ?? n.formatted()
+        valor = total.map { "\(Formato.cifra(n)) de \(Formato.cifra($0))" } ?? Formato.cifra(n)
     }
     init(_ titulo: String, _ x: Double) {
         self.titulo = titulo
-        valor = x.formatted(.number.precision(.fractionLength(0...1)))
+        valor = Formato.cifra(x, decimales: 0...1)
     }
     var body: some View {
         LabeledContent(titulo) { Text(valor).monospacedDigit() }

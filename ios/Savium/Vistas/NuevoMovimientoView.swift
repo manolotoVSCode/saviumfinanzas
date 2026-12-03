@@ -54,6 +54,7 @@ struct NuevoMovimientoView: View {
                     }
                     HStack {
                         TextField("0.00", text: $form.importeTexto).keyboardType(.decimalPad).focused($importeEnfocado)
+                            .onChange(of: form.importeTexto) { _, t in let l = Formato.limpiarEntrada(t); if l != t { form.importeTexto = l } }
                             .font(.system(size: tamImporte, weight: .semibold, design: .rounded)).monospacedDigit()
                         Text(cuenta?.divisa ?? app.divisa.rawValue).font(.title2).foregroundStyle(.secondary)
                     }

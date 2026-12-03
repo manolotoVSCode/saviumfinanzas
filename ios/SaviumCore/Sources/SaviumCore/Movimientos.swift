@@ -85,7 +85,7 @@ extension Movimientos {
         let texto = f.textoLimpio
         guard !texto.isEmpty else { return true }
         if t.comentario.localizedStandardContains(texto) || idsCategoria.contains(t.subcategoriaId) { return true }
-        if let n = Formato.parsearImporte(texto) { return abs(t.gasto - n) < 0.005 || abs(t.ingreso - n) < 0.005 }
+        if let n = Formato.parsearBusqueda(texto) { return abs(t.gasto - n) < 0.005 || abs(t.ingreso - n) < 0.005 }
         return false
     }
 
@@ -97,7 +97,7 @@ extension Movimientos {
         let comodin = String(t.map { ",()\"\\:".contains($0) ? "_" : $0 })
         var partes = ["comentario.ilike.*\(comodin)*"]
         if !idsCategoria.isEmpty { partes.append("subcategoria_id.in.(\(idsCategoria.joined(separator: ",")))") }
-        if let n = Formato.parsearImporte(t) {
+        if let n = Formato.parsearBusqueda(t) {
             let s = String(format: "%.2f", n)
             partes += ["gasto.eq.\(s)", "ingreso.eq.\(s)"]
         }

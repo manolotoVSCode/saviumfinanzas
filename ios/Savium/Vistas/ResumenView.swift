@@ -213,7 +213,7 @@ private struct FilaAlertaCripto: View {
     let divisa: String
 
     private func pct(_ n: Double, decimales: Int) -> String {
-        (n >= 0 ? "+" : "−") + abs(n).formatted(.number.precision(.fractionLength(0...decimales)).locale(Locale(identifier: "en_US"))) + "%"
+        (n >= 0 ? "+" : "−") + abs(n).formatted(.number.precision(.fractionLength(0...decimales)).locale(Formato.locale)) + "%"
     }
 
     var body: some View {
@@ -255,7 +255,7 @@ private struct FilaCategoriaGasto: View {
                 FilaImporte { Importe(valor: total, divisa: divisa) } label: { Text(nombre) }
                 HStack(spacing: 8) {
                     ProgressView(value: parte).tint(.accentColor)
-                    Text(parte, format: .percent.precision(.fractionLength(0)))
+                    Text(Formato.porcentaje(parte))
                         .font(.caption).monospacedDigit().foregroundStyle(.secondary).frame(width: 40, alignment: .trailing)
                 }
             }

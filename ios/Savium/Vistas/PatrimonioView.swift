@@ -45,7 +45,7 @@ struct PatrimonioView: View {
                     .accessibilityLabel("Distribución de activos")
                     .accessibilityValue(activos.map { r in
                         let parte = p.activos > 0 ? (p.porRubro[r] ?? 0) / p.activos : 0
-                        return "\(r.nombre) \(parte.formatted(.percent.precision(.fractionLength(0))))"
+                        return "\(r.nombre) \(Formato.porcentaje(parte))"
                     }.joined(separator: ", "))
                 }
             }

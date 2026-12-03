@@ -195,6 +195,7 @@ struct DetallePendienteView: View {
                     Section {
                         HStack {
                             TextField("Importe", text: $importeTexto).keyboardType(.decimalPad)
+                                .onChange(of: importeTexto) { _, t in let l = Formato.limpiarEntrada(t); if l != t { importeTexto = l } }
                             Text(pendiente.divisa).foregroundStyle(.secondary)
                         }
                         DatePicker("Fecha de cobro", selection: $fecha, in: ...Date.now, displayedComponents: .date)
