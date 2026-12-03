@@ -62,6 +62,7 @@ struct ResumenView: View {
         let mes = datos.mesAnterior(app)
         let cripto = datos.alertasCripto(app)
         let tareas = datos.soloLectura ? [] : datos.tareasParaHoy()
+        let vencs = datos.vencimientosQuePidenAtencion()
         let d = app.divisa.rawValue
         return List {
             AvisoEstado()
@@ -81,8 +82,14 @@ struct ResumenView: View {
                 Button { app.pestana = .patrimonio } label: { Linea(titulo: "Activos", valor: p.activos, divisa: d) }.tint(.primary)
                 Button { app.pestana = .patrimonio } label: { Linea(titulo: "Pasivos", valor: p.pasivos, divisa: d) }.tint(.primary)
             }
-            if !vencidos.isEmpty || !proximos.isEmpty || !cripto.isEmpty || !grandes.isEmpty || !tareas.isEmpty {
+            if !vencidos.isEmpty || !proximos.isEmpty || !cripto.isEmpty || !grandes.isEmpty || !tareas.isEmpty || vencs > 0 {
                 Section("Atención") {
+                    if vencs > 0 {
+                        NavigationLink { VencimientosView() } label: {
+                            Label(vencs == 1 ? "1 vencimiento pide atención" : "\(vencs) vencimientos piden atención",
+                                  systemImage: "calendar.badge.exclamationmark").foregroundStyle(.orange)
+                        }
+                    }
                     ForEach(grandes) { p in
                         Button { app.abrirPendientes(.pagar) } label: { FilaPagoGrande(provision: p) }.tint(.primary)
                     }

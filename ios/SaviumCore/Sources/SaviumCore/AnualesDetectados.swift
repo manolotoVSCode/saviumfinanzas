@@ -11,8 +11,16 @@ public enum AnualesDetectados {
         public let divisa: String
         public let monto: Double
         public let proximo: Date
+        /// Todos sus pagos, del más reciente al más antiguo (history en la web).
+        public let historial: [Pago]
         /// Días ISO del último pago y del próximo, y cuántos pagos tiene.
         let ultimoDia: String, proximoDia: String, pagos: Int
+    }
+
+    public struct Pago: Sendable, Hashable {
+        public let fecha: String
+        public let monto: Double
+        public let comentario: String
     }
 
     static let diasVencido = 30
@@ -45,9 +53,11 @@ public enum AnualesDetectados {
             var orden: [String] = []
             var ultimo: [String: Transaccion] = [:]
             var pagos: [String: Int] = [:]
+            var historial: [String: [Pago]] = [:]
             for t in suyos {
                 let clave = normalizar(t.comentario)
                 pagos[clave, default: 0] += 1
+                historial[clave, default: []].append(Pago(fecha: String(t.fecha.prefix(10)), monto: t.gasto, comentario: t.comentario))
                 if ultimo[clave] == nil { orden.append(clave); ultimo[clave] = t }
             }
             for clave in orden {
@@ -56,7 +66,7 @@ public enum AnualesDetectados {
                 // setFullYear de JavaScript: 29-feb + 1 año = 1-mar.
                 let proximo = p.m == 2 && p.d == 29 ? String(format: "%04d-03-01", p.y + 1) : String(format: "%04d-%02d-%02d", p.y + 1, p.m, p.d)
                 salida.append(Grupo(id: "\(cat.id)-\(clave)", categoria: cat, concepto: t.comentario, lastId: t.id, divisa: t.divisa, monto: t.gasto,
-                                    proximo: Fechas.diaLocal(proximo, calendario: calendario)!, ultimoDia: String(t.fecha.prefix(10)), proximoDia: proximo, pagos: pagos[clave]!))
+                                    proximo: Fechas.diaLocal(proximo, calendario: calendario)!, historial: historial[clave]!, ultimoDia: String(t.fecha.prefix(10)), proximoDia: proximo, pagos: pagos[clave]!))
             }
         }
         return salida.enumerated().sorted { a, b in a.element.proximo != b.element.proximo ? a.element.proximo < b.element.proximo : a.offset < b.offset }.map(\.element)

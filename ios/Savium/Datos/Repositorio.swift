@@ -124,6 +124,37 @@ struct Repositorio: Sendable {
             return []
         }
     }
+    // MARK: Vencimientos (se crean y deciden en la web; la lectora tiene SELECT)
+
+    /// Un error de la base (tabla aún no creada, sin permiso) cuenta como «ninguno»; uno de red, no.
+    private func oVacio<T>(_ pedir: () async throws -> [T]) async throws -> [T] {
+        do { return try await pedir() } catch is PostgrestError { return [] }
+    }
+    func vencimientos() async throws -> [Vencimiento] {
+        try await oVacio {
+            try await db.from("vencimientos").select("id, activo_id, clase, tipo, concepto, ancla, fecha, cada_meses, cada_km, ultimo_km, cita, importe, importe_de, divisa, categoria_ids, texto, proveedor, pronto_pago, pronto_pago_de, avisos, enlace, activa, archivado, created_at")
+                .order("fecha").execute().value
+        }
+    }
+    func decisionesVencimiento() async throws -> [DecisionVencimiento] {
+        try await oVacio {
+            try await db.from("vencimiento_decisiones").select("id, vencimiento_id, ocurrencia, tipo, fecha_real, transaccion_id").order("created_at").execute().value
+        }
+    }
+    func kilometrajes() async throws -> [LecturaKm] {
+        try await oVacio { try await db.from("activo_kilometrajes").select("activo_id, fecha, km, km_anual").order("fecha").execute().value }
+    }
+    func anualesInactivos() async throws -> Set<String> {
+        struct Fila: Decodable { let grupo_id: String }
+        let filas: [Fila] = try await oVacio { try await db.from("anuales_inactivos").select("grupo_id").execute().value }
+        return Set(filas.map(\.grupo_id))
+    }
+    /// Movimientos sueltos por id (los que cubrieron un vencimiento y no están en otras listas).
+    func movimientos(ids: [String]) async throws -> [Transaccion] {
+        guard !ids.isEmpty else { return [] }
+        return try await db.from("transacciones").select(Self.columnasMovimiento).in("id", values: ids).execute().value
+    }
+
     func suscripcionesActivas() async throws -> [Suscripcion] {
         try await db.from("subscription_services").select("id, service_name, active, frecuencia, proximo_pago, ultimo_pago_monto")
             .eq("active", value: true).execute().value

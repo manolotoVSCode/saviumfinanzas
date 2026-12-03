@@ -105,6 +105,14 @@ struct PendientesView: View {
                     Picker("Horizonte", selection: $horizonte) { ForEach([30, 60, 90], id: \.self) { Text("\($0) días") } }
                         .pickerStyle(.segmented)
                     Linea(titulo: "Por pagar en \(horizonte) días", valor: total, divisa: d, destacado: true)
+                    NavigationLink { VencimientosView() } label: {
+                        let n = datos.vencimientosQuePidenAtencion()
+                        LabeledContent {
+                            if n > 0 { Text("\(n)").font(.caption.bold()).foregroundStyle(.white).padding(.horizontal, 7).padding(.vertical, 2).background(.red, in: .capsule) }
+                        } label: {
+                            Label("Vencimientos", systemImage: "calendar.badge.clock")
+                        }
+                    }
                 }
                 Section {
                     ForEach(filas) { f in

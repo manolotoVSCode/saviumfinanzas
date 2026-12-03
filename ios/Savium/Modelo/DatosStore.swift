@@ -20,6 +20,11 @@ final class DatosStore {
     private(set) var inversiones: [Inversion] = []
     private(set) var valuaciones: [Valuacion] = []
     private(set) var movimientosPorPagar: [Transaccion] = []
+    /// Vencimientos (se crean y deciden en la web). Entran en Por pagar como en la web.
+    private(set) var vencimientos: [Vencimiento] = []
+    private(set) var decisionesVencimiento: [DecisionVencimiento] = []
+    private(set) var kilometrajes: [LecturaKm] = []
+    private(set) var anualesInactivos: Set<String> = []
     private(set) var movimientosMesAnterior: [Transaccion] = []
     private(set) var recientes: [Transaccion] = []
     private(set) var umbralesCripto: [UmbralCripto] = []
@@ -52,6 +57,7 @@ final class DatosStore {
     func reiniciar() {
         cuentas = []; cuentasConMovimientos = []; filasPatrimonio = []; categorias = []; pendientes = []; suscripciones = []; provisiones = []
         inversiones = []; valuaciones = []; movimientosPorPagar = []; movimientosMesAnterior = []; recientes = []
+        vencimientos = []; decisionesVencimiento = []; kilometrajes = []; anualesInactivos = []
         umbralesCripto = []; comprasCripto = []; preciosCripto = [:]; alertasDescartadas = []; tareas = []; deshacer = nil
         error = nil; actualizado = nil; soloLectura = false; tieneLectores = false; alertaActiva = nil
         generacion += 1
@@ -88,8 +94,17 @@ final class DatosStore {
             async let accesos = repo.accesos(yo)
             async let codigo = repo.hashCodigoEmergencia()
             async let ch = repo.checklist()
+            async let ve = repo.vencimientos()
+            async let de = repo.decisionesVencimiento()
+            async let km = repo.kilometrajes()
+            async let ai = repo.anualesInactivos()
             let cats = try await repo.categorias()
-            let pp = try await repo.movimientos(deSubcategorias: PorPagar.subcategoriasRelevantes(cats))
+            let nve = try await ve
+            var pp = try await repo.movimientos(deSubcategorias: PorPagar.subcategoriasRelevantes(cats, vencimientos: nve))
+            let (nde, nkm, nai) = try await (de, km, ai)
+            // Un pago vinculado a mano puede ser de otra subcategoría: se trae aparte.
+            let tengo = Set(pp.map(\.id))
+            pp += try await repo.movimientos(ids: Array(Set(nde.compactMap(\.transaccionId)).subtracting(tengo)))
             let (nc, np, npe, ns, ni, nv) = try await (c, p, pe, s, i, v)
             let (nma, nre, npr) = try await (ma, re, pr)
             let nuevoPerfil = try await perfil
@@ -102,6 +117,7 @@ final class DatosStore {
             cuentas = nc; cuentasConMovimientos = conMovs; filasPatrimonio = np; categorias = cats
             suscripciones = ns; provisiones = npr; inversiones = ni; valuaciones = nv
             movimientosMesAnterior = nma; recientes = nre; movimientosPorPagar = pp
+            vencimientos = nve; decisionesVencimiento = nde; kilometrajes = nkm; anualesInactivos = nai
             // Si algo se cobró, borró o marcó mientras cargaba, esta respuesta es anterior: se pide otra.
             if cambiosAlEmpezar == cambiosLocales { pendientes = npe; tareas = nuevasTareas } else { repetir = true }
             soloLectura = nuevosAccesos.titular != nil
@@ -170,6 +186,7 @@ final class DatosStore {
         cuentas = s.cuentas; cuentasConMovimientos = Set(s.cuentas.map(\.id)); filasPatrimonio = s.filasPatrimonio
         categorias = s.categorias; pendientes = []; suscripciones = s.suscripciones; provisiones = []; inversiones = []; valuaciones = []
         movimientosPorPagar = []; recientes = s.movimientos
+        vencimientos = []; decisionesVencimiento = []; kilometrajes = []; anualesInactivos = []
         umbralesCripto = []; comprasCripto = []; preciosCripto = [:]; alertasDescartadas = []; tareas = []
         movimientosMesAnterior = s.movimientos.filter { $0.fecha >= mes.desde && $0.fecha <= mes.hasta }
         soloLectura = false; error = nil; actualizado = .now
@@ -312,8 +329,36 @@ final class DatosStore {
 
     func porPagar(_ app: AppModel, horizonte: Int) -> [FilaPorPagar] {
         PorPagar.calcular(movimientos: movimientosPorPagar, categorias: categorias, cuentas: cuentas, suscripciones: suscripciones,
-                          provisiones: provisiones, horizonte: horizonte, monedaBase: app.divisa, now: .now, calendario: cal)
+                          provisiones: provisiones, vencimientos: vencimientos, decisiones: decisionesVencimiento, lecturas: kilometrajes,
+                          anualesInactivos: anualesInactivos, horizonte: horizonte, monedaBase: app.divisa, now: .now, calendario: cal)
     }
+
+    // MARK: Vencimientos
+
+    /// Estado de cada vencimiento hasta hoy (como la página de la web, que evalúa con hasta = now).
+    func evaluacionVencimientos() -> Vencimientos.Evaluacion {
+        Vencimientos.evaluar(vencimientos: vencimientos, decisiones: decisionesVencimiento, lecturas: kilometrajes, movimientos: movimientosPorPagar,
+                             hasta: Fechas.isoLocal(.now, calendario: cal), now: .now, calendario: cal)
+    }
+
+    private var gruposAnuales: [AnualesDetectados.Grupo] {
+        AnualesDetectados.grupos(categorias: categorias, movimientos: movimientosPorPagar, calendario: cal)
+    }
+
+    func filasVencimientos() -> [VencimientosPresentacion.Fila] {
+        VencimientosPresentacion.filasPorFecha(vencimientos: vencimientos, evaluacion: evaluacionVencimientos(), grupos: gruposAnuales,
+                                               inactivos: anualesInactivos, now: .now, calendario: cal)
+    }
+
+    func totalAnualVencimientos(_ app: AppModel) -> (pagos: Double, mantenimiento: Double) {
+        VencimientosPresentacion.totalAnual(vencimientos: vencimientos, evaluacion: evaluacionVencimientos(), grupos: gruposAnuales,
+                                            inactivos: anualesInactivos, now: .now, calendario: cal) { app.convertir($0, de: $1) }
+    }
+
+    /// Vencidos y por confirmar: lo que la web marca en Alertas.
+    func vencimientosQuePidenAtencion() -> Int { VencimientosPresentacion.insignia(evaluacionVencimientos()) }
+
+    func movimientoCargado(_ id: String) -> Transaccion? { movimientosPorPagar.first { $0.id == id } }
 
     /// Provisiones desde 100K MXN, sin importar la fecha (el aviso del Dashboard de la web).
     func pagosGrandes(_ app: AppModel) -> [ProvisionCxP] {

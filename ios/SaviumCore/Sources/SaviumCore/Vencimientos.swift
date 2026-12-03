@@ -24,8 +24,13 @@ public struct Vencimiento: Codable, Sendable, Identifiable, Hashable {
     public let activa: Bool
     public let archivado: Bool
     public let createdAt: String
+    /// Solo para mostrar (no intervienen en el cálculo).
+    public let tipo: String?
+    public let proveedor: String?
+    public let enlace: String?
+    public let avisos: [Int]?
     enum CodingKeys: String, CodingKey {
-        case id, clase, concepto, ancla, fecha, cita, importe, divisa, texto, activa, archivado
+        case id, clase, concepto, ancla, fecha, cita, importe, divisa, texto, activa, archivado, tipo, proveedor, enlace, avisos
         case activoId = "activo_id", cadaMeses = "cada_meses", cadaKm = "cada_km", ultimoKm = "ultimo_km"
         case importeDe = "importe_de", categoriaIds = "categoria_ids", createdAt = "created_at"
         case prontoPago = "pronto_pago", prontoPagoDe = "pronto_pago_de"
