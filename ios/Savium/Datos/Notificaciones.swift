@@ -4,13 +4,16 @@ import Supabase
 import UIKit
 import UserNotifications
 
-/// Notificaciones de alerta: solo las recibe el lector (la familia). Al titular nunca se le pide el permiso.
+/// Notificaciones: la alerta de emergencia (solo el lector) y los avisos locales de vencimientos y pagos
+/// (solo el titular que los activa en Ajustes; ver AvisosLocales).
 @Observable @MainActor
 final class Notificaciones: NSObject, UNUserNotificationCenterDelegate {
     static let compartidas = Notificaciones()
     @ObservationIgnored private var tokenActual: String?
     /// Id de la alerta que acaba de llegar o que se tocó: la app del lector abre su pantalla.
     var alertaRecibida: String?
+    /// Aviso local tocado: "vencimientos" o "pagar".
+    var destino: String?
 
     /// Al arrancar: para mostrar la alerta aunque la app esté abierta y abrir el mapa al tocarla.
     func configurar() { UNUserNotificationCenter.current().delegate = self }
@@ -53,8 +56,13 @@ final class Notificaciones: NSObject, UNUserNotificationCenterDelegate {
 
     /// Al tocar la notificación: la pantalla de alerta (mapa, llamar).
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
-        let id = response.notification.request.content.userInfo["alerta"] as? String
-        await MainActor.run { if let id { alertaRecibida = id } }
+        let info = response.notification.request.content.userInfo
+        let id = info["alerta"] as? String
+        let destino = info["destino"] as? String
+        await MainActor.run {
+            if let id { alertaRecibida = id }
+            if let destino { self.destino = destino }
+        }
     }
 }
 

@@ -44,6 +44,22 @@ struct AjustesView: View {
                          : "Al abrir la app y al volver a ella después del tiempo elegido: tu contraseña.")
                 }
 
+                if !datos.soloLectura && !ModoSenuelo.activo {
+                    let avisos = AvisosLocales.compartidos
+                    Section {
+                        Toggle("Avisos de vencimientos y pagos", isOn: Binding(get: { avisos.activos },
+                                                                             set: { v in Task { await avisos.cambiar(v, datos: datos, app: app) } }))
+                    } footer: {
+                        if avisos.denegados {
+                            Text("Las notificaciones de Savium están desactivadas en Configuración del iPhone.")
+                        } else if avisos.activos {
+                            Text("A las 9:00, en los días de aviso de cada vencimiento y 3 días antes de cada pago. Sin importes. \(avisos.programados) programados.")
+                        } else {
+                            Text("A las 9:00, en los días de aviso de cada vencimiento y 3 días antes de cada pago. Nunca muestran importes.")
+                        }
+                    }
+                }
+
                 Section {
                     LabeledContent("Correo", value: sesion.email ?? "—")
                     if datos.soloLectura {

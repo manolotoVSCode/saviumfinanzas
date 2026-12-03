@@ -64,6 +64,8 @@ final class DatosStore {
         umbralesCripto = []; comprasCripto = []; preciosCripto = [:]; alertasDescartadas = []; tareas = []; deshacer = nil
         error = nil; actualizado = nil; soloLectura = false; tieneLectores = false; alertaActiva = nil
         generacion += 1
+        // Cerrar sesión o entrar/salir del señuelo: ningún aviso de la cuenta anterior sigue programado.
+        Task { await AvisosLocales.compartidos.borrar() }
     }
     var cal: Calendar { .current }
 
@@ -134,6 +136,7 @@ final class DatosStore {
                 await comprobarAlertas()
             }
             if tieneLectores && !soloLectura { AlertaEmergencia.compartida.prepararPermiso() }
+            await AvisosLocales.compartidos.programar(datos: self, app: app)
         } catch {
             Logger(subsystem: "com.manoloto.savium", category: "datos").error("Error al cargar: \(String(describing: error), privacy: .public)")
             if mia == generacion, !ModoSenuelo.activo { self.error = "Sin conexión" }

@@ -7,6 +7,8 @@ struct PestanasView: View {
     @Environment(DatosStore.self) private var datos
     /// Con el teclado abierto la barra se esconde: si no, sube con él y tapa lo que se está buscando.
     @State private var teclado = false
+    @State private var apuntando = false
+    @State private var viendoVencimientos = false
 
     var body: some View {
         ZStack {
@@ -35,6 +37,17 @@ struct PestanasView: View {
             Notificaciones.compartidas.alertaRecibida = nil
             Task { await datos.mostrarAlerta(id: id) }
         }
+        // Atajo «Apuntar gasto» (Siri, botón de Acción, Centro de control): la lectora no apunta.
+        .sheet(isPresented: $apuntando) { NuevoMovimientoView() }
+        .sheet(isPresented: $viendoVencimientos) { NavigationStack { VencimientosView() } }
+        .onChange(of: Atajos.compartidos.apuntar, initial: true) { _, pedido in atenderAtajo(pedido) }
+        .onChange(of: datos.hayDatos) { atenderAtajo(Atajos.compartidos.apuntar) }
+        .onChange(of: Notificaciones.compartidas.destino, initial: true) { _, destino in
+            guard let destino else { return }
+            Notificaciones.compartidas.destino = nil
+            app.abrirPendientes(.pagar)
+            if destino == "vencimientos" { viendoVencimientos = true }
+        }
         .task {
             // Si la app se abrió tocando la notificación, el id ya estaba puesto antes de esta vista.
             if let id = Notificaciones.compartidas.alertaRecibida {
@@ -42,6 +55,12 @@ struct PestanasView: View {
                 await datos.mostrarAlerta(id: id)
             }
         }
+    }
+
+    private func atenderAtajo(_ pedido: Bool) {
+        guard pedido, datos.hayDatos else { return }
+        Atajos.compartidos.apuntar = false
+        if !datos.soloLectura { apuntando = true }
     }
 
     private func pestana<V: View>(_ p: Pestana, @ViewBuilder _ contenido: () -> V) -> some View {
