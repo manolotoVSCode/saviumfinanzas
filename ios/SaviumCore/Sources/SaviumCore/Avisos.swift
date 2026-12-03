@@ -15,7 +15,7 @@ public enum Avisos {
     /// Los mismos que propone la web al crear un vencimiento.
     public static let diasPorDefecto = [60, 30, 15, 3]
     /// Días antes de un pago de Por pagar (suscripciones, provisiones, préstamos…).
-    public static let diasPago = [3, 0]
+    public static let diasPago = [3]
     /// iOS guarda como mucho 64 pendientes por app; se deja margen.
     public static let maximo = 60
     public static let hora = 9
@@ -37,10 +37,12 @@ public enum Avisos {
             return h
         }
         let porId = Dictionary(vencimientos.map { ($0.id, $0) }, uniquingKeysWith: { $1 })
+        // Como alertas.ts: los días de aviso de cada vencimiento tal cual (vacío = sin avisos) y nunca los cobros próximos.
         for o in evaluacion.ocurrencias where o.estado == .proximo {
-            guard let v = porId[o.vencimientoId], v.activa, !v.archivado, let dia = Fechas.diaLocal(o.fecha, calendario: calendario) else { continue }
+            guard let v = porId[o.vencimientoId], v.activa, !v.archivado, v.clase != "cobro",
+                  let dia = Fechas.diaLocal(o.fecha, calendario: calendario) else { continue }
             let fecha = dia.formatted(.dateTime.day().month(.wide).locale(mx))
-            for dias in Set((v.avisos ?? diasPorDefecto) + [0]).sorted() where dias >= 0 {
+            for dias in Set(v.avisos ?? diasPorDefecto).sorted(by: >) where dias >= 0 {
                 guard let cuando = a(dia, dias) else { continue }
                 salida.append(Aviso(id: "aviso-venc-\(v.id)-\(o.ocurrencia)-\(dias)", fecha: cuando, titulo: titulo(v.clase, dias: dias),
                                     cuerpo: "\(v.concepto) · \(fecha)", destino: "vencimientos"))

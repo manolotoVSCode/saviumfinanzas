@@ -49,7 +49,7 @@ final class DatosStore {
     private(set) var cargando = false
     /// Sube en cada reiniciar (cerrar sesión, entrar o salir del señuelo): una carga que empezó antes descarta su
     /// resultado, para que una respuesta tardía no pinte datos reales encima del señuelo (ni los de otra cuenta).
-    private var generacion = 0
+    private(set) var generacion = 0
     /// Sube con cada cambio optimista (cobrar, borrar, marcar): una carga que empezó antes no pisa pendientes ni tareas.
     private var cambiosLocales = 0
     private(set) var error: String?
@@ -61,7 +61,7 @@ final class DatosStore {
     func reiniciar() {
         cuentas = []; cuentasConMovimientos = []; filasPatrimonio = []; categorias = []; pendientes = []; suscripciones = []; provisiones = []
         inversiones = []; valuaciones = []; movimientosPorPagar = []; movimientosMesAnterior = []; recientes = []
-        vencimientos = []; decisionesVencimiento = []; kilometrajes = []; anualesInactivos = []; historial = nil
+        vencimientos = []; decisionesVencimiento = []; kilometrajes = []; anualesInactivos = []; historial = nil; cargandoHistorial = false
         umbralesCripto = []; comprasCripto = []; preciosCripto = [:]; alertasDescartadas = []; tareas = []; deshacer = nil
         error = nil; actualizado = nil; soloLectura = false; tieneLectores = false; alertaActiva = nil
         generacion += 1
@@ -140,7 +140,7 @@ final class DatosStore {
             }
             if tieneLectores && !soloLectura { AlertaEmergencia.compartida.prepararPermiso() }
             await AvisosLocales.compartidos.programar(datos: self, app: app)
-            actualizarWidgets(app)
+            if mia == generacion { actualizarWidgets(app) }
         } catch {
             Logger(subsystem: "com.manoloto.savium", category: "datos").error("Error al cargar: \(String(describing: error), privacy: .public)")
             if mia == generacion, !ModoSenuelo.activo { self.error = "Sin conexión" }
@@ -349,7 +349,9 @@ final class DatosStore {
     private func actualizarWidgets(_ app: AppModel) {
         guard !ModoSenuelo.activo else { return }
         if soloLectura { InstantaneaWidget.borrar() } else {
-            let filas = porPagar(app, horizonte: 30).filter { $0.tipo != .tarjeta }
+            // Solo lo que viene: lo atrasado (anuales, provisiones o vencimientos pasados) no debe tapar lo de esta semana.
+            let hoy = cal.startOfDay(for: .now)
+            let filas = porPagar(app, horizonte: 30).filter { $0.tipo != .tarjeta && $0.fechaEstimada >= hoy }
             InstantaneaWidget(actualizado: .now, proximos: filas.prefix(10).map {
                 .init(id: $0.id, concepto: $0.concepto, fecha: $0.fechaEstimada, icono: Self.icono($0.tipo))
             }, atencion: vencimientosQuePidenAtencion()).guardar()
@@ -377,9 +379,11 @@ final class DatosStore {
         guard !cargandoHistorial, forzar || historial == nil else { return }
         let mia = generacion
         cargandoHistorial = true
-        defer { cargandoHistorial = false }
+        // Una carga de otra cuenta no deja bloqueada la siguiente (reiniciar ya lo puso a false).
+        defer { if mia == generacion { cargandoHistorial = false } }
         do {
-            let todos = try await repo.movimientos(desde: "1900-01-01", hasta: Fechas.isoLocal(.now, calendario: cal))
+            // Sin límite superior, como la web: los movimientos con fecha futura del mes cuentan en su cierre.
+            let todos = try await repo.movimientos(desde: "1900-01-01", hasta: "9999-12-31")
             guard mia == generacion, !ModoSenuelo.activo else { return }
             historial = todos
         } catch {

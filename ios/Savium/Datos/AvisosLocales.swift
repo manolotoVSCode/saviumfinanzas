@@ -31,13 +31,17 @@ final class AvisosLocales {
 
     func programar(datos: DatosStore, app: AppModel) async {
         guard activos, !datos.soloLectura, !ModoSenuelo.activo, datos.hayDatos else { return }
+        // Tras cada espera se comprueba que la cuenta sigue siendo la misma y que no se entró en el señuelo.
+        let mia = datos.generacion
+        let vigente = { datos.generacion == mia && !ModoSenuelo.activo }
         let centro = UNUserNotificationCenter.current()
         guard await centro.notificationSettings().authorizationStatus == .authorized else { denegados = true; return }
         denegados = false
         let plan = Avisos.plan(vencimientos: datos.vencimientos, evaluacion: datos.evaluacionVencimientos(),
                                porPagar: datos.porPagar(app, horizonte: 90), now: .now, calendario: .current)
-        await borrar()
+        await borrar(entregadas: false)
         for a in plan {
+            guard vigente() else { break }
             let c = UNMutableNotificationContent()
             c.title = a.titulo
             c.body = a.cuerpo
@@ -48,15 +52,27 @@ final class AvisosLocales {
             try? await centro.add(UNNotificationRequest(identifier: a.id, content: c,
                                                         trigger: UNCalendarNotificationTrigger(dateMatching: partes, repeats: false)))
         }
+        // Si cambió la cuenta o se entró en el señuelo mientras tanto, no queda nada de esta programación.
+        guard vigente() else { await borrar(); return }
         programados = plan.count
     }
 
-    func borrar() async {
+    /// Al cerrar sesión: la preferencia no pasa a otra cuenta que entre en este iPhone.
+    func olvidarPreferencia() {
+        activos = false
+        UserDefaults.standard.removeObject(forKey: Self.clave)
+    }
+
+    /// `entregadas`: también las ya mostradas (al cerrar sesión, entrar en señuelo o apagar). Al reprogramar no:
+    /// el «Vence en 3 días» de esta mañana sigue en el Centro de notificaciones.
+    func borrar(entregadas: Bool = true) async {
         let centro = UNUserNotificationCenter.current()
         let pendientes = await centro.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix(Self.prefijo) }
-        let entregadas = await centro.deliveredNotifications().map(\.request.identifier).filter { $0.hasPrefix(Self.prefijo) }
         centro.removePendingNotificationRequests(withIdentifiers: pendientes)
-        centro.removeDeliveredNotifications(withIdentifiers: entregadas)
+        if entregadas {
+            let ya = await centro.deliveredNotifications().map(\.request.identifier).filter { $0.hasPrefix(Self.prefijo) }
+            centro.removeDeliveredNotifications(withIdentifiers: ya)
+        }
         programados = 0
     }
 }

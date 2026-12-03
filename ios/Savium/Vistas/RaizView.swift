@@ -29,7 +29,10 @@ struct RaizView: View {
         .preferredColorScheme(app.apariencia.esquema)
         .onChange(of: sesion.estado) { anterior, nuevo in
             if anterior == .fuera, case .dentro = nuevo { bloqueo.recienAutenticado() }
-            if nuevo == .fuera { ModoSenuelo.desactivar(); datos.reiniciar(); movimientos.reiniciar() }
+            if nuevo == .fuera {
+                ModoSenuelo.desactivar(); datos.reiniciar(); movimientos.reiniciar()
+                AvisosLocales.compartidos.olvidarPreferencia()
+            }
         }
         .onChange(of: fase) { _, nueva in
             if nueva == .background { bloqueo.enSegundoPlano() }

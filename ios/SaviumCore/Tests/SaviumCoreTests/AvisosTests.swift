@@ -17,12 +17,12 @@ struct AvisosTests {
         Vencimientos.evaluar(vencimientos: v, decisiones: [], lecturas: [], movimientos: [], hasta: "2027-12-31", now: now, calendario: cal)
     }
 
-    @Test("vencimiento: sus días de aviso y el mismo día, a las 9, solo los futuros y sin importes")
+    @Test("vencimiento: sus días de aviso tal cual, a las 9, solo los futuros y sin importes")
     func vencimiento() throws {
         let v = [try venc("a", fecha: "2027-05-10", avisos: [30, 15, 3])]
         let p = Avisos.plan(vencimientos: v, evaluacion: ev(v), porPagar: [], now: now, calendario: cal)
         // 30 días antes (10 abr) ya pasó.
-        #expect(p.map(\.titulo) == ["Vence en 15 días", "Vence en 3 días", "Vence hoy"])
+        #expect(p.map(\.titulo) == ["Vence en 15 días", "Vence en 3 días"])
         #expect(Fechas.isoLocal(p[0].fecha, calendario: cal) == "2027-04-25")
         #expect(cal.component(.hour, from: p[0].fecha) == 9)
         #expect(p.allSatisfy { !$0.cuerpo.contains("1000") && !$0.cuerpo.contains("1,000") })
@@ -33,10 +33,16 @@ struct AvisosTests {
     func porDefecto() throws {
         let v = [try venc("a", fecha: "2027-07-01", avisos: nil), try venc("b", fecha: "2027-05-01", avisos: [3], activa: false)]
         let p = Avisos.plan(vencimientos: v, evaluacion: ev(v), porPagar: [], now: now, calendario: cal)
-        #expect(p.map(\.titulo) == ["Vence en 60 días", "Vence en 30 días", "Vence en 15 días", "Vence en 3 días", "Vence hoy"])
+        #expect(p.map(\.titulo) == ["Vence en 60 días", "Vence en 30 días", "Vence en 15 días", "Vence en 3 días"])
     }
 
-    @Test("pagos: 3 días antes y el día; sin tarjetas ni vencimientos (ya avisan aparte)")
+    @Test("sin días de aviso no avisa, y los cobros próximos tampoco (como alertas.ts)")
+    func comoLaWeb() throws {
+        let v = [try venc("a", fecha: "2027-06-01", avisos: []), try venc("c", fecha: "2027-06-01", avisos: [30], clase: "cobro")]
+        #expect(Avisos.plan(vencimientos: v, evaluacion: ev(v), porPagar: [], now: now, calendario: cal).isEmpty)
+    }
+
+    @Test("pagos: 3 días antes; sin tarjetas ni vencimientos (ya avisan aparte)")
     func pagos() {
         let f = [
             FilaPorPagar(id: "sub-1", concepto: "Netflix", tipo: .suscripcion, monto: 299, divisa: .MXN, fechaEstimada: Fechas.diaLocal("2027-04-25", calendario: cal)!, detalle: nil),
@@ -44,8 +50,8 @@ struct AvisosTests {
             FilaPorPagar(id: "venc-1", concepto: "Seguro", tipo: .vencimiento, monto: 1, divisa: .MXN, fechaEstimada: Fechas.diaLocal("2027-05-05", calendario: cal)!, detalle: nil),
         ]
         let p = Avisos.plan(vencimientos: [], evaluacion: ev([]), porPagar: f, now: now, calendario: cal)
-        #expect(p.map(\.id) == ["aviso-pago-sub-1-3", "aviso-pago-sub-1-0"])
-        #expect(p.map(\.titulo) == ["Pago en 3 días", "Pago hoy"])
+        #expect(p.map(\.id) == ["aviso-pago-sub-1-3"])
+        #expect(p.map(\.titulo) == ["Pago en 3 días"])
         #expect(p.allSatisfy { $0.destino == "pagar" })
     }
 
