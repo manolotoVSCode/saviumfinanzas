@@ -2,7 +2,6 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Tooltip as UITooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
@@ -161,9 +160,11 @@ interface DashboardProps {
   currencyCode?: string;
   transactions?: any[]; // Agregamos las transacciones para filtrar
   accounts?: any[]; // Agregamos las cuentas para filtrar
+  /** 'resumen': KPIs y gráfica (Dashboard). 'categorias': donut, tasa de ahorro y top 10 (Informes). */
+  seccion?: 'resumen' | 'categorias';
 }
 
-export const Dashboard = ({ metrics, formatCurrency, currencyCode = 'MXN', transactions = [], accounts = [] }: DashboardProps) => {
+export const Dashboard = ({ metrics, formatCurrency, currencyCode = 'MXN', transactions = [], accounts = [], seccion = 'resumen' }: DashboardProps) => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [selectedCurrency, setSelectedCurrency] = useState<'MXN' | 'USD' | 'EUR'>(currencyCode as 'MXN' | 'USD' | 'EUR');
@@ -565,12 +566,6 @@ const CategoryItem = ({
 
   const filteredMetrics = getFilteredMetrics(selectedCurrency);
 
-  const getBalanceColor = (amount: number) => {
-    if (amount > 0) return 'text-success';
-    if (amount < 0) return 'text-destructive';
-    return 'text-muted-foreground';
-  };
-
   const COLORS = [
     '#3B82F6', // Azul brillante
     '#10B981', // Verde esmeralda
@@ -785,25 +780,130 @@ const CategoryItem = ({
 
 
 
-  return (
-    <div className="space-y-6 animate-fade-in">
-      {/* SELECTOR DE MONEDA */}
-      <div className="flex justify-center">
-        <div className="flex rounded-lg bg-muted p-1">
-          {(['MXN', 'USD', 'EUR'] as const).map((currency) => (
+  const selectorMoneda = (
+    <div className="flex items-center gap-2">
+      <span className="text-xs text-muted-foreground">Flujo en</span>
+      <div className="flex rounded-lg bg-muted p-0.5" role="group" aria-label="Moneda del flujo">
+        {(['MXN', 'USD', 'EUR'] as const).map((currency) => (
             <Button
               key={currency}
               variant={selectedCurrency === currency ? "default" : "ghost"}
               size="sm"
               onClick={() => setSelectedCurrency(currency)}
-              className="px-4 py-2"
+              className="h-7 px-3 text-xs"
             >
               {currency}
             </Button>
           ))}
+      </div>
+    </div>
+  );
+
+  if (seccion === 'categorias') {
+    return (
+      <div className="space-y-6 animate-fade-in">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-1">
+            <Button variant="ghost" size="icon" className="h-7 w-7" aria-label="Mes anterior" onClick={() => {
+              if (selectedMonth === 0) { setSelectedMonth(11); setSelectedMonthYear(selectedMonthYear - 1); } else setSelectedMonth(selectedMonth - 1);
+            }}>
+              <ChevronLeft className="h-4 w-4" />
+            </Button>
+            <span className="font-semibold text-sm min-w-[120px] text-center">
+              {['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'][selectedMonth]} {selectedMonthYear}
+            </span>
+            <Button variant="ghost" size="icon" className="h-7 w-7" aria-label="Mes siguiente" onClick={() => {
+              if (selectedMonth === 11) { setSelectedMonth(0); setSelectedMonthYear(selectedMonthYear + 1); } else setSelectedMonth(selectedMonth + 1);
+            }}>
+              <ChevronRight className="h-4 w-4" />
+            </Button>
+          </div>
+          {selectorMoneda}
         </div>
+
+      {/* DONUT CHART + SAVINGS RATE */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <DashboardDonutChart
+          pieDataGastosMes={pieDataGastosMesAnterior}
+          pieDataIngresosMes={pieDataIngresosMesAnterior}
+          selectedCurrency={selectedCurrency}
+          selectedMonth={selectedMonth}
+          selectedMonthYear={selectedMonthYear}
+          formatCurrency={formatCurrencyConsistent}
+        />
+        <DashboardSavingsRate
+          tendenciaMensual={filteredMetrics.tendenciaMensual}
+          selectedCurrency={selectedCurrency}
+          formatCurrency={formatCurrencyConsistent}
+        />
       </div>
 
+
+      {/* 2. TOP 10 CATEGORÍAS - ÚLTIMOS 12 MESES */}
+      <Card id="top10-categorias" className="scroll-mt-20">
+        <CardHeader>
+          <div className="flex flex-col gap-4">
+            <CardTitle className="text-center">Top 10 Categorías de Gastos</CardTitle>
+            {/* Selector visual de meses */}
+            <div className="flex flex-wrap justify-center items-center gap-2">
+              <Button
+                variant={selectedCategoryMonth === null ? "default" : "outline"}
+                size="sm"
+                onClick={() => setSelectedCategoryMonth(null)}
+                className="text-xs"
+              >
+                Todos (12 meses)
+              </Button>
+              {top10Data.months.map((month, index) => (
+                <Button
+                  key={`${month.year}-${month.month}`}
+                  variant={selectedCategoryMonth === index ? "default" : "outline"}
+                  size="sm"
+                  onClick={() => setSelectedCategoryMonth(index)}
+                  className="text-xs px-2"
+                >
+                  {month.label}
+                </Button>
+              ))}
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent>
+          {top10Data.categories.length === 0 ? (
+            <div className="text-center text-muted-foreground py-8">
+              No hay gastos en el período seleccionado
+            </div>
+          ) : (
+            <div className="space-y-2">
+              {top10Data.categories.map((category, index) => (
+                <CategoryItem
+                  key={category.name}
+                  category={category}
+                  isOpen={openCollapsibles[`cat-${category.name}`]}
+                  onToggle={() => toggleCollapsible(`cat-${category.name}`)}
+                  selectedCurrency={selectedCurrency}
+                  selectedCategoryMonth={selectedCategoryMonth}
+                  months={top10Data.months}
+                  formatCurrencyConsistent={formatCurrencyConsistent}
+                  navigate={navigate}
+                />
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6 animate-fade-in">
+      <div className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-lg font-semibold">Ingresos y gastos</h2>
+          {selectorMoneda}
+        </div>
       {/* KPI CARDS WITH SELECTORS */}
       <DashboardKPIs
         selectedMonth={selectedMonth}
@@ -818,13 +918,15 @@ const CategoryItem = ({
         formatCurrency={formatCurrencyConsistent}
       />
 
+      </div>
+
       {/* 1. GRÁFICA DE INGRESOS VS GASTOS - ÚLTIMOS 12 MESES CON MEDIAS */}
         <Card>
           <CardHeader>
             <CardTitle className="text-center">Ingresos vs Gastos - Últimos 12 Meses<br className="sm:hidden" /><strong className="block sm:inline"> {selectedCurrency}</strong></CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="h-80">
+            <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
                 <ComposedChart 
                   data={filteredMetrics.tendenciaMensual}
@@ -911,438 +1013,6 @@ const CategoryItem = ({
           </CardContent>
         </Card>
 
-      {/* DONUT CHART + SAVINGS RATE */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <DashboardDonutChart
-          pieDataGastosMes={pieDataGastosMesAnterior}
-          pieDataIngresosMes={pieDataIngresosMesAnterior}
-          selectedCurrency={selectedCurrency}
-          selectedMonth={selectedMonth}
-          selectedMonthYear={selectedMonthYear}
-          formatCurrency={formatCurrencyConsistent}
-        />
-        <DashboardSavingsRate
-          tendenciaMensual={filteredMetrics.tendenciaMensual}
-          selectedCurrency={selectedCurrency}
-          formatCurrency={formatCurrencyConsistent}
-        />
-      </div>
-
-      {/* 2. TOP 10 CATEGORÍAS - ÚLTIMOS 12 MESES */}
-      <Card id="top10-categorias" className="scroll-mt-20">
-        <CardHeader>
-          <div className="flex flex-col gap-4">
-            <CardTitle className="text-center">Top 10 Categorías de Gastos</CardTitle>
-            {/* Selector visual de meses */}
-            <div className="flex flex-wrap justify-center items-center gap-2">
-              <Button
-                variant={selectedCategoryMonth === null ? "default" : "outline"}
-                size="sm"
-                onClick={() => setSelectedCategoryMonth(null)}
-                className="text-xs"
-              >
-                Todos (12 meses)
-              </Button>
-              {top10Data.months.map((month, index) => (
-                <Button
-                  key={`${month.year}-${month.month}`}
-                  variant={selectedCategoryMonth === index ? "default" : "outline"}
-                  size="sm"
-                  onClick={() => setSelectedCategoryMonth(index)}
-                  className="text-xs px-2"
-                >
-                  {month.label}
-                </Button>
-              ))}
-            </div>
-          </div>
-        </CardHeader>
-        <CardContent>
-          {top10Data.categories.length === 0 ? (
-            <div className="text-center text-muted-foreground py-8">
-              No hay gastos en el período seleccionado
-            </div>
-          ) : (
-            <div className="space-y-2">
-              {top10Data.categories.map((category, index) => (
-                <CategoryItem
-                  key={category.name}
-                  category={category}
-                  isOpen={openCollapsibles[`cat-${category.name}`]}
-                  onToggle={() => toggleCollapsible(`cat-${category.name}`)}
-                  selectedCurrency={selectedCurrency}
-                  selectedCategoryMonth={selectedCategoryMonth}
-                  months={top10Data.months}
-                  formatCurrencyConsistent={formatCurrencyConsistent}
-                  navigate={navigate}
-                />
-              ))}
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* 4. ACTIVOS */}
-      <Card>
-        <CardHeader>
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
-            <CardTitle className="text-success">
-              ACTIVOS
-            </CardTitle>
-            <span className="text-2xl font-bold text-success">{formatCurrencyTotals(metrics.activos.total, 'MXN')}</span>
-          </div>
-        </CardHeader>
-        <CardContent>
-          <Accordion type="single" collapsible className="w-full">
-            <AccordionItem value="assets-detail" className="border-success/20">
-              <AccordionTrigger className="text-sm text-success hover:text-success/80 hover:no-underline">
-                Ver desglose de activos
-              </AccordionTrigger>
-              <AccordionContent>
-                <div className="space-y-4 pt-2">
-                  {/* Total líquido */}
-                  <div className="p-4 rounded-lg bg-success/5 border border-success/20">
-                    <div className="flex justify-between items-center">
-                      <span className="text-sm text-muted-foreground">Total Líquido (excl. Bienes Raíces y Empresas)</span>
-                      <span className="text-lg font-bold text-success">
-                        {formatCurrencyTotals(metrics.activos.efectivoBancos + metrics.activos.inversiones, 'MXN')}
-                      </span>
-                    </div>
-                  </div>
-                  
-                  {/* Mostrar categorías por moneda con cuentas individuales */}
-                  {Object.entries(metrics.activosPorMoneda).map(([moneda, activos]) => {
-                    const formatNumberOnly = (amount: number) => {
-                      return new Intl.NumberFormat('en-US', {
-                        minimumFractionDigits: 2,
-                        maximumFractionDigits: 2,
-                      }).format(amount);
-                    };
-
-                    const hasAssets = activos.efectivoBancos > 0 || activos.inversiones > 0 || activos.bienRaiz > 0 || activos.empresasPrivadas > 0;
-                    
-                    if (!hasAssets) return null;
-
-                    const cuentasEfectivo = accounts.filter(cuenta => 
-                      ['Efectivo', 'Banco', 'Ahorros', 'Líquido'].includes(cuenta.tipo) && 
-                      cuenta.divisa === moneda && 
-                      cuenta.vendida !== true &&
-                      cuenta.saldoActual > 0
-                    );
-
-                    const cuentasInversion = accounts.filter(cuenta => 
-                      cuenta.tipo === 'Inversiones' && 
-                      cuenta.divisa === moneda && 
-                      cuenta.vendida !== true &&
-                      cuenta.saldoActual > 0
-                    );
-
-                    const cuentasEmpresas = accounts.filter(cuenta => 
-                      cuenta.tipo === 'Empresa Propia' && 
-                      cuenta.divisa === moneda && 
-                      cuenta.vendida !== true &&
-                      cuenta.saldoActual > 0
-                    );
-
-                    const cuentasBienRaiz = accounts.filter(cuenta => 
-                      cuenta.tipo === 'Bien Raíz' && 
-                      cuenta.divisa === moneda && 
-                      cuenta.vendida !== true &&
-                      cuenta.saldoActual > 0
-                    );
-
-                    const totalMoneda = activos.efectivoBancos + activos.inversiones + activos.empresasPrivadas + activos.bienRaiz;
-                    
-                    return (
-                      <div key={moneda} className="space-y-3">
-                        {/* Encabezado de divisa */}
-                        <div className="flex items-center justify-between p-3 rounded-lg bg-muted/50 border">
-                          <div className="flex items-center gap-2">
-                            <span className="text-lg font-bold">{moneda === 'MXN' ? '🇲🇽' : moneda === 'USD' ? '🇺🇸' : '🇪🇺'}</span>
-                            <span className="font-semibold text-foreground">{moneda}</span>
-                          </div>
-                          <span className="text-lg font-bold text-success">{formatNumberOnly(totalMoneda)} {moneda}</span>
-                        </div>
-                        {/* Efectivo/Bancos */}
-                        {activos.efectivoBancos > 0 && (
-                          <Collapsible 
-                            className="rounded-lg bg-success/5 border border-success/20"
-                            open={openCollapsibles[`efectivo-${moneda}`]}
-                            onOpenChange={() => toggleCollapsible(`efectivo-${moneda}`)}
-                          >
-                            <div className="p-4">
-                              <CollapsibleTrigger className="w-full group">
-                                <div className="flex justify-between items-center cursor-pointer">
-                                  <div className="flex items-center gap-2">
-                                    <ChevronDown className="h-4 w-4 text-success transition-transform duration-200 group-data-[state=open]:rotate-180" />
-                                    <span className="text-sm font-semibold text-muted-foreground">Efectivo y Bancos</span>
-                                  </div>
-                                  <span className="font-bold text-success">{formatNumberOnly(activos.efectivoBancos)} {moneda}</span>
-                                </div>
-                              </CollapsibleTrigger>
-                              {cuentasEfectivo.length > 0 && (
-                                <CollapsibleContent className="mt-3">
-                                  <div className="space-y-2 pl-3 border-l-2 border-success/30">
-                                    {cuentasEfectivo.map(cuenta => (
-                                      <div key={cuenta.id} className="flex justify-between items-center text-xs py-1">
-                                        <span className="text-muted-foreground">• {cuenta.nombre}</span>
-                                        <span className="font-medium text-success">{formatNumberOnly(cuenta.saldoActual)} {moneda}</span>
-                                      </div>
-                                    ))}
-                                  </div>
-                                </CollapsibleContent>
-                              )}
-                            </div>
-                          </Collapsible>
-                        )}
-                        
-                        {/* Inversiones */}
-                        {activos.inversiones > 0 && (
-                          <Collapsible 
-                            className="rounded-lg bg-primary/5 border border-primary/20"
-                            open={openCollapsibles[`inversiones-${moneda}`]}
-                            onOpenChange={() => toggleCollapsible(`inversiones-${moneda}`)}
-                          >
-                            <div className="p-4">
-                              <CollapsibleTrigger className="w-full group">
-                                <div className="flex justify-between items-center cursor-pointer">
-                                  <div className="flex items-center gap-2">
-                                    <ChevronDown className="h-4 w-4 text-primary transition-transform duration-200 group-data-[state=open]:rotate-180" />
-                                    <span className="text-sm font-semibold text-muted-foreground">Inversiones</span>
-                                  </div>
-                                  <span className="font-bold text-primary">{formatNumberOnly(activos.inversiones)} {moneda}</span>
-                                </div>
-                              </CollapsibleTrigger>
-                              {cuentasInversion.length > 0 && (
-                                <CollapsibleContent className="mt-3">
-                                  <div className="space-y-2 pl-3 border-l-2 border-primary/30">
-                                    {cuentasInversion.map(cuenta => (
-                                      <div key={cuenta.id} className="flex justify-between items-center text-xs py-1">
-                                        <span className="text-muted-foreground">• {cuenta.nombre}</span>
-                                        <span className="font-medium text-primary">{formatNumberOnly(cuenta.saldoActual)} {moneda}</span>
-                                      </div>
-                                    ))}
-                                  </div>
-                                </CollapsibleContent>
-                              )}
-                            </div>
-                          </Collapsible>
-                        )}
-
-                        {/* Empresas Privadas */}
-                        {activos.empresasPrivadas > 0 && (
-                          <Collapsible 
-                            className="rounded-lg bg-accent/5 border border-accent/20"
-                            open={openCollapsibles[`empresas-${moneda}`]}
-                            onOpenChange={() => toggleCollapsible(`empresas-${moneda}`)}
-                          >
-                            <div className="p-4">
-                              <CollapsibleTrigger className="w-full group">
-                                <div className="flex justify-between items-center cursor-pointer">
-                                  <div className="flex items-center gap-2">
-                                    <ChevronDown className="h-4 w-4 text-primary transition-transform duration-200 group-data-[state=open]:rotate-180" />
-                                    <span className="text-sm font-semibold text-muted-foreground">Empresas Privadas</span>
-                                  </div>
-                                  <span className="font-bold text-primary">{formatNumberOnly(activos.empresasPrivadas)} {moneda}</span>
-                                </div>
-                              </CollapsibleTrigger>
-                              {cuentasEmpresas.length > 0 && (
-                                <CollapsibleContent className="mt-3">
-                                  <div className="space-y-2 pl-3 border-l-2 border-accent/30">
-                                    {cuentasEmpresas.map(cuenta => (
-                                      <div key={cuenta.id} className="flex justify-between items-center text-xs py-1">
-                                        <span className="text-muted-foreground">• {cuenta.nombre}</span>
-                                        <span className="font-medium text-primary">{formatNumberOnly(cuenta.saldoActual)} {moneda}</span>
-                                      </div>
-                                    ))}
-                                  </div>
-                                </CollapsibleContent>
-                              )}
-                            </div>
-                          </Collapsible>
-                        )}
-                        
-                        {/* Bienes Raíces */}
-                        {activos.bienRaiz > 0 && (
-                          <Collapsible 
-                            className="rounded-lg bg-warning/5 border border-warning/20"
-                            open={openCollapsibles[`bienraiz-${moneda}`]}
-                            onOpenChange={() => toggleCollapsible(`bienraiz-${moneda}`)}
-                          >
-                            <div className="p-4">
-                              <CollapsibleTrigger className="w-full group">
-                                <div className="flex justify-between items-center cursor-pointer">
-                                  <div className="flex items-center gap-2">
-                                    <ChevronDown className="h-4 w-4 text-warning transition-transform duration-200 group-data-[state=open]:rotate-180" />
-                                    <span className="text-sm font-semibold text-muted-foreground">Bienes Raíces</span>
-                                  </div>
-                                  <span className="font-bold text-warning">{formatNumberOnly(activos.bienRaiz)} {moneda}</span>
-                                </div>
-                              </CollapsibleTrigger>
-                              {cuentasBienRaiz.length > 0 && (
-                                <CollapsibleContent className="mt-3">
-                                  <div className="space-y-2 pl-3 border-l-2 border-warning/30">
-                                    {cuentasBienRaiz.map(cuenta => (
-                                      <div key={cuenta.id} className="flex justify-between items-center text-xs py-1">
-                                        <span className="text-muted-foreground">• {cuenta.nombre}</span>
-                                        <span className="font-medium text-warning">{formatNumberOnly(cuenta.saldoActual)} {moneda}</span>
-                                      </div>
-                                    ))}
-                                  </div>
-                                </CollapsibleContent>
-                              )}
-                            </div>
-                          </Collapsible>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              </AccordionContent>
-            </AccordionItem>
-          </Accordion>
-        </CardContent>
-      </Card>
-
-      {/* 5. PASIVOS */}
-      <Card>
-        <CardHeader>
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
-            <CardTitle className="text-destructive">
-              PASIVOS
-            </CardTitle>
-            <span className="text-2xl font-bold text-destructive">{formatCurrencyTotals(metrics.pasivos.total, 'MXN')}</span>
-          </div>
-        </CardHeader>
-        <CardContent>
-          <Accordion type="single" collapsible className="w-full">
-            <AccordionItem value="liabilities-detail" className="border-destructive/20">
-              <AccordionTrigger className="text-sm text-destructive hover:text-destructive/80 hover:no-underline">
-                Ver desglose de pasivos
-              </AccordionTrigger>
-              <AccordionContent>
-                <div className="space-y-4 pt-2">
-                  {/* Patrimonio neto */}
-                  <div className="p-4 rounded-lg bg-primary/5 border border-primary/20">
-                    <div className="flex justify-between items-center">
-                      <span className="text-sm font-semibold text-muted-foreground">Patrimonio Neto</span>
-                      <span className={`text-lg font-bold ${getBalanceColor(metrics.activos.total - metrics.pasivos.total)}`}>
-                        {formatCurrencyTotals(metrics.activos.total - metrics.pasivos.total, 'MXN')}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Mostrar pasivos por moneda */}
-                  {Object.entries(metrics.pasivosPorMoneda).map(([moneda, pasivos]) => {
-                    const formatNumberOnly = (amount: number) => {
-                      return new Intl.NumberFormat('en-US', {
-                        minimumFractionDigits: 2,
-                        maximumFractionDigits: 2,
-                      }).format(Math.abs(amount));
-                    };
-
-                    const hasLiabilities = pasivos.tarjetasCredito > 0 || pasivos.hipoteca > 0;
-                    
-                    if (!hasLiabilities) return null;
-
-                    const cuentasTarjetas = accounts.filter(cuenta => 
-                      cuenta.tipo === 'Tarjeta de Crédito' && 
-                      cuenta.divisa === moneda && 
-                      cuenta.saldoActual < 0
-                    );
-
-                    const cuentasHipoteca = accounts.filter(cuenta => 
-                      cuenta.tipo === 'Hipoteca' && 
-                      cuenta.divisa === moneda && 
-                      cuenta.saldoActual < 0
-                    );
-
-                    const totalPasivosMoneda = pasivos.tarjetasCredito + pasivos.hipoteca;
-                    
-                    return (
-                      <div key={moneda} className="space-y-3">
-                        {/* Encabezado de divisa */}
-                        <div className="flex items-center justify-between p-3 rounded-lg bg-muted/50 border">
-                          <div className="flex items-center gap-2">
-                            <span className="text-lg font-bold">{moneda === 'MXN' ? '🇲🇽' : moneda === 'USD' ? '🇺🇸' : '🇪🇺'}</span>
-                            <span className="font-semibold text-foreground">{moneda}</span>
-                          </div>
-                          <span className="text-lg font-bold text-destructive">{formatNumberOnly(totalPasivosMoneda)} {moneda}</span>
-                        </div>
-                        {/* Tarjetas de Crédito */}
-                        {pasivos.tarjetasCredito > 0 && (
-                          <Collapsible 
-                            className="rounded-lg bg-destructive/5 border border-destructive/20"
-                            open={openCollapsibles[`tarjetas-${moneda}`]}
-                            onOpenChange={() => toggleCollapsible(`tarjetas-${moneda}`)}
-                          >
-                            <div className="p-4">
-                              <CollapsibleTrigger className="w-full group">
-                                <div className="flex justify-between items-center cursor-pointer">
-                                  <div className="flex items-center gap-2">
-                                    <ChevronDown className="h-4 w-4 text-destructive transition-transform duration-200 group-data-[state=open]:rotate-180" />
-                                    <span className="text-sm font-semibold text-muted-foreground">Tarjetas de Crédito</span>
-                                  </div>
-                                  <span className="font-bold text-destructive">{formatNumberOnly(pasivos.tarjetasCredito)} {moneda}</span>
-                                </div>
-                              </CollapsibleTrigger>
-                              {cuentasTarjetas.length > 0 && (
-                                <CollapsibleContent className="mt-3">
-                                  <div className="space-y-2 pl-3 border-l-2 border-destructive/30">
-                                    {cuentasTarjetas.map(cuenta => (
-                                      <div key={cuenta.id} className="flex justify-between items-center text-xs py-1">
-                                        <span className="text-muted-foreground">• {cuenta.nombre}</span>
-                                        <span className="font-medium text-destructive">{formatNumberOnly(cuenta.saldoActual)} {moneda}</span>
-                                      </div>
-                                    ))}
-                                  </div>
-                                </CollapsibleContent>
-                              )}
-                            </div>
-                          </Collapsible>
-                        )}
-                        
-                        {/* Hipotecas */}
-                        {pasivos.hipoteca > 0 && (
-                          <Collapsible 
-                            className="rounded-lg bg-warning/5 border border-warning/20"
-                            open={openCollapsibles[`hipoteca-${moneda}`]}
-                            onOpenChange={() => toggleCollapsible(`hipoteca-${moneda}`)}
-                          >
-                            <div className="p-4">
-                              <CollapsibleTrigger className="w-full group">
-                                <div className="flex justify-between items-center cursor-pointer">
-                                  <div className="flex items-center gap-2">
-                                    <ChevronDown className="h-4 w-4 text-warning transition-transform duration-200 group-data-[state=open]:rotate-180" />
-                                    <span className="text-sm font-semibold text-muted-foreground">Hipoteca</span>
-                                  </div>
-                                  <span className="font-bold text-warning">{formatNumberOnly(pasivos.hipoteca)} {moneda}</span>
-                                </div>
-                              </CollapsibleTrigger>
-                              {cuentasHipoteca.length > 0 && (
-                                <CollapsibleContent className="mt-3">
-                                  <div className="space-y-2 pl-3 border-l-2 border-warning/30">
-                                    {cuentasHipoteca.map(cuenta => (
-                                      <div key={cuenta.id} className="flex justify-between items-center text-xs py-1">
-                                        <span className="text-muted-foreground">• {cuenta.nombre}</span>
-                                        <span className="font-medium text-warning">{formatNumberOnly(cuenta.saldoActual)} {moneda}</span>
-                                      </div>
-                                    ))}
-                                  </div>
-                                </CollapsibleContent>
-                              )}
-                            </div>
-                          </Collapsible>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              </AccordionContent>
-            </AccordionItem>
-          </Accordion>
-        </CardContent>
-      </Card>
 
     </div>
   );

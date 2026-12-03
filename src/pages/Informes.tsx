@@ -5,11 +5,17 @@ import { useAppConfig } from '@/hooks/useAppConfig';
 import { MonthlyIncomeComparison } from '@/components/MonthlyIncomeComparison';
 import { MonthlyExpenseComparison } from '@/components/MonthlyExpenseComparison';
 import { NetWorthHistoryReport } from '@/components/NetWorthHistoryReport';
+import { Dashboard as DashboardComponent } from '@/components/Dashboard';
+import { useSearchParams } from 'react-router-dom';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 const Informes = () => {
   const financeData = useFinanceDataSupabase();
-  const { formatCurrency } = useAppConfig();
+  const { formatCurrency, config } = useAppConfig();
+  const [searchParams] = useSearchParams();
+  const TABS = ['categorias', 'comparativo-ingresos', 'comparativo-gastos', 'patrimonio'];
+  const tabPedida = searchParams.get('tab') ?? (searchParams.get('expandCat') ? 'categorias' : null);
+  const tabInicial = tabPedida && TABS.includes(tabPedida) ? tabPedida : 'categorias';
 
   if (financeData.loading) {
     return (
@@ -30,8 +36,11 @@ const Informes = () => {
 
         <PageHeader title="Informes Financieros" subtitle={<>Reportes detallados de tu situación financiera</>} />
 
-        <Tabs defaultValue="comparativo-ingresos" className="w-full">
+        <Tabs defaultValue={tabInicial} className="w-full">
           <TabsList className="flex flex-wrap w-full justify-center gap-2 h-auto p-2 bg-muted rounded-lg">
+            <TabsTrigger value="categorias" className="flex-1 min-w-[160px] text-xs sm:text-sm px-3 py-2">
+              Categorías
+            </TabsTrigger>
             <TabsTrigger value="comparativo-ingresos" className="flex-1 min-w-[160px] text-xs sm:text-sm px-3 py-2">
               Comparativo de Ingresos
             </TabsTrigger>
@@ -42,6 +51,17 @@ const Informes = () => {
               Patrimonio Neto
             </TabsTrigger>
           </TabsList>
+
+          <TabsContent value="categorias" className="space-y-4">
+            <DashboardComponent
+              seccion="categorias"
+              metrics={financeData.dashboardMetrics}
+              formatCurrency={formatCurrency}
+              currencyCode={config.currency}
+              transactions={financeData.transactions}
+              accounts={financeData.accounts}
+            />
+          </TabsContent>
 
           <TabsContent value="comparativo-ingresos" className="space-y-4">
             <MonthlyIncomeComparison

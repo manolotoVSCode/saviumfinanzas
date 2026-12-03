@@ -156,6 +156,17 @@ export const DashboardKPIs = ({
               <ChangeIndicator value={cambioBalanceAnio} />
             </div>
           </div>
+          {filteredMetrics.ingresosAnio > 0 && (() => {
+            const tasa = ((filteredMetrics.ingresosAnio - filteredMetrics.gastosAnio) / filteredMetrics.ingresosAnio) * 100;
+            return (
+              <p className="mt-3 text-center text-xs text-muted-foreground">
+                Tasa de ahorro del año:{' '}
+                <span className={`font-semibold ${tasa >= 20 ? 'text-success' : tasa >= 0 ? 'text-warning' : 'text-destructive'}`}>
+                  {tasa.toFixed(1)}%
+                </span>
+              </p>
+            );
+          })()}
         </CardContent>
       </Card>
     </div>

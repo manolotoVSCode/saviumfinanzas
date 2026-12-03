@@ -163,10 +163,11 @@ const TransaccionesCategoria = () => {
 
   const goToDashboard = () => {
     const params = new URLSearchParams();
+    params.set('tab', 'categorias');
     if (categoria) params.set('expandCat', categoria);
     params.set('divisa', divisa);
     if (mesIndex) params.set('mes', mesIndex);
-    navigate(`/dashboard?${params.toString()}`);
+    navigate(`/informes?${params.toString()}`);
   };
 
   const goToCategoria = () => {
@@ -198,7 +199,7 @@ const TransaccionesCategoria = () => {
             {/* Breadcrumb */}
             <div className="flex items-center gap-1 text-xs text-muted-foreground mb-1">
               <button onClick={() => goToDashboard()} className="hover:text-foreground transition-colors">
-                Dashboard
+                Categorías
               </button>
               <span>/</span>
               {subcategoria ? (
@@ -348,7 +349,7 @@ const TransaccionesCategoria = () => {
             className="gap-2"
           >
             <ArrowLeft className="h-4 w-4" />
-            {subcategoria ? `Volver a ${categoria}` : 'Volver al Dashboard'}
+            {subcategoria ? `Volver a ${categoria}` : 'Volver a Categorías'}
           </Button>
         </div>
 

@@ -3,6 +3,7 @@ import { useFinanceDataSupabase } from '@/hooks/useFinanceDataSupabase';
 import { useExchangeRates } from '@/hooks/useExchangeRates';
 import { useMobileCurrency } from '@/contexts/MobileCurrencyContext';
 import { computeDashboardMetrics } from '@/lib/finance/dashboardMetrics';
+import { separarPatrimonio } from '@/lib/finance/patrimonio';
 import { Card, CardContent } from '@/components/ui/card';
 import { Cargando, Importe, Seccion } from '@/components/movil/ui';
 import { AlertasResumen } from '@/components/movil/AlertasResumen';
@@ -50,17 +51,28 @@ const ResumenMovil = () => {
   if (loading) return <Cargando texto="Cargando resumen..." />;
 
   const { activos, pasivos } = metrics;
+  const sep = separarPatrimonio(metrics);
 
   return (
     <div className="space-y-6">
       {/* 0. Alertas activas (solo si hay) */}
       <AlertasResumen />
 
-      {/* 1. Patrimonio neto */}
+      {/* 1. Patrimonio: disponible arriba; inmuebles (con su hipoteca) y empresas aparte */}
       <div className="pt-2">
-        <p className="text-sm text-muted-foreground mb-1">Patrimonio neto</p>
-        <Importe amount={metrics.patrimonioNeto} currency={currency} principal className={cn(metrics.patrimonioNeto < 0 && 'text-destructive')} />
+        <p className="text-sm text-muted-foreground mb-1">Patrimonio disponible</p>
+        <Importe amount={sep.disponible} currency={currency} principal className={cn(sep.disponible < 0 && 'text-destructive')} />
+        <p className="text-xs text-muted-foreground mt-1">Efectivo, bancos e inversiones menos tarjetas</p>
       </div>
+      <Card>
+        <CardContent className="p-4">
+          <Linea etiqueta="Inmuebles netos" amount={sep.inmueblesNetos} currency={currency} negativo={sep.inmueblesNetos < 0} />
+          <Linea etiqueta="Empresas" amount={sep.empresas} currency={currency} />
+          <div className="border-t">
+            <Linea etiqueta="Patrimonio total" amount={metrics.patrimonioNeto} currency={currency} destacado negativo={metrics.patrimonioNeto < 0} />
+          </div>
+        </CardContent>
+      </Card>
 
       {/* 2. Activos y pasivos */}
       <div className="space-y-3">
@@ -71,7 +83,7 @@ const ResumenMovil = () => {
               <Linea etiqueta="Efectivo y bancos" amount={activos.efectivoBancos} currency={currency} />
               <Linea etiqueta="Inversiones" amount={activos.inversiones} currency={currency} />
               <Linea etiqueta="Empresas" amount={activos.empresasPrivadas} currency={currency} />
-              <Linea etiqueta="Bien raíz" amount={activos.bienRaiz} currency={currency} />
+              <Linea etiqueta="Bienes raíces" amount={activos.bienRaiz} currency={currency} />
             </div>
           </CardContent>
         </Card>

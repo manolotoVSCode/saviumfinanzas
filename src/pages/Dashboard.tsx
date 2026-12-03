@@ -6,6 +6,7 @@ import { useFinanceDataSupabase } from '@/hooks/useFinanceDataSupabase';
 import { useAppConfig } from '@/hooks/useAppConfig';
 import { PendingsWidget } from '@/components/dashboard/PendingsWidget';
 import { PagosGrandesWidget } from '@/components/dashboard/PagosGrandesWidget';
+import { PatrimonioResumen } from '@/components/dashboard/PatrimonioResumen';
 
 const Dashboard = () => {
   const financeData = useFinanceDataSupabase();
@@ -33,6 +34,12 @@ const Dashboard = () => {
         />
         <PagosGrandesWidget />
         <PendingsWidget />
+        <PatrimonioResumen
+          metrics={financeData.dashboardMetrics}
+          accounts={financeData.accounts}
+          transactions={financeData.transactions}
+          currency={config.currency}
+        />
         <DashboardComponent 
           metrics={financeData.dashboardMetrics} 
           formatCurrency={formatCurrency}
