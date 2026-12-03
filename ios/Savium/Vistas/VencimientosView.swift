@@ -54,7 +54,7 @@ struct VencimientosView: View {
         var grupos: [String: [VencimientosPresentacion.Fila]] = [:]
         for f in filas {
             let d = Fechas.diaLocal(f.fecha, calendario: .current) ?? .now
-            let mes = d.formatted(.dateTime.month(.wide).year().locale(Self.mx)).capitalized(with: Self.mx)
+            let crudo = d.formatted(.dateTime.month(.wide).year().locale(Self.mx)); let mes = crudo.prefix(1).uppercased() + crudo.dropFirst()
             if grupos[mes] == nil { orden.append(mes) }
             grupos[mes, default: []].append(f)
         }
