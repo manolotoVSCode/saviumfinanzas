@@ -9,6 +9,14 @@ interface ChangelogEntry {
 
 const changelog: ChangelogEntry[] = [
   {
+    version: '11.2',
+    date: 'Diciembre 2026',
+    changes: [
+      { icon: <Zap className="h-4 w-4" />, text: 'Pendientes: el total por cobrar convierte cada pendiente a tu divisa antes de sumar; antes sumaba pesos y euros como si fueran la misma moneda. También en el aviso del dashboard', type: 'fix' },
+      { icon: <BarChart3 className="h-4 w-4" />, text: 'Dashboard más limpio: sin centavos en los resúmenes, color solo para variaciones y negativos, sin cajas dentro de tarjetas y gráfica de 12 meses con menos líneas', type: 'improvement' },
+    ],
+  },
+  {
     version: '11.1',
     date: 'Diciembre 2026',
     changes: [
