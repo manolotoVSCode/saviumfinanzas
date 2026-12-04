@@ -23,7 +23,7 @@ export const PendingsWidget = () => {
           <div>
             <p className="text-sm text-muted-foreground">Pendientes por cobrar</p>
             <p className="text-lg font-bold">
-              {formatNumber(totalPendientePorCobrar)} {config.currency}
+              {formatNumber(totalPendientePorCobrar, 0)} {config.currency}
               <span className="ml-2 text-sm font-normal text-muted-foreground">
                 · {activeCount} {activeCount === 1 ? 'registro' : 'registros'}
               </span>

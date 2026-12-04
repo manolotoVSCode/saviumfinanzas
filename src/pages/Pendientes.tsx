@@ -39,10 +39,14 @@ import { parseFechaLocal, toFechaISO } from '@/lib/finance/fechas';
 type Filter = FiltroPendientes;
 
 const Pendientes = () => {
-  const { pendings, loading, addPending, updatePending, deletePending, markAsPaid, totalPendientePorCobrar, overdueCount } = usePendings();
+  const { pendings, loading, addPending, updatePending, deletePending, markAsPaid, totalPendientePorCobrar, overdueCount, activeCount } = usePendings();
   const { accounts, categories, transactions } = useFinanceDataSupabase();
   const { config } = useAppConfig();
   const { soloLectura } = useAuth();
+  const divisasPendientes = useMemo(
+    () => [...new Set(pendings.filter(isPendingActive).map(p => p.divisa))],
+    [pendings],
+  );
 
   const [addOpen, setAddOpen] = useState(false);
   const [editing, setEditing] = useState<Pending | null>(null);
@@ -64,15 +68,20 @@ const Pendientes = () => {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <Card>
             <CardHeader className="pb-2"><CardTitle className="text-sm text-muted-foreground">Total por cobrar</CardTitle></CardHeader>
-            <CardContent><p className="text-2xl font-bold">{formatNumber(totalPendientePorCobrar)} {config.currency}</p></CardContent>
+            <CardContent>
+              <p className="text-2xl font-bold tabular-nums">{formatNumber(totalPendientePorCobrar, 0)} {config.currency}</p>
+              {divisasPendientes.some(d => d !== config.currency) && (
+                <p className="text-xs text-muted-foreground mt-1">Convertido a {config.currency} con tasas de hoy</p>
+              )}
+            </CardContent>
           </Card>
           <Card>
             <CardHeader className="pb-2"><CardTitle className="text-sm text-muted-foreground">Vencidos</CardTitle></CardHeader>
-            <CardContent><p className="text-2xl font-bold text-destructive">{overdueCount}</p></CardContent>
+            <CardContent><p className={cn('text-2xl font-bold tabular-nums', overdueCount > 0 && 'text-destructive')}>{overdueCount}</p></CardContent>
           </Card>
           <Card>
             <CardHeader className="pb-2"><CardTitle className="text-sm text-muted-foreground">Activos</CardTitle></CardHeader>
-            <CardContent><p className="text-2xl font-bold">{pendings.filter(p => p.estado === 'pendiente' || p.estado === 'cobrado_parcial').length}</p></CardContent>
+            <CardContent><p className="text-2xl font-bold tabular-nums">{activeCount}</p></CardContent>
           </Card>
         </div>
 
@@ -122,8 +131,8 @@ const Pendientes = () => {
                                   {p.tipo === 'reembolso_gasto' ? 'Reembolso' : 'Ingreso esperado'}
                                 </Badge>
                               </TableCell>
-                              <TableCell className="text-right font-mono">{formatNumber(p.monto_esperado)} {p.divisa}</TableCell>
-                              <TableCell className="text-right font-mono">
+                              <TableCell className="text-right tabular-nums">{formatNumber(p.monto_esperado)} {p.divisa}</TableCell>
+                              <TableCell className="text-right tabular-nums">
                                 {formatNumber(p.monto_cobrado ?? 0)}
                                 {p.estado === 'cobrado_parcial' && (
                                   <div className="text-xs text-muted-foreground">Resta {formatNumber(restante)}</div>
