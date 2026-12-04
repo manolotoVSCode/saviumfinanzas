@@ -72,21 +72,24 @@ export const DashboardKPIs = ({
     return (
       <span className={`flex items-center gap-0.5 text-xs font-medium ${color}`}>
         {isPositive ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
-        {Math.abs(value).toFixed(1)}%
+        <span className="tabular-nums">{Math.abs(value).toFixed(1)}%</span>
       </span>
     );
   };
 
-  const getBalanceColor = (amount: number) => {
-    if (amount > 0) return 'text-success';
-    if (amount < 0) return 'text-destructive';
-    return 'text-muted-foreground';
-  };
+  // Cifras en color neutro: el color queda para la variación y para un balance negativo.
+  const Cifra = ({ etiqueta, monto, cambio, invertColor = false }: { etiqueta: string; monto: number; cambio: number; invertColor?: boolean }) => (
+    <div className="px-3 first:pl-0 last:pr-0 text-center">
+      <p className="text-xs text-muted-foreground mb-1">{etiqueta}</p>
+      <p className={`text-sm sm:text-base font-semibold tabular-nums ${monto < 0 ? 'text-destructive' : ''}`}>{formatCurrency(monto, selectedCurrency)}</p>
+      <div className="flex justify-center min-h-4"><ChangeIndicator value={cambio} invertColor={invertColor} /></div>
+    </div>
+  );
 
   return (
     <div className="space-y-4">
       {/* Selector de período mensual */}
-      <Card className="border-primary/20">
+      <Card>
         <CardContent className="pt-4 pb-3">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
@@ -102,28 +105,16 @@ export const DashboardKPIs = ({
             </div>
             <span className="text-xs text-muted-foreground">vs mes anterior</span>
           </div>
-          <div className="grid grid-cols-3 gap-3">
-            <div className="text-center p-3 rounded-lg bg-success/5 border border-success/20">
-              <p className="text-xs text-muted-foreground mb-1">Ingresos</p>
-              <p className="text-sm sm:text-base font-bold text-success">{formatCurrency(filteredMetrics.ingresosMes, selectedCurrency)}</p>
-              <ChangeIndicator value={filteredMetrics.cambioIngresosMes} />
-            </div>
-            <div className="text-center p-3 rounded-lg bg-destructive/5 border border-destructive/20">
-              <p className="text-xs text-muted-foreground mb-1">Gastos</p>
-              <p className="text-sm sm:text-base font-bold text-destructive">{formatCurrency(filteredMetrics.gastosMes, selectedCurrency)}</p>
-              <ChangeIndicator value={filteredMetrics.cambioGastosMes} invertColor />
-            </div>
-            <div className={`text-center p-3 rounded-lg border ${filteredMetrics.balanceMes >= 0 ? 'bg-primary/5 border-primary/20' : 'bg-destructive/5 border-destructive/20'}`}>
-              <p className="text-xs text-muted-foreground mb-1">Balance</p>
-              <p className={`text-sm sm:text-base font-bold ${getBalanceColor(filteredMetrics.balanceMes)}`}>{formatCurrency(filteredMetrics.balanceMes, selectedCurrency)}</p>
-              <ChangeIndicator value={cambioBalanceMes} />
-            </div>
+          <div className="grid grid-cols-3 divide-x">
+            <Cifra etiqueta="Ingresos" monto={filteredMetrics.ingresosMes} cambio={filteredMetrics.cambioIngresosMes} />
+            <Cifra etiqueta="Gastos" monto={filteredMetrics.gastosMes} cambio={filteredMetrics.cambioGastosMes} invertColor />
+            <Cifra etiqueta="Balance" monto={filteredMetrics.balanceMes} cambio={cambioBalanceMes} />
           </div>
         </CardContent>
       </Card>
 
       {/* Selector de período anual */}
-      <Card className="border-primary/20">
+      <Card>
         <CardContent className="pt-4 pb-3">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
@@ -139,29 +130,17 @@ export const DashboardKPIs = ({
             </div>
             <span className="text-xs text-muted-foreground">vs {selectedYear - 1}</span>
           </div>
-          <div className="grid grid-cols-3 gap-3">
-            <div className="text-center p-3 rounded-lg bg-success/5 border border-success/20">
-              <p className="text-xs text-muted-foreground mb-1">Ingresos</p>
-              <p className="text-sm sm:text-base font-bold text-success">{formatCurrency(filteredMetrics.ingresosAnio, selectedCurrency)}</p>
-              <ChangeIndicator value={filteredMetrics.cambioIngresosAnio} />
-            </div>
-            <div className="text-center p-3 rounded-lg bg-destructive/5 border border-destructive/20">
-              <p className="text-xs text-muted-foreground mb-1">Gastos</p>
-              <p className="text-sm sm:text-base font-bold text-destructive">{formatCurrency(filteredMetrics.gastosAnio, selectedCurrency)}</p>
-              <ChangeIndicator value={filteredMetrics.cambioGastosAnio} invertColor />
-            </div>
-            <div className={`text-center p-3 rounded-lg border ${filteredMetrics.balanceAnio >= 0 ? 'bg-primary/5 border-primary/20' : 'bg-destructive/5 border-destructive/20'}`}>
-              <p className="text-xs text-muted-foreground mb-1">Balance</p>
-              <p className={`text-sm sm:text-base font-bold ${getBalanceColor(filteredMetrics.balanceAnio)}`}>{formatCurrency(filteredMetrics.balanceAnio, selectedCurrency)}</p>
-              <ChangeIndicator value={cambioBalanceAnio} />
-            </div>
+          <div className="grid grid-cols-3 divide-x">
+            <Cifra etiqueta="Ingresos" monto={filteredMetrics.ingresosAnio} cambio={filteredMetrics.cambioIngresosAnio} />
+            <Cifra etiqueta="Gastos" monto={filteredMetrics.gastosAnio} cambio={filteredMetrics.cambioGastosAnio} invertColor />
+            <Cifra etiqueta="Balance" monto={filteredMetrics.balanceAnio} cambio={cambioBalanceAnio} />
           </div>
           {filteredMetrics.ingresosAnio > 0 && (() => {
             const tasa = ((filteredMetrics.ingresosAnio - filteredMetrics.gastosAnio) / filteredMetrics.ingresosAnio) * 100;
             return (
-              <p className="mt-3 text-center text-xs text-muted-foreground">
+              <p className="mt-3 pt-3 border-t text-center text-xs text-muted-foreground">
                 Tasa de ahorro del año:{' '}
-                <span className={`font-semibold ${tasa >= 20 ? 'text-success' : tasa >= 0 ? 'text-warning' : 'text-destructive'}`}>
+                <span className={`font-semibold tabular-nums ${tasa < 0 ? 'text-destructive' : 'text-foreground'}`}>
                   {tasa.toFixed(1)}%
                 </span>
               </p>

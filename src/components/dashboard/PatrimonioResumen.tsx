@@ -42,8 +42,8 @@ const RUBROS_PASIVO: Rubro<ClavePasivo>[] = [
 const DIVISAS: CurrencyCode[] = ['MXN', 'USD', 'EUR'];
 const TIPOS_DISPONIBLE = new Set(['Efectivo', 'Banco', 'Ahorros', 'Líquido', 'Inversiones', 'Tarjeta de Crédito']);
 
-const fmt = (amount: number, currency: string, decimals = 0) =>
-  `${new Intl.NumberFormat('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals }).format(amount)} ${currency}`;
+const fmt = (amount: number, currency: string) =>
+  `${new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(amount)} ${currency}`;
 
 const pct = (parte: number, total: number) => (total > 0 ? (parte / total) * 100 : 0);
 
@@ -68,7 +68,7 @@ function TarjetaRubros<K extends string>({ titulo, total, currency, rubros, cons
       <CardContent className="pt-5">
         <div className="flex items-baseline justify-between mb-3">
           <h3 className="font-semibold">{titulo}</h3>
-          <span className={`text-lg font-bold tabular-nums ${tono === 'success' ? 'text-success' : 'text-destructive'}`}>{fmt(total, currency)}</span>
+          <span className="text-lg font-semibold tabular-nums">{fmt(total, currency)}</span>
         </div>
 
         {visibles.length === 0 ? (
@@ -116,7 +116,7 @@ function TarjetaRubros<K extends string>({ titulo, total, currency, rubros, cons
                         {lista.map(c => (
                           <li key={c.id} className="flex justify-between gap-2 text-xs py-0.5">
                             <span className="text-muted-foreground truncate">{c.nombre}</span>
-                            <span className="font-medium tabular-nums">{fmt(Math.abs(c.saldoActual), c.divisa, 2)}</span>
+                            <span className="font-medium tabular-nums">{fmt(Math.abs(c.saldoActual), c.divisa)}</span>
                           </li>
                         ))}
                       </ul>
@@ -157,12 +157,12 @@ export const PatrimonioResumen = ({ metrics, accounts, transactions, currency }:
 
   return (
     <section className="space-y-4" aria-label="Patrimonio">
-      <Card className="border-primary/30">
+      <Card>
         <CardContent className="pt-5 pb-4">
           <div className="grid grid-cols-3 sm:grid-cols-[1.6fr_1fr_1fr_1fr] gap-3 sm:gap-4 items-end">
             <div className="col-span-3 sm:col-span-1">
               <p className="text-sm text-muted-foreground">Patrimonio disponible</p>
-              <p className={`text-3xl font-bold tabular-nums ${disponible < 0 ? 'text-destructive' : ''}`}>
+              <p className={`text-3xl font-semibold tabular-nums ${disponible < 0 ? 'text-destructive' : ''}`}>
                 {fmt(disponible, currency)}
               </p>
               {cambio && Math.round(cambio.valor) !== 0 && (
@@ -173,21 +173,17 @@ export const PatrimonioResumen = ({ metrics, accounts, transactions, currency }:
               )}
               <p className="text-xs text-muted-foreground mt-0.5">Efectivo, bancos e inversiones menos tarjetas</p>
             </div>
-            <div className="rounded-lg bg-muted/50 border p-3 min-w-0">
-              <p className="text-xs text-muted-foreground">Inmuebles netos</p>
-              <p className="text-base sm:text-lg font-bold tabular-nums truncate">{fmt(inmueblesNetos, currency)}</p>
-              <p className="text-[11px] text-muted-foreground truncate">Valor menos hipoteca</p>
-            </div>
-            <div className="rounded-lg bg-muted/50 border p-3 min-w-0">
-              <p className="text-xs text-muted-foreground">Empresas</p>
-              <p className="text-base sm:text-lg font-bold tabular-nums truncate">{fmt(empresas, currency)}</p>
-              <p className="text-[11px] text-muted-foreground truncate">Participaciones</p>
-            </div>
-            <div className="rounded-lg border border-primary/30 p-3 min-w-0">
-              <p className="text-xs text-muted-foreground">Patrimonio total</p>
-              <p className={`text-base sm:text-lg font-bold tabular-nums truncate ${patrimonioNeto < 0 ? 'text-destructive' : ''}`}>{fmt(patrimonioNeto, currency)}</p>
-              <p className="text-[11px] text-muted-foreground truncate">Suma de los tres</p>
-            </div>
+            {[
+              { etiqueta: 'Inmuebles netos', monto: inmueblesNetos, nota: 'Valor menos hipoteca' },
+              { etiqueta: 'Empresas', monto: empresas, nota: 'Participaciones' },
+              { etiqueta: 'Patrimonio total', monto: patrimonioNeto, nota: 'Suma de los tres' },
+            ].map(({ etiqueta, monto, nota }) => (
+              <div key={etiqueta} className="min-w-0 sm:border-l sm:pl-4">
+                <p className="text-xs text-muted-foreground">{etiqueta}</p>
+                <p className={`text-base sm:text-lg font-semibold tabular-nums truncate ${monto < 0 ? 'text-destructive' : ''}`}>{fmt(monto, currency)}</p>
+                <p className="text-[11px] text-muted-foreground truncate">{nota}</p>
+              </div>
+            ))}
           </div>
           <div className="flex items-center justify-between mt-3 text-xs text-muted-foreground">
             <span>Consolidado en {currency} con tasas de hoy</span>

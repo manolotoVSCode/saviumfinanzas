@@ -765,9 +765,9 @@ const CategoryItem = ({
     return `${new Intl.NumberFormat('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2}).format(amount)} ${currency}`;
   };
 
-  // Función para formatear totales (también con 2 decimales)
+  // Resúmenes sin centavos: en cifras de miles no aportan y ensucian la lectura.
   const formatCurrencyTotals = (amount: number, currency: string) => {
-    return `${new Intl.NumberFormat('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2}).format(amount)} ${currency}`;
+    return `${new Intl.NumberFormat('en-US', {minimumFractionDigits: 0, maximumFractionDigits: 0}).format(amount)} ${currency}`;
   };
 
   // Calcular cambios en balance
@@ -843,7 +843,7 @@ const CategoryItem = ({
       <Card id="top10-categorias" className="scroll-mt-20">
         <CardHeader>
           <div className="flex flex-col gap-4">
-            <CardTitle className="text-center">Top 10 Categorías de Gastos</CardTitle>
+            <CardTitle className="text-base font-semibold">Las 10 categorías con más gasto</CardTitle>
             {/* Selector visual de meses */}
             <div className="flex flex-wrap justify-center items-center gap-2">
               <Button
@@ -915,7 +915,7 @@ const CategoryItem = ({
         availableYears={availableYears}
         filteredMetrics={filteredMetrics}
         selectedCurrency={selectedCurrency}
-        formatCurrency={formatCurrencyConsistent}
+        formatCurrency={formatCurrencyTotals}
       />
 
       </div>
@@ -923,7 +923,7 @@ const CategoryItem = ({
       {/* 1. GRÁFICA DE INGRESOS VS GASTOS - ÚLTIMOS 12 MESES CON MEDIAS */}
         <Card>
           <CardHeader>
-            <CardTitle className="text-center">Ingresos vs Gastos - Últimos 12 Meses<br className="sm:hidden" /><strong className="block sm:inline"> {selectedCurrency}</strong></CardTitle>
+            <CardTitle className="text-base font-semibold">Ingresos y gastos de los últimos 12 meses <span className="font-normal text-muted-foreground">en {selectedCurrency}</span></CardTitle>
           </CardHeader>
           <CardContent>
             <div className="h-64">
@@ -932,7 +932,7 @@ const CategoryItem = ({
                   data={filteredMetrics.tendenciaMensual}
                   margin={{ top: 20, right: 30, left: 0, bottom: 5 }}
                 >
-                  <CartesianGrid strokeDasharray="3 3" className="opacity-30" />
+                  <CartesianGrid vertical={false} strokeDasharray="3 3" className="opacity-30" />
                   <XAxis 
                     dataKey="mes" 
                     tick={{ fontSize: 12 }}
@@ -945,7 +945,7 @@ const CategoryItem = ({
                   />
                   <Tooltip isAnimationActive={false}
                     formatter={(value: any, name: string) => [
-                      formatCurrencyConsistent(Number(value), selectedCurrency), 
+                      formatCurrencyTotals(Number(value), selectedCurrency),
                       name === 'ingresos' ? 'Ingreso' : name === 'gastos' ? 'Gasto' : 'Balance'
                     ]}
                     labelStyle={{ color: 'hsl(var(--foreground))' }}
@@ -957,13 +957,15 @@ const CategoryItem = ({
                   />
                   <Bar 
                     dataKey="ingresos" 
-                    fill="hsl(var(--success))" 
+                    fill="hsl(var(--success))"
+                    fillOpacity={0.75}
                     radius={[2, 2, 0, 0]}
                     name="ingresos"
                   />
                   <Bar 
                     dataKey="gastos" 
-                    fill="hsl(var(--destructive))" 
+                    fill="hsl(var(--destructive))"
+                    fillOpacity={0.55}
                     radius={[2, 2, 0, 0]}
                     name="gastos"
                   />
@@ -971,43 +973,33 @@ const CategoryItem = ({
                     type="monotone" 
                     dataKey="balance" 
                     stroke="hsl(var(--grafica))" 
-                    strokeWidth={3}
-                    dot={{ fill: 'hsl(var(--grafica))', strokeWidth: 2, r: 4 }}
+                    strokeWidth={2}
+                    dot={{ fill: 'hsl(var(--grafica))', strokeWidth: 0, r: 3 }}
                     name="Balance"
                   />
-                  <ReferenceLine 
-                    y={filteredMetrics.avgIngresos} 
-                    stroke="hsl(var(--success))" 
-                    strokeDasharray="5 5" 
-                    strokeWidth={2}
-                  />
-                  <ReferenceLine 
-                    y={filteredMetrics.avgGastos} 
-                    stroke="hsl(var(--destructive))" 
-                    strokeDasharray="5 5" 
-                    strokeWidth={2}
-                  />
-                  <ReferenceLine 
-                    y={filteredMetrics.avgBalance} 
-                    stroke="hsl(var(--grafica))" 
-                    strokeDasharray="5 5" 
-                    strokeWidth={2}
+                  {/* Solo la línea de cero y la media del balance; las medias de ingreso y gasto van en la leyenda. */}
+                  <ReferenceLine y={0} stroke="hsl(var(--border))" />
+                  <ReferenceLine
+                    y={filteredMetrics.avgBalance}
+                    stroke="hsl(var(--grafica))"
+                    strokeDasharray="4 4"
+                    strokeOpacity={0.6}
                   />
                 </ComposedChart>
               </ResponsiveContainer>
             </div>
-            <div className="flex flex-wrap justify-center gap-4 sm:gap-6 mt-4 text-sm">
+            <div className="flex flex-wrap justify-center gap-4 sm:gap-6 mt-4 text-sm tabular-nums">
               <div className="flex items-center gap-2">
-                <div className="w-4 h-4 rounded" style={{ backgroundColor: 'hsl(var(--success))' }}></div>
-                <span>Ingreso <span className="text-muted-foreground">(Ø {formatCurrencyTotals(filteredMetrics.avgIngresos, selectedCurrency)})</span></span>
+                <div className="w-3 h-3 rounded-sm" style={{ backgroundColor: 'hsl(var(--success))', opacity: 0.75 }}></div>
+                <span>Ingreso <span className="text-muted-foreground">(media {formatCurrencyTotals(filteredMetrics.avgIngresos, selectedCurrency)})</span></span>
               </div>
               <div className="flex items-center gap-2">
-                <div className="w-4 h-4 rounded" style={{ backgroundColor: 'hsl(var(--destructive))' }}></div>
-                <span>Gasto <span className="text-muted-foreground">(Ø {formatCurrencyTotals(filteredMetrics.avgGastos, selectedCurrency)})</span></span>
+                <div className="w-3 h-3 rounded-sm" style={{ backgroundColor: 'hsl(var(--destructive))', opacity: 0.55 }}></div>
+                <span>Gasto <span className="text-muted-foreground">(media {formatCurrencyTotals(filteredMetrics.avgGastos, selectedCurrency)})</span></span>
               </div>
               <div className="flex items-center gap-2">
-                <div className="w-4 h-4 rounded" style={{ backgroundColor: 'hsl(var(--grafica))' }}></div>
-                <span>Balance <span className="text-muted-foreground">(Ø {formatCurrencyTotals(filteredMetrics.avgBalance, selectedCurrency)})</span></span>
+                <div className="w-3 h-0.5 rounded-sm" style={{ backgroundColor: 'hsl(var(--grafica))' }}></div>
+                <span>Balance <span className="text-muted-foreground">(media {formatCurrencyTotals(filteredMetrics.avgBalance, selectedCurrency)}, en punteado)</span></span>
               </div>
             </div>
           </CardContent>

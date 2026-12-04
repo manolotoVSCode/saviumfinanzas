@@ -37,7 +37,7 @@ export const PagosGrandesWidget = () => {
             <div>
               <p className="font-semibold">Pagos grandes por realizar</p>
               <p className="text-xs text-muted-foreground">
-                Provisiones de {formatNumber(UMBRAL_PAGO_GRANDE_MXN)} MXN o más, sea cual sea su fecha
+                Provisiones de {formatNumber(UMBRAL_PAGO_GRANDE_MXN, 0)} MXN o más, sea cual sea su fecha
               </p>
             </div>
           </div>
@@ -58,7 +58,7 @@ export const PagosGrandesWidget = () => {
                   </p>
                 </div>
                 <p className="font-semibold tabular-nums whitespace-nowrap">
-                  {formatNumber(p.monto)} {p.divisa}
+                  {formatNumber(p.monto, 0)} {p.divisa}
                 </p>
               </li>
             );
