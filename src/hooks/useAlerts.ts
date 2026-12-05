@@ -105,10 +105,12 @@ export const useAlerts = () => {
   // Vencimientos: los avisos son solo del titular; sus pagos dejan de salir como anuales detectados para todos.
   const { vencimientos: lista, decisiones, lecturas } = useVencimientos();
   const vencimientos = useMemo(() => {
-    if (lista.length === 0) return null;
+    // Sin los movimientos cargados todo cobro o pago ya pasado parecería sin hacer: el contador
+    // del menú se encendía en rojo un instante al abrir la app.
+    if (lista.length === 0 || financeLoading) return null;
     const now = new Date();
     return { lista, evaluacion: evaluarVencimientos({ vencimientos: lista, decisiones, lecturas, transacciones: transactions, hasta: now, now }) };
-  }, [lista, decisiones, lecturas, transactions]);
+  }, [lista, decisiones, lecturas, transactions, financeLoading]);
   const avisarVencimientos = esAdmin(user?.id);
 
   const allAlerts = useMemo(
