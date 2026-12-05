@@ -70,6 +70,22 @@ struct MovimientosTests {
         #expect(b.tipoCategoria == "Retiro" && b.cambios(cuentas: cuentas, calendario: cal)?.gasto == 500)
     }
 
+    @Test("apuntar una aportación va en ingreso y un retiro en gasto; «apuntar otro» conserva el tipo")
+    func crearAportacionYRetiro() throws {
+        let cuentas = [Cuenta(id: "mx", nombre: "Banco", tipo: "Banco", divisa: "MXN", vendida: false, saldoInicial: 0, saldoActual: 0)]
+        var f = FormularioMovimiento(fecha: .now, cuentaId: "mx")
+        f.importeTexto = "1000"; f.subcategoriaId = "s"
+        f.tipo = .aportacion
+        #expect(f.tipoCategoria == "Aportación" && !f.esGasto)
+        let a = try #require(f.construir(cuentas: cuentas, userId: "u", calendario: cal))
+        #expect(a.ingreso == 1000 && a.gasto == 0)
+        f.tipo = .retiro
+        #expect(f.tipoCategoria == "Retiro" && f.esGasto)
+        let r = try #require(f.construir(cuentas: cuentas, userId: "u", calendario: cal))
+        #expect(r.gasto == 1000 && r.ingreso == 0)
+        #expect(f.siguiente().tipo == .retiro)
+    }
+
     @Test("Review Focus 2: un reintento envía el mismo id, así la BD rechaza el duplicado")
     func mismoIdEnReintentos() throws {
         let cuentas = [Cuenta(id: "c1", nombre: "Efectivo", tipo: "Efectivo", divisa: "MXN", vendida: false, saldoInicial: 0, saldoActual: 0)]

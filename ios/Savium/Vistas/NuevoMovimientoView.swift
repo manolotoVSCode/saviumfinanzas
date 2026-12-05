@@ -30,13 +30,18 @@ struct NuevoMovimientoView: View {
                       ?? FormularioMovimiento(fecha: .now, cuentaId: UserDefaults.standard.string(forKey: "savium.ultimaCuenta")))
     }
 
-    /// Las no vendidas, más la del movimiento que se edita aunque esté vendida.
-    private var cuentas: [Cuenta] { datos.cuentas.filter { !$0.vendida || $0.id == form.cuentaId } }
+    /// Por uso en los últimos 90 días; sin vendidas ni archivadas, salvo la del movimiento que se edita.
+    private var cuentas: [Cuenta] { Cuenta.paraApuntar(datos.cuentas, movimientos: datos.recientes, conservando: form.cuentaId) }
     private var cuenta: Cuenta? { form.cuentaId.flatMap(datos.cuenta) }
     private var tipoCategoria: String { form.tipoCategoria }
     private var titulo: String {
         if form.editando { return "Editar movimiento" }
-        return form.esGasto ? "Nuevo gasto" : "Nuevo ingreso"
+        switch form.tipo {
+        case .gasto: return "Nuevo gasto"
+        case .ingreso: return "Nuevo ingreso"
+        case .aportacion: return "Nueva aportación"
+        case .retiro: return "Nuevo retiro"
+        }
     }
 
     var body: some View {
@@ -46,9 +51,12 @@ struct NuevoMovimientoView: View {
                     if let fijo = form.tipoFijo {
                         LabeledContent("Tipo", value: form.esReembolso ? "Reembolso" : fijo)
                     } else {
-                        Picker("Tipo", selection: $form.esGasto) { Text("Gasto").tag(true); Text("Ingreso").tag(false) }
+                        // Los cuatro tipos de la web; aportación va en ingreso y retiro en gasto.
+                        Picker("Tipo", selection: $form.tipo) {
+                            ForEach(TipoMovimiento.allCases) { Text($0.etiqueta).tag($0) }
+                        }
                             .pickerStyle(.segmented)
-                            .onChange(of: form.esGasto) {
+                            .onChange(of: form.tipo) {
                                 if let id = form.subcategoriaId, datos.categoria(id)?.tipo != tipoCategoria { form.subcategoriaId = nil }
                             }
                     }
@@ -185,7 +193,7 @@ struct NuevoMovimientoView: View {
 
     /// Las 5 subcategorías más usadas en los últimos 90 días, del tipo que toca.
     private var categoriasFrecuentes: [Categoria] {
-        let ids = Set(datos.categorias.filter { $0.tipo == tipoCategoria }.map(\.id))
+        let ids = Set(Categoria.paraApuntar(datos.categorias, tipo: tipoCategoria).map(\.id))
         return Movimientos.frecuentes(datos.recientes.filter { ids.contains($0.subcategoriaId) }, limite: 5).compactMap(datos.categoria)
     }
 
@@ -264,7 +272,7 @@ struct SelectorCategoria: View {
     @State private var texto = ""
 
     var body: some View {
-        let todas = datos.categorias.filter { $0.tipo == tipo }
+        let todas = Categoria.paraApuntar(datos.categorias, tipo: tipo, conservando: seleccion)
         let ids = Set(todas.map(\.id))
         let filtradas = texto.isEmpty ? todas : todas.filter { "\($0.categoria) \($0.subcategoria)".localizedStandardContains(texto) }
         let frecuentes = Movimientos.frecuentes(datos.recientes.filter { ids.contains($0.subcategoriaId) }, limite: 5)

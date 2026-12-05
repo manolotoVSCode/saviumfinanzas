@@ -11,13 +11,16 @@ public struct Cuenta: Codable, Sendable, Identifiable, Hashable {
     public let saldoActual: Double
     /// Aportaciones − retiros (capital_neto de la vista saldos_cuentas); 0 si no viene (cachés viejas).
     public let capitalNeto: Double
+    /// Archivada en la web: no se ofrece al apuntar.
+    public let archivada: Bool
     enum CodingKeys: String, CodingKey {
-        case id, nombre, tipo, divisa, vendida
+        case id, nombre, tipo, divisa, vendida, archivada
         case saldoInicial = "saldo_inicial", saldoActual = "saldo_actual", capitalNeto = "capital_neto"
     }
-    public init(id: String, nombre: String, tipo: String, divisa: String, vendida: Bool, saldoInicial: Double, saldoActual: Double, capitalNeto: Double = 0) {
+    public init(id: String, nombre: String, tipo: String, divisa: String, vendida: Bool, saldoInicial: Double, saldoActual: Double, capitalNeto: Double = 0, archivada: Bool = false) {
         self.id = id; self.nombre = nombre; self.tipo = tipo; self.divisa = divisa
         self.vendida = vendida; self.saldoInicial = saldoInicial; self.saldoActual = saldoActual; self.capitalNeto = capitalNeto
+        self.archivada = archivada
     }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -29,6 +32,20 @@ public struct Cuenta: Codable, Sendable, Identifiable, Hashable {
         saldoInicial = try c.decode(Double.self, forKey: .saldoInicial)
         saldoActual = try c.decode(Double.self, forKey: .saldoActual)
         capitalNeto = try c.decodeIfPresent(Double.self, forKey: .capitalNeto) ?? 0
+        archivada = try c.decodeIfPresent(Bool.self, forKey: .archivada) ?? false
+    }
+
+    /// Las que se ofrecen al apuntar, de la más usada a la menos usada (a igual uso, por nombre), como la web 11.4.
+    /// Sin vendidas ni archivadas, salvo la que ya tiene el movimiento.
+    public static func paraApuntar(_ todas: [Cuenta], movimientos: [Transaccion], conservando actual: String? = nil) -> [Cuenta] {
+        var usos: [String: Int] = [:]
+        for m in movimientos { usos[m.cuentaId, default: 0] += 1 }
+        return todas.filter { (!$0.vendida && !$0.archivada) || $0.id == actual }
+            .sorted {
+                let (a, b) = (usos[$0.id] ?? 0, usos[$1.id] ?? 0)
+                if a != b { return a > b }
+                return $0.nombre.compare($1.nombre, options: [.caseInsensitive, .diacriticInsensitive], locale: Locale(identifier: "es")) == .orderedAscending
+            }
     }
 }
 
@@ -39,13 +56,30 @@ public struct Categoria: Codable, Sendable, Identifiable, Hashable {
     /// 'Gastos', 'Ingreso'… Puede venir null en la BD.
     public let tipo: String?
     public let frecuenciaSeguimiento: String?
+    /// Archivada en la web (11.5): no se ofrece al apuntar, pero el historial y los informes la conservan.
+    public let archivada: Bool
     enum CodingKeys: String, CodingKey {
-        case id, categoria, subcategoria, tipo
+        case id, categoria, subcategoria, tipo, archivada
         case frecuenciaSeguimiento = "frecuencia_seguimiento"
     }
-    public init(id: String, categoria: String, subcategoria: String, tipo: String?, frecuenciaSeguimiento: String? = nil) {
+    public init(id: String, categoria: String, subcategoria: String, tipo: String?, frecuenciaSeguimiento: String? = nil, archivada: Bool = false) {
         self.id = id; self.categoria = categoria; self.subcategoria = subcategoria
-        self.tipo = tipo; self.frecuenciaSeguimiento = frecuenciaSeguimiento
+        self.tipo = tipo; self.frecuenciaSeguimiento = frecuenciaSeguimiento; self.archivada = archivada
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(String.self, forKey: .id)
+        categoria = try c.decode(String.self, forKey: .categoria)
+        subcategoria = try c.decode(String.self, forKey: .subcategoria)
+        tipo = try c.decodeIfPresent(String.self, forKey: .tipo)
+        frecuenciaSeguimiento = try c.decodeIfPresent(String.self, forKey: .frecuenciaSeguimiento)
+        // Cachés guardadas antes de la 2.2 no la traen.
+        archivada = try c.decodeIfPresent(Bool.self, forKey: .archivada) ?? false
+    }
+
+    /// Lo que se ofrece al apuntar: del tipo pedido y sin archivar, salvo la que ya tiene el movimiento.
+    public static func paraApuntar(_ todas: [Categoria], tipo: String, conservando actual: String? = nil) -> [Categoria] {
+        todas.filter { $0.tipo == tipo && (!$0.archivada || $0.id == actual) }
     }
 }
 

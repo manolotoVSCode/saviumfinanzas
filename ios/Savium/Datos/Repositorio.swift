@@ -18,7 +18,7 @@ struct Repositorio: Sendable {
     private static let columnasMovimiento = "id, fecha, comentario, ingreso, gasto, divisa, cuenta_id, subcategoria_id"
 
     func cuentas() async throws -> [Cuenta] {
-        try await db.from("saldos_cuentas").select("id, nombre, tipo, divisa, vendida, saldo_inicial, saldo_actual, capital_neto").execute().value
+        try await db.from("saldos_cuentas").select("id, nombre, tipo, divisa, vendida, saldo_inicial, saldo_actual, capital_neto, archivada").execute().value
     }
     /// Ids de las cuentas que tienen al menos un movimiento (una consulta de una fila por cuenta).
     func cuentasConMovimientos(_ ids: [String]) async throws -> Set<String> {
@@ -39,7 +39,7 @@ struct Repositorio: Sendable {
         try await db.from("patrimonio_por_divisa").select("divisa, clase, rubro, importe").execute().value
     }
     func categorias() async throws -> [Categoria] {
-        try await db.from("categorias").select("id, categoria, subcategoria, tipo, frecuencia_seguimiento").execute().value
+        try await db.from("categorias").select("id, categoria, subcategoria, tipo, frecuencia_seguimiento, archivada").execute().value
     }
     func perfil() async throws -> Perfil? {
         let filas: [Perfil] = try await db.from("profiles").select("divisa_preferida, nombre").limit(1).execute().value

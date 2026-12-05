@@ -26,6 +26,28 @@ struct ModelosTests {
         #expect(PorPagar.subcategoriasRelevantes(cats).isEmpty)
     }
 
+    @Test("categorías archivadas: no se ofrecen al apuntar salvo la del movimiento; sin la columna, no archivada")
+    func categoriasArchivadas() throws {
+        let json = #"[{"id":"a","categoria":"Casa","subcategoria":"Luz","tipo":"Gastos","archivada":false},{"id":"b","categoria":"Casa","subcategoria":"Gas viejo","tipo":"Gastos","archivada":true},{"id":"c","categoria":"Ahorro","subcategoria":"Fondo","tipo":"Aportación"}]"#
+        let cats = try JSONDecoder().decode([Categoria].self, from: Data(json.utf8))
+        #expect(cats.map(\.archivada) == [false, true, false])
+        #expect(Categoria.paraApuntar(cats, tipo: "Gastos").map(\.id) == ["a"])
+        #expect(Categoria.paraApuntar(cats, tipo: "Gastos", conservando: "b").map(\.id) == ["a", "b"])
+        #expect(Categoria.paraApuntar(cats, tipo: "Aportación").map(\.id) == ["c"])
+    }
+
+    @Test("cuentas al apuntar: por uso y luego por nombre; sin vendidas ni archivadas salvo la elegida")
+    func cuentasParaApuntar() {
+        func c(_ id: String, _ nombre: String, vendida: Bool = false, archivada: Bool = false) -> Cuenta {
+            Cuenta(id: id, nombre: nombre, tipo: "Banco", divisa: "MXN", vendida: vendida, saldoInicial: 0, saldoActual: 0, archivada: archivada)
+        }
+        let todas = [c("a", "Ahorro"), c("b", "Banco"), c("e", "Efectivo"), c("v", "Casa", vendida: true), c("x", "Vieja", archivada: true)]
+        let movs = [Transaccion(id: "1", fecha: "2026-12-01", cuentaId: "e"), Transaccion(id: "2", fecha: "2026-12-02", cuentaId: "e"),
+                    Transaccion(id: "3", fecha: "2026-12-03", cuentaId: "b")]
+        #expect(Cuenta.paraApuntar(todas, movimientos: movs).map(\.id) == ["e", "b", "a"])
+        #expect(Cuenta.paraApuntar(todas, movimientos: movs, conservando: "x").map(\.id) == ["e", "b", "a", "x"])
+    }
+
     @Test("codifica la transacción nueva con las columnas de la tabla")
     func codifica() throws {
         let n = NuevaTransaccion(id: "t1", cuentaId: "a", fecha: "2026-10-06", comentario: "Café", ingreso: 0, gasto: 45, subcategoriaId: "s", divisa: "MXN", userId: "u")

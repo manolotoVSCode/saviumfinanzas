@@ -110,16 +110,31 @@ extension Movimientos {
     }
 }
 
+/// Los cuatro tipos de categoría que se pueden apuntar, como en la web. Aportación va en ingreso y retiro en gasto.
+public enum TipoMovimiento: String, CaseIterable, Sendable, Identifiable {
+    case gasto = "Gastos", ingreso = "Ingreso", aportacion = "Aportación", retiro = "Retiro"
+    public var id: String { rawValue }
+    public var etiqueta: String {
+        switch self { case .gasto: "Gasto"; case .ingreso: "Ingreso"; case .aportacion: "Aportación"; case .retiro: "Retiro" }
+    }
+    public var vaEnIngreso: Bool { self == .ingreso || self == .aportacion }
+}
+
 /// Estado de la hoja «Apuntar» y la transacción que produce.
 public struct FormularioMovimiento: Sendable, Equatable {
     /// Id de la transacción: al apuntar, uno nuevo que se repite en todos los reintentos; al editar, el del movimiento.
     public let idEnvio: String
     public private(set) var editando = false
-    /// Al editar un reembolso, una aportación o un retiro: su tipo de categoría no se cambia desde la app.
+    /// Al editar un reembolso: su tipo de categoría no se cambia desde la app.
     public private(set) var tipoFijo: String?
     /// Reembolso: ingreso en una categoría de gasto (como «Es un reembolso» en la web).
     public private(set) var esReembolso = false
-    public var esGasto = true
+    public var tipo: TipoMovimiento = .gasto
+    /// Atajo para gasto/ingreso.
+    public var esGasto: Bool {
+        get { !tipo.vaEnIngreso }
+        set { tipo = newValue ? .gasto : .ingreso }
+    }
     public var importeTexto = ""
     public var cuentaId: String?
     public var subcategoriaId: String?
@@ -138,25 +153,23 @@ public struct FormularioMovimiento: Sendable, Equatable {
         subcategoriaId = t.subcategoriaId
         comentario = t.comentario
         importeTexto = String(format: "%.2f", t.ingreso > 0 ? t.ingreso : t.gasto)
-        switch tipoCategoria {
-        case "Ingreso": esGasto = false
-        case "Gastos": esGasto = true; if t.ingreso > 0 { esReembolso = true; tipoFijo = "Gastos" }
-        case "Aportación": esGasto = false; tipoFijo = "Aportación"
-        case "Retiro": esGasto = true; tipoFijo = "Retiro"
-        default: esGasto = t.gasto > 0
+        switch tipoCategoria.flatMap(TipoMovimiento.init(rawValue:)) {
+        case .gasto?: tipo = .gasto; if t.ingreso > 0 { esReembolso = true; tipoFijo = "Gastos" }
+        case let x?: tipo = x
+        case nil: tipo = t.gasto > 0 ? .gasto : .ingreso
         }
     }
 
     /// «Guardar y apuntar otro»: uno nuevo con la misma cuenta, fecha y tipo; importe, categoría y comentario en blanco.
     public func siguiente() -> FormularioMovimiento {
         var f = FormularioMovimiento(fecha: fecha, cuentaId: cuentaId)
-        f.esGasto = esGasto
+        f.tipo = tipo
         return f
     }
 
     /// Tipo de las categorías que se ofrecen.
-    public var tipoCategoria: String { tipoFijo ?? (esGasto ? "Gastos" : "Ingreso") }
-    private var vaEnIngreso: Bool { esReembolso || !esGasto }
+    public var tipoCategoria: String { tipoFijo ?? tipo.rawValue }
+    private var vaEnIngreso: Bool { esReembolso || tipo.vaEnIngreso }
 
     public var importe: Double? { Formato.parsearImporte(importeTexto).flatMap { $0 > 0 ? $0 : nil } }
     public var esValido: Bool { importe != nil && cuentaId != nil && subcategoriaId != nil }
