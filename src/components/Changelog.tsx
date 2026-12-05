@@ -1,5 +1,5 @@
 import { Badge } from '@/components/ui/badge';
-import { Moon, Sparkles, Shield, BarChart3, Upload, Wallet, Tag, Globe, Users, Bug, Zap, HeartHandshake, Database, Bell } from 'lucide-react';
+import { Moon, Sparkles, Shield, BarChart3, Upload, Wallet, Tag, Globe, Users, Bug, Zap, HeartHandshake, Database, Bell, Search, Copy } from 'lucide-react';
 
 interface ChangelogEntry {
   version: string;
@@ -8,6 +8,15 @@ interface ChangelogEntry {
 }
 
 const changelog: ChangelogEntry[] = [
+  {
+    version: '11.8',
+    date: 'Diciembre 2026',
+    changes: [
+      { icon: <Search className="h-4 w-4" />, text: 'Movimientos: filtros más simples (buscar, cuenta, periodo y categoría a la vista; el resto en «Más filtros»), etiquetas de los filtros activos, periodos como «Mes anterior» o «Este año», cuentas con buscador y ordenadas por uso sin las archivadas, y resultados por páginas', type: 'improvement' },
+      { icon: <Copy className="h-4 w-4" />, text: 'Duplicar varios movimientos: cada copia puede llevar su propio comentario', type: 'improvement' },
+      { icon: <Bell className="h-4 w-4" />, text: 'Vencimientos: pagos y cobros ya no se marcan a mano; dicen si están pagados, cobrados, pendientes de importar o sin movimiento, teniendo en cuenta el mes de retraso de las importaciones', type: 'improvement' },
+    ],
+  },
   {
     version: '11.7',
     date: 'Diciembre 2026',
