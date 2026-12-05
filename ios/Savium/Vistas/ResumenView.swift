@@ -17,7 +17,15 @@ struct ResumenView: View {
             if datos.hayDatos { lista } else { SinDatos() }
         }
         .navigationTitle("Inicio")
-        .toolbar { ToolbarItem(placement: .topBarTrailing) { BotonAjustes() } }
+        .toolbar {
+            // Documentos junto al engranaje: solo el titular (como la web), nunca la lectora ni el señuelo.
+            if sesion.userId == Config.adminId && !ModoSenuelo.activo && !datos.soloLectura {
+                ToolbarItem(placement: .topBarTrailing) {
+                    NavigationLink { DocumentosView() } label: { Label("Documentos", systemImage: "person.text.rectangle") }
+                }
+            }
+            ToolbarItem(placement: .topBarTrailing) { BotonAjustes() }
+        }
         .refreshable { await datos.cargar(app: app) }
         .alert(fallo ?? "", isPresented: Binding(get: { fallo != nil }, set: { if !$0 { fallo = nil } })) {
             Button("Aceptar", role: .cancel) {}
@@ -133,14 +141,6 @@ struct ResumenView: View {
                                 } icon: { Image(systemName: "calendar") }
                             }
                         }.tint(.primary)
-                    }
-                }
-            }
-            // Documentos de la familia: solo el titular (como la web), nunca la lectora ni el señuelo.
-            if sesion.userId == Config.adminId && !ModoSenuelo.activo && !datos.soloLectura {
-                Section {
-                    NavigationLink { DocumentosView() } label: {
-                        Label("Documentos", systemImage: "person.text.rectangle").foregroundStyle(Color.accentColor)
                     }
                 }
             }

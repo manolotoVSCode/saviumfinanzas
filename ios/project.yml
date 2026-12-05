@@ -27,7 +27,7 @@ targets:
         INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.finance
         MARKETING_VERSION: "2.2"
-        CURRENT_PROJECT_VERSION: "2"
+        CURRENT_PROJECT_VERSION: "3"
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: Savium
         INFOPLIST_KEY_NSCameraUsageDescription: "Savium usa la cámara para escanear tus documentos."
@@ -62,7 +62,7 @@ targets:
         DEVELOPMENT_TEAM: FY5F6RR37J
         CODE_SIGN_STYLE: Automatic
         MARKETING_VERSION: "2.2"
-        CURRENT_PROJECT_VERSION: "2"
+        CURRENT_PROJECT_VERSION: "3"
         SWIFT_VERSION: "6.0"
         SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) WIDGET"
         TARGETED_DEVICE_FAMILY: "1"
