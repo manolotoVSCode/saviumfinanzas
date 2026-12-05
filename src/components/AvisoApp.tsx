@@ -1,50 +1,32 @@
-import { useState } from 'react';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 
 /** Savium Finance en el App Store (no listada: solo se llega con el enlace). */
 export const URL_APP_STORE = 'https://apps.apple.com/app/id6820799492';
 
-const CLAVE = 'savium.avisoApp';
-
-/** iPhone o iPad (el iPad con iPadOS se presenta como Mac, pero con pantalla táctil). */
-const esIOS = () =>
-  /iPhone|iPad|iPod/.test(navigator.userAgent) ||
-  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-
-const yaAvisado = () => {
-  try { return sessionStorage.getItem(CLAVE) === '1'; } catch { return false; }
-};
+/** Solo iPhone (y iPod): en iPad la web sigue disponible, igual que en computadora. */
+const esIPhone = () => /iPhone|iPod/.test(navigator.userAgent);
 
 /**
- * Al entrar desde el navegador de un iPhone o iPad, propone descargar la app nativa una vez por visita.
- * En Android no sale: no hay app.
+ * En el navegador de un iPhone la web no se usa: se muestra solo la invitación a abrir o descargar la app nativa,
+ * sin opción de seguir. En Android no sale: no hay app.
  */
 export function AvisoApp() {
-  const [abierto, setAbierto] = useState(() => esIOS() && !yaAvisado());
-
-  const cerrar = () => {
-    try { sessionStorage.setItem(CLAVE, '1'); } catch { /* sin almacenamiento: volverá a salir */ }
-    setAbierto(false);
-  };
+  if (!esIPhone()) return null;
 
   return (
-    <Dialog open={abierto} onOpenChange={o => { if (!o) cerrar(); }}>
-      <DialogContent className="max-w-[340px] rounded-[1.25rem] text-center">
-        <DialogHeader className="items-center sm:text-center">
-          <img src="/icons/apple-touch-icon.png" alt="" className="h-16 w-16 rounded-[22%] mb-2" />
-          <DialogTitle>Savium para iPhone</DialogTitle>
-          <DialogDescription>
-            La app va mejor en el móvil: Face ID, notificaciones y apuntar un gasto en segundos.
-          </DialogDescription>
-        </DialogHeader>
-        <div className="flex flex-col gap-2 pt-2">
-          <Button asChild onClick={cerrar}>
-            <a href={URL_APP_STORE}>Descargar la app</a>
-          </Button>
-          <Button variant="ghost" onClick={cerrar}>Seguir en la web</Button>
-        </div>
-      </DialogContent>
-    </Dialog>
+    <div role="dialog" aria-modal="true" aria-labelledby="aviso-app-titulo"
+      className="fixed inset-0 z-[200] flex items-center justify-center bg-background p-6">
+      <div className="max-w-[340px] text-center space-y-4">
+        <img src="/icons/apple-touch-icon.png" alt="" className="mx-auto h-16 w-16 rounded-[22%]" />
+        <h1 id="aviso-app-titulo" className="text-lg font-semibold">Savium para iPhone</h1>
+        <p className="text-sm text-muted-foreground">
+          En el iPhone Savium se usa desde la app: Face ID, notificaciones y apuntar un gasto en segundos.
+          La web sigue disponible en la computadora y en el iPad.
+        </p>
+        <Button asChild className="w-full">
+          <a href={URL_APP_STORE}>Abrir en el App Store</a>
+        </Button>
+      </div>
+    </div>
   );
 }
