@@ -88,11 +88,16 @@ const BankStatementImporter = ({ accounts, categories, transactions, onImportTra
     [categories],
   );
 
+  const archivadas = useMemo(() => new Set(categories.filter(c => c.archivada).map(c => c.id)), [categories]);
   const historyIndex = useMemo(() => buildHistoryIndex(transactions, sinAsignarCategory?.id), [transactions, sinAsignarCategory]);
 
   const categorizer = useCallback(
-    (descripcion: string, monto: number) => suggestCategory(descripcion, monto, selectedAccountId, historyIndex, findMatchingRuleDetailed),
-    [selectedAccountId, historyIndex, findMatchingRuleDetailed],
+    (descripcion: string, monto: number) => {
+      const s = suggestCategory(descripcion, monto, selectedAccountId, historyIndex, findMatchingRuleDetailed);
+      // Una categoría archivada no se asigna al importar: la fila queda en Sin asignar para revisarla
+      return s && archivadas.has(s.categoriaId) ? null : s;
+    },
+    [selectedAccountId, historyIndex, findMatchingRuleDetailed, archivadas],
   );
 
   const processFile = async (file: File, hint: DateHint) => {

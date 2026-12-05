@@ -261,7 +261,7 @@ export const useFinanceDataSupabase = () => {
     }
   };
 
-  const updateCategory = async (id: string, category: Partial<Category>) => {
+  const updateCategory = async (id: string, category: Partial<Category>): Promise<boolean> => {
     try {
       const updateData: any = {};
       
@@ -280,6 +280,7 @@ export const useFinanceDataSupabase = () => {
       if (error) throw error;
       
       await invalidate(QK.categorias);
+      return true;
     } catch (error) {
       console.error('Error updating category:', error);
       toast({
@@ -287,6 +288,7 @@ export const useFinanceDataSupabase = () => {
         description: "No se pudo actualizar la categoría",
         variant: "destructive"
       });
+      return false;
     }
   };
 

@@ -16,7 +16,7 @@ interface CategoriesManagerProps {
   categories: Category[];
   transactions: Transaction[];
   onAddCategory: (category: Omit<Category, 'id'>) => void;
-  onUpdateCategory: (id: string, updates: Partial<Category>) => void;
+  onUpdateCategory: (id: string, updates: Partial<Category>) => void | Promise<boolean>;
   onDeleteCategory: (id: string) => void;
 }
 
@@ -85,9 +85,10 @@ export const CategoriesManager = ({
 
   const archivadas = categories.filter(c => c.archivada).length;
 
-  const alternarArchivo = (category: Category) => {
+  const alternarArchivo = async (category: Category) => {
     const archivar = !category.archivada;
-    onUpdateCategory(category.id, { archivada: archivar });
+    // Si falla, el propio guardado ya avisa del error
+    if ((await onUpdateCategory(category.id, { archivada: archivar })) === false) return;
     toast.success(archivar
       ? 'Categoría archivada: ya no se ofrece al crear movimientos; el historial la conserva'
       : 'Categoría recuperada');

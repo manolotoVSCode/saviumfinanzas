@@ -143,8 +143,12 @@ export const TransactionsManager = ({
   });
   const [masFiltros, setMasFiltros] = useState(false);
   const [porPagina, setPorPagina] = useState<number>(() => {
-    const n = Number(localStorage.getItem('transactions_por_pagina'));
-    return Number.isFinite(n) && n >= 0 && localStorage.getItem('transactions_por_pagina') !== null ? n : 50;
+    try {
+      const n = Number(localStorage.getItem('transactions_por_pagina') ?? 50);
+      return [0, 25, 50, 100, 250].includes(n) ? n : 50;
+    } catch {
+      return 50;
+    }
   });
   const [pagina, setPagina] = useState(1);
 
@@ -562,12 +566,13 @@ export const TransactionsManager = ({
     setSelectedTransactions(newSelected);
   };
 
+  // «Seleccionar todas» actúa sobre la página visible: nunca toca filas que no se ven
   const handleSelectAll = (checked: boolean) => {
-    if (checked) {
-      setSelectedTransactions(new Set(sortedTransactions.map(t => t.id)));
-    } else {
-      setSelectedTransactions(new Set());
-    }
+    setSelectedTransactions(prev => {
+      const next = new Set(prev);
+      for (const t of visibles) { if (checked) next.add(t.id); else next.delete(t.id); }
+      return next;
+    });
   };
 
   const handleBulkDelete = async () => {
@@ -607,11 +612,10 @@ export const TransactionsManager = ({
     setBulkDate('');
   };
 
+  // Lo que se duplica, en el orden de la tabla: la misma lista para los campos, la validación y el guardado
+  const seleccionadasDuplicar = sortedTransactions.filter(t => selectedTransactions.has(t.id));
   const handleBulkDuplicate = async () => {
-    for (const transactionId of selectedTransactions) {
-      const original = transactions.find(t => t.id === transactionId);
-      if (!original) continue;
-
+    for (const original of seleccionadasDuplicar) {
       const newTransaction: Omit<Transaction, 'id' | 'monto'> = {
         cuentaId: original.cuentaId,
         fecha: duplicateChangeDate && duplicateDate ? parseFechaLocal(duplicateDate) : original.fecha,
@@ -640,6 +644,20 @@ export const TransactionsManager = ({
   const cuentaPorId = useMemo(() => new Map(accounts.map(a => [a.id, a])), [accounts]);
   // Paginación: 0 = todas
   useEffect(() => { setPagina(1); }, [filters, sortField, sortDirection, porPagina]);
+  useEffect(() => { setSelectedTransactions(new Set()); }, [filters]);
+  useEffect(() => {
+    const existentes = new Set(transactions.map(t => t.id));
+    setSelectedTransactions(prev => ([...prev].every(id => existentes.has(id)) ? prev : new Set([...prev].filter(id => existentes.has(id)))));
+  }, [transactions]);
+  // Un filtro guardado que apunta a una cuenta o categoría borrada vuelve a «Todas»
+  useEffect(() => {
+    setFilters(prev => {
+      const cuentaRota = accounts.length > 0 && prev.cuentaId !== 'all' && !accounts.some(a => a.id === prev.cuentaId);
+      const categoriaRota = categories.length > 0 && !['all', 'sin-asignar'].includes(prev.categoriaId) && !categories.some(c => c.id === prev.categoriaId);
+      if (!cuentaRota && !categoriaRota) return prev;
+      return { ...prev, ...(cuentaRota ? { cuentaId: 'all', tarjetahabiente: 'all' } : {}), ...(categoriaRota ? { categoriaId: 'all' } : {}) };
+    });
+  }, [accounts, categories]);
   useEffect(() => {
     try { localStorage.setItem('transactions_por_pagina', String(porPagina)); } catch { /* ignore */ }
   }, [porPagina]);
@@ -1484,7 +1502,7 @@ export const TransactionsManager = ({
                 </div>
                 {duplicateChangeComment && (
                   <div className="space-y-3 max-h-[45vh] overflow-y-auto pr-1">
-                    {sortedTransactions.filter(t => selectedTransactions.has(t.id)).map(t => (
+                    {seleccionadasDuplicar.map(t => (
                       <div key={t.id} className="space-y-1">
                         <Label htmlFor={`duplicate-comment-${t.id}`} className="text-xs text-muted-foreground font-normal">
                           {t.fecha.toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric' })} · {cuentaPorId.get(t.cuentaId)?.nombre ?? ''} · {FORMATO_MONTO.format(t.ingreso > 0 ? t.ingreso : t.gasto)} {t.divisa}
@@ -1507,7 +1525,7 @@ export const TransactionsManager = ({
                 </Button>
                 <Button 
                   onClick={handleBulkDuplicate} 
-                  disabled={(duplicateChangeDate && !duplicateDate) || (duplicateChangeComment && [...selectedTransactions].some(id => !duplicateComments[id]?.trim()))}
+                  disabled={(duplicateChangeDate && !duplicateDate) || (duplicateChangeComment && seleccionadasDuplicar.some(t => !duplicateComments[t.id]?.trim()))}
                 >
                   Duplicar Transacciones
                 </Button>
@@ -1557,7 +1575,8 @@ export const TransactionsManager = ({
                         {[{ id: 'all', nombre: 'Todas las cuentas' }, ...cuentasFiltro].map(account => (
                           <CommandItem
                             key={account.id}
-                            value={account.nombre}
+                            value={account.id}
+                            keywords={[account.nombre]}
                             onSelect={() => {
                               setFilters(prev => ({ ...prev, cuentaId: account.id, tarjetahabiente: 'all' }));
                               setAccountFilterOpen(false);
@@ -1856,7 +1875,7 @@ export const TransactionsManager = ({
               <TableRow>
                 {!soloLectura && <TableHead className="w-12">
                   <Checkbox
-                    checked={selectedTransactions.size === sortedTransactions.length && sortedTransactions.length > 0}
+                    checked={visibles.length > 0 && visibles.every(t => selectedTransactions.has(t.id))}
                     onCheckedChange={handleSelectAll}
                     aria-label="Seleccionar todas"
                   />
