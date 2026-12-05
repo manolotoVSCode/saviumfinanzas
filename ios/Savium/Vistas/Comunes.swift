@@ -6,8 +6,10 @@ struct Importe: View {
     let divisa: String
     var estilo: Font = .body
     var color: Color? = nil
+    /// false en cifras resumen: sin centavos, como el Dashboard de la web.
+    var centavos = true
     var body: some View {
-        Text(Formato.importe(valor, divisa)).font(estilo).monospacedDigit()
+        Text(centavos ? Formato.importe(valor, divisa) : Formato.importeRedondo(valor, divisa)).font(estilo).monospacedDigit()
             .foregroundStyle(color ?? (valor < 0 ? .red : .primary))
     }
 }
@@ -33,9 +35,10 @@ struct Linea: View {
     let valor: Double
     let divisa: String
     var destacado = false
+    var centavos = true
     var body: some View {
         FilaImporte {
-            Importe(valor: valor, divisa: divisa, estilo: destacado ? .body.bold() : .body)
+            Importe(valor: valor, divisa: divisa, estilo: destacado ? .body.bold() : .body, centavos: centavos)
         } label: {
             Text(titulo).fontWeight(destacado ? .semibold : .regular)
         }

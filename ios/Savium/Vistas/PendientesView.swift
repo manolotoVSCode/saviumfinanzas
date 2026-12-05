@@ -30,7 +30,7 @@ struct PendientesView: View {
             List {
                 AvisoEstado()
                 Section {
-                    Linea(titulo: "Total por cobrar", valor: r.total, divisa: d, destacado: true)
+                    Linea(titulo: "Total por cobrar", valor: r.total, divisa: d, destacado: true, centavos: false)
                     if r.vencidos > 0 { LabeledContent("Vencidos", value: "\(r.vencidos)").foregroundStyle(.red) }
                 }
                 Section {

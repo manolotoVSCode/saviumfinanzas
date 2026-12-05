@@ -9,6 +9,13 @@ struct FormatoTests {
         #expect(Formato.importe(-0.004, "USD") == "-0.00 USD")
     }
 
+    @Test("cifras resumen sin centavos, redondeadas como Intl en-US de la web")
+    func importeRedondo() {
+        #expect(Formato.importeRedondo(435628.45, "MXN") == "435,628 MXN")
+        #expect(Formato.importeRedondo(-1234.5, "EUR") == "-1,235 EUR")
+        #expect(Formato.importeRedondo(2.5, "USD") == "3 USD")
+    }
+
     @Test("porcentajes y cifras sueltas en el mismo formato que los importes, sin depender del idioma del iPhone")
     func lectura() {
         #expect(Formato.porcentaje(0.256) == "26%")

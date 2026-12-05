@@ -69,7 +69,7 @@ struct ResumenView: View {
             Section {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Patrimonio neto").font(.subheadline).foregroundStyle(.secondary)
-                    Importe(valor: p.neto, divisa: d, estilo: .largeTitle.bold())
+                    Importe(valor: p.neto, divisa: d, estilo: .largeTitle.bold(), centavos: false)
                         .minimumScaleFactor(0.5).lineLimit(1)
                 }
                 .padding(.vertical, 6)
@@ -201,7 +201,7 @@ private struct FilaPagoGrande: View {
         let dias = cal.dateComponents([.day], from: cal.startOfDay(for: .now), to: fecha).day ?? 0
         let color: Color = dias < 0 ? .red : .orange
         FilaImporte {
-            Importe(valor: provision.monto, divisa: provision.divisa)
+            Importe(valor: provision.monto, divisa: provision.divisa, centavos: false)
         } label: {
             Label {
                 VStack(alignment: .leading) {
@@ -257,12 +257,12 @@ private struct FilaCategoriaGasto: View {
         let parte = sobre > 0 ? total / sobre : 0
         DisclosureGroup(isExpanded: $abierta) {
             ForEach(subcategorias, id: \.nombre) { s in
-                FilaImporte { Importe(valor: s.total, divisa: divisa) } label: { Text(s.nombre).foregroundStyle(.secondary) }
+                FilaImporte { Importe(valor: s.total, divisa: divisa, centavos: false) } label: { Text(s.nombre).foregroundStyle(.secondary) }
                     .font(.subheadline)
             }
         } label: {
             VStack(alignment: .leading, spacing: 6) {
-                FilaImporte { Importe(valor: total, divisa: divisa) } label: { Text(nombre) }
+                FilaImporte { Importe(valor: total, divisa: divisa, centavos: false) } label: { Text(nombre) }
                 HStack(spacing: 8) {
                     ProgressView(value: parte).tint(.accentColor)
                     Text(Formato.porcentaje(parte))

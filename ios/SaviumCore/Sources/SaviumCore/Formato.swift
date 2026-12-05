@@ -22,6 +22,11 @@ public enum Formato {
     /// "1,234.56 MXN": siempre con el código de divisa, como la versión móvil web.
     public static func importe(_ v: Double, _ divisa: String) -> String { "\(numero(v)) \(divisa)" }
 
+    /// Cifras resumen (patrimonio, totales): sin centavos, como el Dashboard de la web desde la 11.2 (medios hacia fuera, como Intl).
+    public static func importeRedondo(_ v: Double, _ divisa: String) -> String {
+        "\(v.formatted(.number.precision(.fractionLength(0)).rounded(rule: .toNearestOrAwayFromZero).locale(locale))) \(divisa)"
+    }
+
     /// Cifra que no es un importe (conteos, medias): miles con coma, decimal con punto.
     public static func cifra(_ v: Double, decimales: ClosedRange<Int> = 0...0) -> String {
         v.formatted(.number.precision(.fractionLength(decimales)).locale(locale))

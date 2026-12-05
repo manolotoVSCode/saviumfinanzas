@@ -26,7 +26,7 @@ targets:
         CODE_SIGN_STYLE: Automatic
         INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.finance
-        MARKETING_VERSION: "2.1"
+        MARKETING_VERSION: "2.2"
         CURRENT_PROJECT_VERSION: "1"
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: Savium
@@ -60,7 +60,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.manoloto.savium.widgets
         DEVELOPMENT_TEAM: FY5F6RR37J
         CODE_SIGN_STYLE: Automatic
-        MARKETING_VERSION: "2.1"
+        MARKETING_VERSION: "2.2"
         CURRENT_PROJECT_VERSION: "1"
         SWIFT_VERSION: "6.0"
         SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) WIDGET"
