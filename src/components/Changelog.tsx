@@ -1,5 +1,5 @@
 import { Badge } from '@/components/ui/badge';
-import { Moon, Sparkles, Shield, BarChart3, Upload, Wallet, Tag, Globe, Users, Bug, Zap, HeartHandshake, Database, Bell, Search, Copy } from 'lucide-react';
+import { Moon, Sparkles, Shield, BarChart3, Upload, Wallet, Tag, Globe, Users, Bug, Zap, HeartHandshake, Database, Bell, Search, Copy, Smartphone } from 'lucide-react';
 
 interface ChangelogEntry {
   version: string;
@@ -8,6 +8,16 @@ interface ChangelogEntry {
 }
 
 const changelog: ChangelogEntry[] = [
+  {
+    version: '11.9',
+    date: 'Diciembre 2026',
+    changes: [
+      { icon: <Bell className="h-4 w-4" />, text: 'El contador de vencimientos ya no parpadea en rojo al abrir: espera a que carguen los movimientos', type: 'fix' },
+      { icon: <Smartphone className="h-4 w-4" />, text: 'En el iPhone la web lleva a la app del App Store; en computadora y iPad sigue igual', type: 'improvement' },
+      { icon: <Search className="h-4 w-4" />, text: 'Movimientos: «Seleccionar todas» marca solo la página visible y la selección se vacía al cambiar filtros; duplicar valida exactamente lo que muestra; un filtro guardado de una cuenta o categoría borrada vuelve a «Todas»', type: 'fix' },
+      { icon: <Tag className="h-4 w-4" />, text: 'Importar ya no propone categorías archivadas (la fila queda en Sin asignar) y archivar solo confirma cuando se guardó', type: 'fix' },
+    ],
+  },
   {
     version: '11.8',
     date: 'Diciembre 2026',
