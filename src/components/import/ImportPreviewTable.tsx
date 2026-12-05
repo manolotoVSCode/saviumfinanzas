@@ -60,11 +60,17 @@ const FuenteIcono = ({ row }: { row: ParsedRow }) => {
   );
 };
 
+const esCategoriaSinAsignar = (c: Category) =>
+  c.subcategoria.toUpperCase() === 'SIN ASIGNAR' || c.categoria.toUpperCase() === 'SIN ASIGNAR';
+
 export const ImportPreviewTable = ({
   rows, allRows, categories, isCreditCard, hasTarjetahabiente, sortColumn, sortDirection, onSort,
   onToggleAll, onToggleInclude, onToggleReembolso, onCategoryChange, onCreateRule, pendingMatches, pendingLinks, onTogglePendingLink, duplicados,
 }: Props) => {
   const [openCatRowId, setOpenCatRowId] = useState<string | null>(null);
+
+  // «Sin asignar» no tiene tipo: va en su propio grupo para poder dejar una fila pendiente de revisar
+  const sinAsignar = useMemo(() => categories.find(esCategoriaSinAsignar), [categories]);
 
   // Las archivadas no se ofrecen al importar
   const categoriesByType = useMemo(() => {
@@ -79,7 +85,7 @@ export const ImportPreviewTable = ({
   }, [categories]);
 
   const getGroupedCategoriesForRow = (row: ParsedRow) => {
-    const groups: { tipo: TransactionType; categories: Category[] }[] = [];
+    const groups: { tipo: TransactionType | 'Sin asignar'; categories: Category[] }[] = [];
     if (row.esReembolso) {
       if (categoriesByType.gastoCategories.length > 0) groups.push({ tipo: 'Gastos', categories: [...categoriesByType.gastoCategories] });
       if (categoriesByType.reembolsoCategories.length > 0) groups.push({ tipo: 'Reembolso', categories: [...categoriesByType.reembolsoCategories] });
@@ -90,6 +96,7 @@ export const ImportPreviewTable = ({
       if (categoriesByType.ingresoCategories.length > 0) groups.push({ tipo: 'Ingreso', categories: [...categoriesByType.ingresoCategories] });
       if (categoriesByType.aportacionCategories.length > 0) groups.push({ tipo: 'Aportación', categories: [...categoriesByType.aportacionCategories] });
     }
+    if (sinAsignar) groups.push({ tipo: 'Sin asignar', categories: [sinAsignar] });
     // La categoría seleccionada, primero
     const selectedGroupIdx = groups.findIndex(g => g.categories.some(c => c.id === row.categoriaId));
     if (selectedGroupIdx > 0) {
@@ -152,7 +159,7 @@ export const ImportPreviewTable = ({
         <TableBody>
           {rows.map(row => {
             const category = categories.find(c => c.id === row.categoriaId);
-            const isSinAsignar = !category || category.subcategoria === 'Sin Asignar';
+            const isSinAsignar = !category || esCategoriaSinAsignar(category);
             const isExpense = !esEntrada(row);
             const matches = pendingMatches.get(row.id);
             const linkedId = pendingLinks[row.id];
