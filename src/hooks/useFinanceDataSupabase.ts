@@ -270,6 +270,7 @@ export const useFinanceDataSupabase = () => {
       if (category.tipo) updateData.tipo = category.tipo;
       if (typeof category.seguimiento_pago === 'boolean') updateData.seguimiento_pago = category.seguimiento_pago;
       if (category.frecuencia_seguimiento !== undefined) updateData.frecuencia_seguimiento = category.frecuencia_seguimiento;
+      if (typeof category.archivada === 'boolean') updateData.archivada = category.archivada;
       
       const { error } = await supabase
         .from('categorias')

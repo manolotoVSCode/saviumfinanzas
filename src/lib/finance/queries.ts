@@ -44,7 +44,8 @@ export const mapCategories = (categoriasData: Row[]): Category[] => {
     categoria: categoria.categoria,
     tipo: categoria.tipo as TransactionType,
     seguimiento_pago: Boolean(categoria.seguimiento_pago),
-    frecuencia_seguimiento: (categoria as any).frecuencia_seguimiento as 'mensual' | 'anual' | null
+    frecuencia_seguimiento: (categoria as any).frecuencia_seguimiento as 'mensual' | 'anual' | null,
+    archivada: Boolean((categoria as { archivada?: boolean }).archivada),
   }));
   return mappedCategories;
 };

@@ -9,6 +9,8 @@ export interface Category {
   tipo: TransactionType;
   seguimiento_pago?: boolean;
   frecuencia_seguimiento?: 'mensual' | 'anual' | null;
+  /** Archivada: no se ofrece al asignar categorías, pero el historial la conserva. */
+  archivada?: boolean;
 }
 
 export interface Account {

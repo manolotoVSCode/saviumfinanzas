@@ -248,6 +248,7 @@ export type Database = {
       }
       categorias: {
         Row: {
+          archivada: boolean
           categoria: string
           created_at: string
           frecuencia_seguimiento: string | null
@@ -259,6 +260,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          archivada?: boolean
           categoria: string
           created_at?: string
           frecuencia_seguimiento?: string | null
@@ -270,6 +272,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          archivada?: boolean
           categoria?: string
           created_at?: string
           frecuencia_seguimiento?: string | null
