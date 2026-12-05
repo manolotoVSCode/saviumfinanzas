@@ -298,8 +298,13 @@ struct Repositorio: Sendable {
     // MARK: Panel de las apps (solo el administrador: cada función de la base rechaza a los demás con 42501)
 
     private struct Dias: Encodable { let p_dias: Int }
+    /// v4 trae Android y Google Play; si la base aún no la tiene (PGRST202), la v3.
     func panelShare() async throws -> PanelShare {
-        try await db.rpc("share_panel_v3", params: Dias(p_dias: 30)).execute().value
+        do {
+            return try await db.rpc("share_panel_v4", params: Dias(p_dias: 30)).execute().value
+        } catch let e as PostgrestError where e.code == "PGRST202" {
+            return try await db.rpc("share_panel_v3", params: Dias(p_dias: 30)).execute().value
+        }
     }
 
     private func todas(_ pagina: (Int, Int) async throws -> [Transaccion]) async throws -> [Transaccion] {
