@@ -9,6 +9,13 @@ interface ChangelogEntry {
 
 const changelog: ChangelogEntry[] = [
   {
+    version: '11.10',
+    date: 'Diciembre 2026',
+    changes: [
+      { icon: <Shield className="h-4 w-4" />, text: 'Privacidad: tras unos minutos sin actividad (3 de inicio) dentro de Savium la pantalla se desenfoca para que nadie vea tus cifras; vuelve con un clic dentro de la página. El tiempo se elige en Configuración → Privacidad en pantalla (o «Nunca»)', type: 'feature' },
+    ],
+  },
+  {
     version: '11.9',
     date: 'Diciembre 2026',
     changes: [

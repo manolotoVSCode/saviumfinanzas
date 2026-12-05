@@ -11,6 +11,7 @@ import { ContactosEmergencia } from '@/components/ContactosEmergencia';
 import { TarjetaFamilia } from '@/components/familia/TarjetaFamilia';
 
 import { AparienciaSelector } from '@/components/AparienciaSelector';
+import { VeloPrivacidadSelector } from '@/components/VeloPrivacidadSelector';
 
 import { DataAudit } from '@/components/DataAudit';
 
@@ -24,7 +25,7 @@ import { ChecklistManager } from '@/components/checklist/ChecklistManager';
 import { useAuth } from '@/contexts/AuthContext';
 import { esAdmin } from '@/lib/admin';
 
-import { LogOut, Trash2, Search, Wallet, Tag, Filter, SunMoon, Eye } from 'lucide-react';
+import { LogOut, Trash2, Search, Wallet, Tag, Filter, SunMoon, Eye, EyeOff } from 'lucide-react';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 
 import { useNavigate } from 'react-router-dom';
@@ -43,6 +44,24 @@ const TarjetaApariencia = () => (
       <AparienciaSelector />
       <p className="text-muted-foreground text-sm">
         Automática cambia sola con el modo claro u oscuro de tu Mac o iPhone. Se guarda en este navegador.
+      </p>
+    </CardContent>
+  </Card>
+);
+
+/** Cuánto esperar sin actividad antes de desenfocar la pantalla (VeloPrivacidad). */
+const TarjetaPrivacidad = () => (
+  <Card>
+    <CardHeader>
+      <CardTitle className="flex items-center gap-2">
+        <EyeOff className="h-5 w-5" />
+        Privacidad en pantalla
+      </CardTitle>
+    </CardHeader>
+    <CardContent className="space-y-3">
+      <VeloPrivacidadSelector />
+      <p className="text-muted-foreground text-sm">
+        Si pasa este tiempo sin que uses Savium, la pantalla se desenfoca para que nadie vea tus cifras; vuelve con un clic dentro de la página. Se guarda en este navegador.
       </p>
     </CardContent>
   </Card>
@@ -69,6 +88,7 @@ const ConfiguracionLectora = () => {
           </CardContent>
         </Card>
         <TarjetaApariencia />
+        <TarjetaPrivacidad />
         <Button variant="destructive" onClick={signOut} className="w-full flex items-center gap-2">
           <LogOut className="h-4 w-4" />
           Cerrar Sesión
@@ -127,6 +147,7 @@ const ConfiguracionTitular = () => {
 
         {/* APARIENCIA */}
         <TarjetaApariencia />
+        <TarjetaPrivacidad />
 
         {/* TASAS DE CAMBIO ACTUALES */}
         <ExchangeRates />

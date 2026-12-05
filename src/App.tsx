@@ -10,6 +10,7 @@ import { ColorVentana } from "@/components/ColorVentana";
 import { AvisoApp } from "@/components/AvisoApp";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { Recuperacion } from "@/components/Recuperacion";
+import { VeloPrivacidad } from "@/components/VeloPrivacidad";
 
 import ProtectedRoute from "@/components/ProtectedRoute";
 import Responsive from "@/components/Responsive";
@@ -69,6 +70,7 @@ const App = () => (
         <Toaster />
         <Sonner />
         <AvisoApp />
+        <VeloPrivacidad />
         <Recuperacion>
         <ErrorBoundary>
         <HashRouter>
