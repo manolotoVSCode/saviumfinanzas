@@ -107,6 +107,11 @@ export function TarjetaDocumento({ doc, hoy, seleccionado, modoSeleccion, onSele
       <Checkbox checked={seleccionado} onCheckedChange={v => onSeleccionar(v === true)} aria-label={`Seleccionar ${tituloDocumento(doc)} para compartir`} />
     </span>
   );
+  // En modo selección, un clic en la tarjeta (fuera de botones) la marca o desmarca.
+  const alClic = modoSeleccion ? (e: React.MouseEvent) => {
+    if ((e.target as HTMLElement).closest('button, a, input, [role="checkbox"]')) return;
+    onSeleccionar(!seleccionado);
+  } : undefined;
   const marca = (tam: string) => (
     <div className="relative shrink-0">
       <span className={cn('flex items-center justify-center rounded-xl transition-opacity', tam, icono, (modoSeleccion || seleccionado) ? 'opacity-0' : 'group-hover/tarjeta:opacity-0')}>
@@ -134,8 +139,8 @@ export function TarjetaDocumento({ doc, hoy, seleccionado, modoSeleccion, onSele
   // Solo número (ESTA, CURP, cuentas…): una ficha compacta, sin hueco de foto ni pie de acciones.
   if (info.sinArchivo && doc.archivos.length === 0) {
     return (
-      <article aria-label={tituloDocumento(doc)}
-        className={cn('group/tarjeta relative flex gap-3 overflow-hidden rounded-2xl border bg-card p-3 pl-4 shadow-sm transition-shadow hover:shadow-md', seleccionado && 'ring-2 ring-primary')}>
+      <article onClick={alClic} aria-label={tituloDocumento(doc)}
+        className={cn('group/tarjeta relative flex gap-3', modoSeleccion && 'cursor-pointer', 'overflow-hidden rounded-2xl border bg-card p-3 pl-4 shadow-sm transition-shadow hover:shadow-md', seleccionado && 'ring-2 ring-primary')}>
         <span className={cn('absolute inset-y-0 left-0 w-1', banda)} aria-hidden />
         {marca('h-9 w-9')}
         <div className="min-w-0 flex-1 space-y-1.5">
@@ -172,7 +177,8 @@ export function TarjetaDocumento({ doc, hoy, seleccionado, modoSeleccion, onSele
 
   return (
     <article
-      className={cn('group/tarjeta relative overflow-hidden rounded-2xl border bg-card shadow-sm transition-shadow hover:shadow-md',
+      onClick={alClic}
+      className={cn('group/tarjeta relative', modoSeleccion && 'cursor-pointer', 'overflow-hidden rounded-2xl border bg-card shadow-sm transition-shadow hover:shadow-md',
         seleccionado && 'ring-2 ring-primary')}
       aria-label={tituloDocumento(doc)}
     >

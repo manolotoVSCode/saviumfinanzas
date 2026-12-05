@@ -36,10 +36,29 @@ export function lineasNota(doc: Documento, persona: Persona | undefined, op: Opc
   return lineas;
 }
 
-/** Nota de varios documentos, separados por una línea en blanco. */
+const esSalud = (d: Documento) => categoriaDe(d.tipo) === 'salud';
+const llevaNacimiento = (d: Documento) => ['identidad', 'viaje'].includes(categoriaDe(d.tipo));
+
+/**
+ * Nota de uno o varios documentos. Uno: como `lineasNota`. Varios: agrupados por persona, con su nombre
+ * (y fecha de nacimiento o tipo de sangre si alguno de sus documentos los lleva) una sola vez arriba,
+ * y debajo cada documento con sus números, sin repetir la persona.
+ */
 export function textoNota(docs: Documento[], personas: Persona[], op: OpcionesNota = {}): string {
   const porId = new Map(personas.map(p => [p.id, p]));
-  return docs.map(d => lineasNota(d, porId.get(d.persona_id), op).join('\n')).join('\n\n');
+  if (docs.length === 1) return lineasNota(docs[0], porId.get(docs[0].persona_id), op).join('\n');
+  const orden = new Map(personas.map((p, i) => [p.id, i]));
+  const ids = [...new Set(docs.map(d => d.persona_id))].sort((a, b) => (orden.get(a) ?? 99) - (orden.get(b) ?? 99));
+  return ids.map(id => {
+    const persona = porId.get(id);
+    const suyos = docs.filter(d => d.persona_id === id);
+    const cabecera = [persona?.nombre ?? 'Sin persona'];
+    if (persona?.nacimiento && suyos.some(llevaNacimiento)) cabecera.push(`Fecha de nacimiento: ${fechaCorta(persona.nacimiento)}`);
+    if (persona?.tipo_sangre && suyos.some(esSalud)) cabecera.push(`Tipo de sangre: ${persona.tipo_sangre}`);
+    // Cada documento sin la persona: su nombre ya va en la cabecera del grupo.
+    const cuerpos = suyos.map(d => lineasNota(d, undefined, op).join('\n'));
+    return [cabecera.join('\n'), ...cuerpos].join('\n\n');
+  }).join('\n\n\n');
 }
 
 /** Nombre de archivo sin acentos ni símbolos: «Pasaporte - Ana.pdf». */

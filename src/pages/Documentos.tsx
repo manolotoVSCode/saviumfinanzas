@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Droplet, FileText, Search, Pencil, Plus, Share2, Trash2, UserPlus, X } from 'lucide-react';
+import { Droplet, FileText, ListChecks, Search, Pencil, Plus, Share2, Trash2, UserPlus, X } from 'lucide-react';
 import Layout from '@/components/Layout';
 import { PageHeader } from '@/components/PageHeader';
 import { Button } from '@/components/ui/button';
@@ -73,6 +73,10 @@ const Documentos = () => {
   const [borrado, setBorrado] = useState<Borrado | null>(null);
   /** Persona elegida arriba; null = toda la familia. */
   const [filtro, setFiltro] = useState<string | null>(null);
+  /** Modo «seleccionar varios»: casillas a la vista para compartir juntos. */
+  const [eligiendo, setEligiendo] = useState(false);
+  const modoSeleccion = eligiendo || seleccion.size > 0;
+  const terminarSeleccion = () => { setSeleccion(new Set()); setEligiendo(false); };
 
   const [texto, setTexto] = useState('');
   const [pais, setPais] = useState<string | null>(null);
@@ -91,7 +95,9 @@ const Documentos = () => {
     if (v) s.add(id); else s.delete(id);
     return s;
   });
-  const compartirSeleccion = () => setACompartir(documentos.filter(d => seleccion.has(d.id)));
+  // En el orden de la pantalla: por persona y, dentro, por tipo.
+  const compartirSeleccion = () => setACompartir(porPersona.flatMap(g => g.docs).filter(d => seleccion.has(d.id))
+    .concat(documentos.filter(d => seleccion.has(d.id) && !visibles.includes(d))));
 
   const confirmarBorrado = async () => {
     if (!borrado) return;
@@ -107,6 +113,9 @@ const Documentos = () => {
           title="Documentos"
           subtitle="Identificaciones, viajes, números oficiales y cuentas bancarias de la familia. Un clic copia el número."
           actions={disponible && <>
+            <Button variant={modoSeleccion ? 'secondary' : 'outline'} size="sm" disabled={documentos.length === 0} onClick={() => (modoSeleccion ? terminarSeleccion() : setEligiendo(true))}>
+              <ListChecks className="h-4 w-4 mr-1" />{modoSeleccion ? 'Terminar selección' : 'Seleccionar varios'}
+            </Button>
             <Button variant="outline" size="sm" onClick={() => setPersona({ abierta: true, actual: null })}><UserPlus className="h-4 w-4 mr-1" />Persona</Button>
             <Button size="sm" disabled={personas.length === 0} onClick={() => setEditor({ abierto: true, doc: null })}><Plus className="h-4 w-4 mr-1" />Documento</Button>
           </>}
@@ -173,6 +182,16 @@ const Documentos = () => {
                     </span>
                   )}
                   <div className="ml-auto flex items-center gap-1">
+                    {modoSeleccion && docs.length > 0 && (() => {
+                      const todos = docs.every(d => seleccion.has(d.id));
+                      return (
+                        <Button variant="ghost" size="sm" onClick={() => setSeleccion(prev => {
+                          const s = new Set(prev);
+                          docs.forEach(d => (todos ? s.delete(d.id) : s.add(d.id)));
+                          return s;
+                        })}>{todos ? 'Quitar sus documentos' : `Elegir sus ${docs.length}`}</Button>
+                      );
+                    })()}
                     <Button variant="ghost" size="icon" className="h-8 w-8" aria-label={`Editar a ${p.nombre}`} onClick={() => setPersona({ abierta: true, actual: p })}><Pencil className="h-4 w-4" /></Button>
                     <Button variant="ghost" size="icon" className="h-8 w-8" aria-label={`Borrar a ${p.nombre}`} onClick={() => setBorrado({ clase: 'persona', persona: p, cuantos: docs.length })}><Trash2 className="h-4 w-4" /></Button>
                     <Button variant="outline" size="sm" onClick={() => setEditor({ abierto: true, doc: null, personaId: p.id })}><Plus className="h-4 w-4 mr-1" />Documento</Button>
@@ -198,7 +217,7 @@ const Documentos = () => {
                               doc={d}
                               hoy={hoy}
                               seleccionado={seleccion.has(d.id)}
-                              modoSeleccion={seleccion.size > 0}
+                              modoSeleccion={modoSeleccion}
                               onSeleccionar={v => alternar(d.id, v)}
                               onVer={setVisor}
                               onEditar={() => setEditor({ abierto: true, doc: d })}
@@ -218,11 +237,11 @@ const Documentos = () => {
         )}
       </div>
 
-      {seleccion.size > 0 && (
+      {modoSeleccion && (
         <div className="fixed bottom-6 left-1/2 z-40 -translate-x-1/2 vidrio rounded-full px-4 py-2 flex items-center gap-3 shadow-lg">
-          <span className="text-sm">{seleccion.size} seleccionado{seleccion.size === 1 ? '' : 's'}</span>
-          <Button size="sm" onClick={compartirSeleccion}><Share2 className="h-4 w-4 mr-1" />Compartir juntos</Button>
-          <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Quitar selección" onClick={() => setSeleccion(new Set())}><X className="h-4 w-4" /></Button>
+          <span className="text-sm">{seleccion.size === 0 ? 'Marca los documentos o números a enviar juntos' : `${seleccion.size} seleccionado${seleccion.size === 1 ? '' : 's'}`}</span>
+          <Button size="sm" disabled={seleccion.size === 0} onClick={compartirSeleccion}><Share2 className="h-4 w-4 mr-1" />Compartir juntos</Button>
+          <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Terminar selección" onClick={terminarSeleccion}><X className="h-4 w-4" /></Button>
         </div>
       )}
 

@@ -78,9 +78,22 @@ describe('nota', () => {
     expect(lineasNota(d, persona, { notas: true }).slice(-2)).toEqual(['', 'Guardado en la caja']);
   });
 
+  it('agrupa por persona en el orden de la familia; una cuenta no trae nacimiento', () => {
+    const otra: Persona = { ...persona, id: 'p0', nombre: 'Luis Pérez', nacimiento: '1980-01-02', orden: 0 };
+    const cuenta = doc({ id: 'c', persona_id: 'p0', tipo: 'cuenta_bancaria', nombre: 'Banco', numero: '123', pais: null, emitido: null, vence: null });
+    const texto = textoNota([doc({}), cuenta], [otra, persona]);
+    expect(texto.split('\n\n\n').map(g => g.split('\n')[0])).toEqual(['Luis Pérez', 'Ana Pérez']);
+    expect(texto).not.toContain('2 ene 1980');
+    expect(texto).toContain('Banco\nNúmero de cuenta: 123');
+  });
+
   it('separa varios documentos y nombra el archivo sin acentos', () => {
     const texto = textoNota([doc({}), doc({ id: 'd2', tipo: 'visa', numero: null })], [persona]);
-    expect(texto.split('\n\n')).toHaveLength(2);
+    expect(texto.split('\n\n')).toEqual([
+      'Ana Pérez\nFecha de nacimiento: 1 jun 2015',
+      'Pasaporte\nNúmero de pasaporte: G00000000\nPaís: México\nExpedición: 12 mar 2020\nVencimiento: 11 mar 2030',
+      'Visa\nPaís: México\nExpedición: 12 mar 2020\nVencimiento: 11 mar 2030',
+    ]);
     expect(nombreArchivo([doc({})], [persona])).toBe('Pasaporte - Ana Perez.pdf');
     expect(nombreArchivo([doc({}), doc({ id: 'd2' })], [persona])).toBe('Documentos (2).pdf');
   });

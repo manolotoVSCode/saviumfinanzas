@@ -9,6 +9,13 @@ interface ChangelogEntry {
 
 const changelog: ChangelogEntry[] = [
   {
+    version: '11.12',
+    date: 'Diciembre 2026',
+    changes: [
+      { icon: <Shield className="h-4 w-4" />, text: 'Documentos: «Seleccionar varios» para enviar juntos documentos y números, con un solo texto agrupado por persona y las fotos solo de los que tienen', type: 'feature' },
+    ],
+  },
+  {
     version: '11.11',
     date: 'Diciembre 2026',
     changes: [
