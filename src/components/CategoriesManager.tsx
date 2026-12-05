@@ -233,7 +233,7 @@ export const CategoriesManager = ({
                   <Input
                     id="categoria"
                     value={formData.categoria}
-                    onChange={(e) => setFormData({ ...formData, categoria: e.target.value })}
+                    onChange={(e) => setFormData(prev => ({ ...prev, categoria: e.target.value }))}
                     placeholder="Ej: Alimentación, Transporte"
                     required
                   />
@@ -243,7 +243,7 @@ export const CategoriesManager = ({
                   <Input
                     id="subcategoria"
                     value={formData.subcategoria}
-                    onChange={(e) => setFormData({ ...formData, subcategoria: e.target.value })}
+                    onChange={(e) => setFormData(prev => ({ ...prev, subcategoria: e.target.value }))}
                     placeholder="Ej: Supermercado, Gasolina"
                     required
                   />
@@ -252,7 +252,7 @@ export const CategoriesManager = ({
                   <Label htmlFor="tipo">Tipo</Label>
                   <Select 
                     value={formData.tipo} 
-                    onValueChange={(value) => setFormData({ ...formData, tipo: value as TransactionType })}
+                    onValueChange={(value) => setFormData(prev => ({ ...prev, tipo: value as TransactionType }))}
                   >
                     <SelectTrigger>
                       <SelectValue placeholder="Selecciona un tipo" />

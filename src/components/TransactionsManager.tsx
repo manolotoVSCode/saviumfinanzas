@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useRef } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -31,6 +31,8 @@ interface TransactionsManagerProps {
   /** Lectora: solo consulta, sin alta, edición, selección ni acciones en grupo. */
   soloLectura?: boolean;
 }
+
+const FORMATO_MONTO = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 type SortField = 'fecha' | 'cuenta' | 'categoria' | 'comentario' | 'monto' | 'divisa' | 'tipo';
 type SortDirection = 'asc' | 'desc' | null;
@@ -176,7 +178,8 @@ export const TransactionsManager = ({
 
 
   // Aplicar filtros a las transacciones
-  const filteredTransactions = transactions.filter(transaction => {
+  // Memo: el filtro y el orden no deben repetirse en cada tecla del formulario.
+  const filteredTransactions = useMemo(() => transactions.filter(transaction => {
     if (filters.cuentaId && filters.cuentaId !== 'all' && transaction.cuentaId !== filters.cuentaId) return false;
     
     // Filtro por transacciones de hoy
@@ -261,7 +264,7 @@ export const TransactionsManager = ({
     }
     
     return true;
-  });
+  }), [transactions, filters, categories]);
 
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-US', {
@@ -417,7 +420,8 @@ export const TransactionsManager = ({
   };
 
   // Ordenar transacciones filtradas
-  const getSortedTransactions = () => {
+  const sortedTransactions = useMemo(() => {
+    const getAccountName = (cuentaId: string) => accounts.find(acc => acc.id === cuentaId)?.nombre || 'Cuenta desconocida';
     const sorted = [...filteredTransactions];
     
     if (sortDirection && sortField) {
@@ -471,9 +475,7 @@ export const TransactionsManager = ({
     }
     
     return sorted;
-  };
-
-  const sortedTransactions = getSortedTransactions();
+  }, [filteredTransactions, sortField, sortDirection, accounts, categories]);
 
   // Funciones para selección múltiple
   const handleSelectTransaction = (transactionId: string, checked: boolean) => {
@@ -555,6 +557,131 @@ export const TransactionsManager = ({
     setDuplicateChangeDate(false);
     setDuplicateChangeComment(false);
   };
+
+  // Las filas solo se recalculan cuando cambian sus datos, no con cada tecla del formulario
+  // de alta y edición. Los manejadores se leen de un ref para no invalidar el memo.
+  const acciones = useRef({ seleccionar: handleSelectTransaction, editar: handleEdit, crearPendiente: handleCreatePendingFromTx, eliminar: onDeleteTransaction });
+  acciones.current = { seleccionar: handleSelectTransaction, editar: handleEdit, crearPendiente: handleCreatePendingFromTx, eliminar: onDeleteTransaction };
+  const categoriaPorId = useMemo(() => new Map(categories.map(c => [c.id, c])), [categories]);
+  const cuentaPorId = useMemo(() => new Map(accounts.map(a => [a.id, a])), [accounts]);
+  const filasTabla = useMemo(() => sortedTransactions.map((transaction) => (
+                <TableRow key={transaction.id}>
+                  {!soloLectura && <TableCell>
+                    <Checkbox
+                      checked={selectedTransactions.has(transaction.id)}
+                      onCheckedChange={(checked) => acciones.current.seleccionar(transaction.id, checked as boolean)}
+                      aria-label={`Seleccionar transacción ${transaction.comentario}`}
+                    />
+                  </TableCell>}
+                  <TableCell>
+                    <div className="flex items-center space-x-2">
+                      <Calendar className="h-4 w-4 text-muted-foreground" />
+                      <span>{transaction.fecha.toLocaleDateString('es-MX')}</span>
+                    </div>
+                  </TableCell>
+                  <TableCell>{cuentaPorId.get(transaction.cuentaId)?.nombre || 'Cuenta desconocida'}</TableCell>
+                  <TableCell>
+                    <div className="space-y-1">
+                      {(() => {
+                        const category = categoriaPorId.get(transaction.subcategoriaId);
+                        if (category) {
+                          return (
+                             <>
+                               <div className="font-medium">{category.subcategoria}</div>
+                               <div className="text-sm text-muted-foreground">{category.categoria}</div>
+                             </>
+                          );
+                        } else {
+                          return (
+                            <>
+                              <div className="font-medium text-destructive">SIN ASIGNAR</div>
+                              <div className="text-sm text-muted-foreground">Sin clasificar</div>
+                            </>
+                          );
+                        }
+                      })()}
+                    </div>
+                  </TableCell>
+                  <TableCell className="max-w-xs truncate">{transaction.comentario}</TableCell>
+                  <TableCell className={transaction.monto >= 0 ? 'text-green-600' : 'text-red-600'}>
+                    {FORMATO_MONTO.format(Math.abs(transaction.monto))}
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant="outline" className="text-xs">
+                      {transaction.divisa || 'MXN'}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex flex-wrap gap-1">
+                      <Badge variant={getTypeBadgeVariant(transaction.tipo)}>
+                        {transaction.tipo}
+                      </Badge>
+                      {(() => {
+                        const category = categoriaPorId.get(transaction.subcategoriaId);
+                        const isReimbursement = transaction.ingreso > 0 && category?.tipo === 'Gastos';
+                        if (isReimbursement) {
+                          return (
+                            <Badge variant="outline" className="bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-900 dark:text-amber-200 dark:border-amber-700">
+                              Reembolso
+                            </Badge>
+                          );
+                        }
+                        return null;
+                      })()}
+                    </div>
+                  </TableCell>
+                  {!soloLectura && <TableCell>
+                    <div className="flex space-x-2">
+                      <Button 
+                        variant="outline" 
+                        size="sm"
+                        onClick={() => acciones.current.editar(transaction)}
+                      >
+                        <Edit className="h-4 w-4" />
+                      </Button>
+                      {(transaction.gasto > 0 || transaction.ingreso > 0) && (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => acciones.current.crearPendiente(transaction)}
+                          title={pendingByTxId.get(transaction.id) ? 'Pendiente ya creado' : 'Crear pendiente de cobro'}
+                          disabled={!!pendingByTxId.get(transaction.id)}
+                        >
+                          <HandCoins className="h-4 w-4" />
+                        </Button>
+                      )}
+
+                      <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                          <Button 
+                            variant="destructive" 
+                            size="sm"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                          <AlertDialogHeader>
+                            <AlertDialogTitle>¿Eliminar transacción?</AlertDialogTitle>
+                            <AlertDialogDescription>
+                              Esta acción eliminará permanentemente esta transacción. Esta acción no se puede deshacer.
+                            </AlertDialogDescription>
+                          </AlertDialogHeader>
+                          <AlertDialogFooter>
+                            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                            <AlertDialogAction 
+                              onClick={() => acciones.current.eliminar(transaction.id)}
+                              className="bg-red-600 hover:bg-red-700"
+                            >
+                              Eliminar
+                            </AlertDialogAction>
+                          </AlertDialogFooter>
+                        </AlertDialogContent>
+                      </AlertDialog>
+                    </div>
+                  </TableCell>}
+                </TableRow>
+  )), [sortedTransactions, selectedTransactions, categoriaPorId, cuentaPorId, pendingByTxId, soloLectura]);
 
   return (
     <div className="space-y-6">
@@ -638,7 +765,7 @@ export const TransactionsManager = ({
                       id="fecha"
                       type="date"
                       value={formData.fecha}
-                      onChange={(e) => setFormData({ ...formData, fecha: e.target.value })}
+                      onChange={(e) => setFormData(prev => ({ ...prev, fecha: e.target.value }))}
                       required
                     />
                   </div>
@@ -687,7 +814,7 @@ export const TransactionsManager = ({
                     onValueChange={(value) => {
                       setCategoryTypeFilter(value);
                       // Limpiar la categoría seleccionada cuando se cambia el filtro
-                      setFormData({ ...formData, subcategoriaId: '' });
+                      setFormData(prev => ({ ...prev, subcategoriaId: '' }));
                     }}
                     disabled={isReimbursement} // Deshabilitar si es reembolso
                   >
@@ -770,7 +897,7 @@ export const TransactionsManager = ({
                   <Textarea
                     id="comentario"
                     value={formData.comentario}
-                    onChange={(e) => setFormData({ ...formData, comentario: e.target.value })}
+                    onChange={(e) => setFormData(prev => ({ ...prev, comentario: e.target.value }))}
                     placeholder="Descripción de la transacción"
                     required
                   />
@@ -797,7 +924,7 @@ export const TransactionsManager = ({
                             step="0.01"
                             min="0"
                             value={formData.ingreso || ''}
-                            onChange={(e) => setFormData({ ...formData, ingreso: parseFloat(e.target.value) || 0 })}
+                            onChange={(e) => setFormData(prev => ({ ...prev, ingreso: parseFloat(e.target.value) || 0 }))}
                             disabled={selectedCategory && !isIngresoType}
                             placeholder={selectedCategory && !isIngresoType ? "Bloqueado para este tipo" : "0.00"}
                           />
@@ -811,7 +938,7 @@ export const TransactionsManager = ({
                             step="0.01"
                             min="0"
                             value={formData.gasto || ''}
-                            onChange={(e) => setFormData({ ...formData, gasto: parseFloat(e.target.value) || 0 })}
+                            onChange={(e) => setFormData(prev => ({ ...prev, gasto: parseFloat(e.target.value) || 0 }))}
                             disabled={isReimbursement || (selectedCategory && !isGastoType)}
                             placeholder={isReimbursement ? "Deshabilitado (es reembolso)" : (selectedCategory && !isGastoType ? "Bloqueado para este tipo" : "0.00")}
                           />
@@ -821,7 +948,7 @@ export const TransactionsManager = ({
                           <Label htmlFor="divisa">Divisa</Label>
                           <Select 
                             value={formData.divisa} 
-                            onValueChange={(value: 'MXN' | 'USD' | 'EUR') => setFormData({ ...formData, divisa: value })}
+                            onValueChange={(value: 'MXN' | 'USD' | 'EUR') => setFormData(prev => ({ ...prev, divisa: value }))}
                             disabled={!!formData.cuentaId} // Deshabilitado si ya se seleccionó una cuenta
                           >
                             <SelectTrigger>
@@ -1764,124 +1891,7 @@ export const TransactionsManager = ({
               </TableRow>
             </TableHeader>
             <TableBody>
-              {sortedTransactions.map((transaction) => (
-                <TableRow key={transaction.id}>
-                  {!soloLectura && <TableCell>
-                    <Checkbox
-                      checked={selectedTransactions.has(transaction.id)}
-                      onCheckedChange={(checked) => handleSelectTransaction(transaction.id, checked as boolean)}
-                      aria-label={`Seleccionar transacción ${transaction.comentario}`}
-                    />
-                  </TableCell>}
-                  <TableCell>
-                    <div className="flex items-center space-x-2">
-                      <Calendar className="h-4 w-4 text-muted-foreground" />
-                      <span>{transaction.fecha.toLocaleDateString('es-MX')}</span>
-                    </div>
-                  </TableCell>
-                  <TableCell>{getAccountName(transaction.cuentaId)}</TableCell>
-                  <TableCell>
-                    <div className="space-y-1">
-                      {(() => {
-                        const category = categories.find(c => c.id === transaction.subcategoriaId);
-                        if (category) {
-                          return (
-                             <>
-                               <div className="font-medium">{category.subcategoria}</div>
-                               <div className="text-sm text-muted-foreground">{category.categoria}</div>
-                             </>
-                          );
-                        } else {
-                          return (
-                            <>
-                              <div className="font-medium text-destructive">SIN ASIGNAR</div>
-                              <div className="text-sm text-muted-foreground">Sin clasificar</div>
-                            </>
-                          );
-                        }
-                      })()}
-                    </div>
-                  </TableCell>
-                  <TableCell className="max-w-xs truncate">{transaction.comentario}</TableCell>
-                  <TableCell className={transaction.monto >= 0 ? 'text-green-600' : 'text-red-600'}>
-                    {new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Math.abs(transaction.monto))}
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant="outline" className="text-xs">
-                      {transaction.divisa || 'MXN'}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex flex-wrap gap-1">
-                      <Badge variant={getTypeBadgeVariant(transaction.tipo)}>
-                        {transaction.tipo}
-                      </Badge>
-                      {(() => {
-                        const category = categories.find(c => c.id === transaction.subcategoriaId);
-                        const isReimbursement = transaction.ingreso > 0 && category?.tipo === 'Gastos';
-                        if (isReimbursement) {
-                          return (
-                            <Badge variant="outline" className="bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-900 dark:text-amber-200 dark:border-amber-700">
-                              Reembolso
-                            </Badge>
-                          );
-                        }
-                        return null;
-                      })()}
-                    </div>
-                  </TableCell>
-                  {!soloLectura && <TableCell>
-                    <div className="flex space-x-2">
-                      <Button 
-                        variant="outline" 
-                        size="sm"
-                        onClick={() => handleEdit(transaction)}
-                      >
-                        <Edit className="h-4 w-4" />
-                      </Button>
-                      {(transaction.gasto > 0 || transaction.ingreso > 0) && (
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => handleCreatePendingFromTx(transaction)}
-                          title={pendingByTxId.get(transaction.id) ? 'Pendiente ya creado' : 'Crear pendiente de cobro'}
-                          disabled={!!pendingByTxId.get(transaction.id)}
-                        >
-                          <HandCoins className="h-4 w-4" />
-                        </Button>
-                      )}
-
-                      <AlertDialog>
-                        <AlertDialogTrigger asChild>
-                          <Button 
-                            variant="destructive" 
-                            size="sm"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </AlertDialogTrigger>
-                        <AlertDialogContent>
-                          <AlertDialogHeader>
-                            <AlertDialogTitle>¿Eliminar transacción?</AlertDialogTitle>
-                            <AlertDialogDescription>
-                              Esta acción eliminará permanentemente esta transacción. Esta acción no se puede deshacer.
-                            </AlertDialogDescription>
-                          </AlertDialogHeader>
-                          <AlertDialogFooter>
-                            <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                            <AlertDialogAction 
-                              onClick={() => onDeleteTransaction(transaction.id)}
-                              className="bg-red-600 hover:bg-red-700"
-                            >
-                              Eliminar
-                            </AlertDialogAction>
-                          </AlertDialogFooter>
-                        </AlertDialogContent>
-                      </AlertDialog>
-                    </div>
-                  </TableCell>}
-                </TableRow>
-              ))}
+              {filasTabla}
             </TableBody>
           </Table>
         </CardContent>

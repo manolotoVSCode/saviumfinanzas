@@ -407,7 +407,7 @@ export const AccountsManager = ({
                 <Input
                   id="nombre"
                   value={formData.nombre}
-                  onChange={(e) => setFormData({ ...formData, nombre: e.target.value })}
+                  onChange={(e) => setFormData(prev => ({ ...prev, nombre: e.target.value }))}
                   placeholder="Nombre de la cuenta"
                   disabled={editingAccount?.vendida}
                   required
@@ -417,7 +417,7 @@ export const AccountsManager = ({
                 <Label htmlFor="tipo">Tipo</Label>
                 <Select 
                   value={formData.tipo} 
-                  onValueChange={(value) => setFormData({ ...formData, tipo: value as AccountType })}
+                  onValueChange={(value) => setFormData(prev => ({ ...prev, tipo: value as AccountType }))}
                   disabled={editingAccount?.vendida}
                 >
                   <SelectTrigger>
@@ -434,7 +434,7 @@ export const AccountsManager = ({
                 <Label htmlFor="divisa">Divisa</Label>
                 <Select 
                   value={formData.divisa} 
-                  onValueChange={(value) => setFormData({ ...formData, divisa: value as 'MXN' | 'USD' | 'EUR' })}
+                  onValueChange={(value) => setFormData(prev => ({ ...prev, divisa: value as 'MXN' | 'USD' | 'EUR' }))}
                   disabled={editingAccount?.vendida}
                 >
                   <SelectTrigger>
@@ -469,7 +469,7 @@ export const AccountsManager = ({
                   type="number"
                   step="0.01"
                   value={formData.saldoInicial}
-                  onChange={(e) => setFormData({ ...formData, saldoInicial: parseFloat(e.target.value) || 0 })}
+                  onChange={(e) => setFormData(prev => ({ ...prev, saldoInicial: parseFloat(e.target.value) || 0 }))}
                   placeholder="0.00"
                   disabled={editingAccount?.vendida}
                 />
@@ -485,7 +485,7 @@ export const AccountsManager = ({
                         <Label htmlFor="pais">País del banco</Label>
                         <Select
                           value={pais.codigo}
-                          onValueChange={(value) => setFormData({ ...formData, pais: value })}
+                          onValueChange={(value) => setFormData(prev => ({ ...prev, pais: value }))}
                           disabled={editingAccount?.vendida}
                         >
                           <SelectTrigger id="pais">
@@ -504,7 +504,7 @@ export const AccountsManager = ({
                           id="banco"
                           value={formData.banco}
                           maxLength={100}
-                          onChange={(e) => setFormData({ ...formData, banco: e.target.value })}
+                          onChange={(e) => setFormData(prev => ({ ...prev, banco: e.target.value }))}
                           placeholder={pais.codigo === 'US' ? 'Ej.: Bank of America' : 'Nombre del banco'}
                           disabled={editingAccount?.vendida}
                         />
@@ -521,7 +521,7 @@ export const AccountsManager = ({
                             autoComplete="off"
                             className="font-mono"
                             value={formData[campo]}
-                            onChange={(e) => setFormData({ ...formData, [campo]: e.target.value })}
+                            onChange={(e) => setFormData(prev => ({ ...prev, [campo]: e.target.value }))}
                             onBlur={() => {
                               if (campo === 'clabe') {
                                 const limpia = limpiarClabe(formData.clabe);
@@ -549,7 +549,7 @@ export const AccountsManager = ({
                       <Label htmlFor="tipo_inversion">Tipo de Inversión</Label>
                       <Select 
                         value={formData.tipo_inversion} 
-                        onValueChange={(value) => setFormData({ ...formData, tipo_inversion: value as any })}
+                        onValueChange={(value) => setFormData(prev => ({ ...prev, tipo_inversion: value as any }))}
                       >
                         <SelectTrigger>
                           <SelectValue placeholder="Seleccionar tipo" />
@@ -566,7 +566,7 @@ export const AccountsManager = ({
                       <Label htmlFor="modalidad">Modalidad</Label>
                       <Select 
                         value={formData.modalidad} 
-                        onValueChange={(value) => setFormData({ ...formData, modalidad: value as any })}
+                        onValueChange={(value) => setFormData(prev => ({ ...prev, modalidad: value as any }))}
                       >
                         <SelectTrigger>
                           <SelectValue placeholder="Seleccionar modalidad" />
@@ -586,7 +586,7 @@ export const AccountsManager = ({
                       id="fecha_inicio"
                       type="date"
                       value={formData.fecha_inicio}
-                      onChange={(e) => setFormData({ ...formData, fecha_inicio: e.target.value })}
+                      onChange={(e) => setFormData(prev => ({ ...prev, fecha_inicio: e.target.value }))}
                     />
                   </div>
 
@@ -613,7 +613,7 @@ export const AccountsManager = ({
                           id="ultimo_pago"
                           type="date"
                           value={formData.ultimo_pago}
-                          onChange={(e) => setFormData({ ...formData, ultimo_pago: e.target.value })}
+                          onChange={(e) => setFormData(prev => ({ ...prev, ultimo_pago: e.target.value }))}
                         />
                       </div>
                     )}
@@ -626,7 +626,7 @@ export const AccountsManager = ({
                       type="number"
                       step="0.01"
                       value={formData.rendimiento_neto}
-                      onChange={(e) => setFormData({ ...formData, rendimiento_neto: parseFloat(e.target.value) || 0 })}
+                      onChange={(e) => setFormData(prev => ({ ...prev, rendimiento_neto: parseFloat(e.target.value) || 0 }))}
                       placeholder="Ej: 1.2"
                     />
                   </div>
