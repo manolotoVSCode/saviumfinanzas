@@ -9,6 +9,13 @@ interface ChangelogEntry {
 
 const changelog: ChangelogEntry[] = [
   {
+    version: '11.11',
+    date: 'Diciembre 2026',
+    changes: [
+      { icon: <Shield className="h-4 w-4" />, text: 'Documentos: identificaciones, viajes, números oficiales y cuentas bancarias de toda la familia, con búsqueda por palabra y por país, tipo de sangre, fotos y PDF recortados, aviso antes de que venzan, números que se copian con un clic y envío en PDF o JPEG por correo o WhatsApp', type: 'feature' },
+    ],
+  },
+  {
     version: '11.10',
     date: 'Diciembre 2026',
     changes: [

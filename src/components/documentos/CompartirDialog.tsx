@@ -1,0 +1,171 @@
+import { useEffect, useMemo, useState } from 'react';
+import { Copy, Download, Mail, MessageCircle, Share2 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Switch } from '@/components/ui/switch';
+import { Textarea } from '@/components/ui/textarea';
+import { useToast } from '@/hooks/use-toast';
+import { descargarArchivo } from '@/hooks/useDocumentos';
+import { lineasNota, nombreArchivo, textoNota } from '@/lib/documentos/nota';
+import { BloquePdf, crearPdf } from '@/lib/documentos/pdf';
+import { Documento, Persona } from '@/lib/documentos/tipos';
+import { medirJpeg, unirEnJpeg } from './imagen';
+import { cn } from '@/lib/utils';
+
+interface Props {
+  documentos: Documento[];
+  personas: Persona[];
+  onCerrar: () => void;
+}
+
+export type FormatoSalida = 'pdf' | 'jpeg';
+
+/**
+ * Arma los archivos a enviar. PDF: uno solo con la nota y las fotos de todos los documentos.
+ * JPEG: una imagen por documento con sus fotos juntas; la nota va en el mensaje.
+ * Los PDF que no se pudieron convertir en imagen al subirlos van aparte, tal cual.
+ */
+async function armarArchivos(docs: Documento[], personas: Persona[], notas: boolean, formato: FormatoSalida): Promise<File[]> {
+  const porId = new Map(personas.map(p => [p.id, p]));
+  const bloques: BloquePdf[] = [];
+  const jpegs: File[] = [];
+  const originales: File[] = [];
+  for (const d of docs) {
+    const nombre = nombreArchivo([d], personas);
+    const bloque: BloquePdf = { lineas: lineasNota(d, porId.get(d.persona_id), { notas }), imagenes: [] };
+    const fotos: Blob[] = [];
+    for (const ruta of d.archivos) {
+      const blob = await descargarArchivo(ruta);
+      if (ruta.endsWith('.pdf')) {
+        originales.push(new File([blob], nombre.replace(/\.pdf$/, ` (original ${originales.length + 1}).pdf`), { type: 'application/pdf' }));
+        continue;
+      }
+      fotos.push(blob);
+      if (formato === 'pdf') {
+        const { ancho, alto } = await medirJpeg(blob);
+        bloque.imagenes.push({ jpeg: new Uint8Array(await blob.arrayBuffer()), ancho, alto });
+      }
+    }
+    bloques.push(bloque);
+    if (formato === 'jpeg' && fotos.length) jpegs.push(new File([await unirEnJpeg(fotos)], nombre.replace(/\.pdf$/, '.jpg'), { type: 'image/jpeg' }));
+  }
+  if (formato === 'jpeg') return [...jpegs, ...originales];
+  return [new File([crearPdf(bloques)], nombreArchivo(docs, personas), { type: 'application/pdf' }), ...originales];
+}
+
+const descargar = (f: File) => {
+  const url = URL.createObjectURL(f);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = f.name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+};
+
+/** Compartir uno o varios documentos: PDF con fotos a tamaño real y la nota con los datos, editable. */
+export function CompartirDialog({ documentos, personas, onCerrar }: Props) {
+  const { toast } = useToast();
+  const [incluirNotas, setIncluirNotas] = useState(false);
+  const [formato, setFormato] = useState<FormatoSalida>('pdf');
+  const notaBase = useMemo(() => textoNota(documentos, personas, { notas: incluirNotas }), [documentos, personas, incluirNotas]);
+  const [nota, setNota] = useState(notaBase);
+  const [archivos, setArchivos] = useState<File[] | null>(null);
+  useEffect(() => setNota(notaBase), [notaBase]);
+
+  const abierto = documentos.length > 0;
+  const asunto = documentos.length === 1 ? nombreArchivo(documentos, personas).replace(/\.pdf$/, '') : `Documentos (${documentos.length})`;
+
+  // Se prepara al abrir (y al cambiar «notas privadas»): Safari solo abre la hoja de compartir
+  // si navigator.share se llama en el mismo clic, sin esperar descargas.
+  useEffect(() => {
+    if (!abierto) return;
+    let cancelado = false;
+    setArchivos(null);
+    armarArchivos(documentos, personas, incluirNotas, formato)
+      .then(a => { if (!cancelado) setArchivos(a); })
+      .catch(e => {
+        console.error('Compartir documentos:', e);
+        if (!cancelado) toast({ title: 'No se pudieron preparar los archivos', description: e instanceof Error ? e.message : undefined, variant: 'destructive' });
+      });
+    return () => { cancelado = true; };
+  }, [abierto, documentos, personas, incluirNotas, formato, toast]);
+  const preparando = archivos === null;
+
+  /** Hoja del sistema (Safari en Mac y iPhone): ofrece Mail, WhatsApp, Mensajes, AirDrop… con el PDF adjunto. */
+  const compartir = () => {
+    if (!archivos) return;
+    const datos: ShareData = { files: archivos, title: asunto, text: nota };
+    if (!navigator.canShare?.(datos)) {
+      archivos.forEach(descargar);
+      toast({ title: 'Este navegador no comparte archivos', description: 'Se descargaron los archivos; usa WhatsApp o Correo para enviarlos con la nota.' });
+      return;
+    }
+    navigator.share(datos).then(onCerrar).catch(e => {
+      if (e instanceof DOMException && e.name === 'AbortError') return; // Cerró la hoja sin enviar.
+      toast({ title: 'No se pudo compartir', description: e instanceof Error ? e.message : undefined, variant: 'destructive' });
+    });
+  };
+
+  /** Sin hoja de compartir: se descarga el PDF y se abre el destino con la nota; el PDF se adjunta a mano. */
+  const abrirCon = (destino: 'whatsapp' | 'correo') => {
+    if (!archivos) return;
+    archivos.forEach(descargar);
+    const url = destino === 'whatsapp'
+      ? `https://wa.me/?text=${encodeURIComponent(nota)}`
+      : `mailto:?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(nota)}`;
+    window.open(url, '_blank', 'noopener');
+    toast({ title: 'Archivos descargados', description: 'Adjúntalos en el mensaje: están en tu carpeta de descargas.' });
+  };
+
+  const copiarNota = async () => {
+    await navigator.clipboard.writeText(nota);
+    toast({ title: 'Nota copiada' });
+  };
+
+  const puedeCompartir = typeof navigator !== 'undefined' && typeof navigator.canShare === 'function';
+
+  return (
+    <Dialog open={abierto} onOpenChange={a => !a && onCerrar()}>
+      <DialogContent className="max-w-lg">
+        <DialogHeader>
+          <DialogTitle>Compartir {documentos.length === 1 ? 'documento' : `${documentos.length} documentos`}</DialogTitle>
+          <DialogDescription>
+            {formato === 'pdf'
+              ? 'Un PDF con esta nota arriba y las fotos a tamaño real, que impreso sirve como copia.'
+              : 'Una imagen por documento, con frente y reverso juntos. La nota va en el mensaje.'} Puedes editar la nota antes.
+          </DialogDescription>
+        </DialogHeader>
+
+        <div role="radiogroup" aria-label="Formato" className="inline-flex self-start rounded-lg bg-muted p-1 gap-1">
+          {(['pdf', 'jpeg'] as const).map(f => (
+            <button key={f} type="button" role="radio" aria-checked={formato === f} onClick={() => setFormato(f)}
+              className={cn('rounded-md px-3 py-1.5 text-sm font-medium transition-colors',
+                formato === f ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground')}>
+              {f === 'pdf' ? 'PDF' : 'JPEG'}
+            </button>
+          ))}
+        </div>
+
+        <Textarea rows={Math.min(14, nota.split('\n').length + 1)} value={nota} onChange={e => setNota(e.target.value)} className="font-mono text-xs" />
+        <label className="flex items-center gap-2 text-sm">
+          <Switch checked={incluirNotas} onCheckedChange={setIncluirNotas} />
+          Incluir mis notas privadas
+        </label>
+
+        <DialogFooter className="flex-col gap-2 sm:flex-col sm:space-x-0">
+          {puedeCompartir && (
+            <Button type="button" onClick={compartir} disabled={preparando} className="w-full">
+              <Share2 className="h-4 w-4 mr-2" />{preparando ? 'Preparando…' : 'Compartir… (Mail, WhatsApp, AirDrop)'}
+            </Button>
+          )}
+          <div className="grid grid-cols-2 gap-2 w-full">
+            <Button type="button" variant="outline" onClick={() => abrirCon('whatsapp')} disabled={preparando}><MessageCircle className="h-4 w-4 mr-2" />WhatsApp</Button>
+            <Button type="button" variant="outline" onClick={() => abrirCon('correo')} disabled={preparando}><Mail className="h-4 w-4 mr-2" />Correo</Button>
+            <Button type="button" variant="outline" onClick={() => archivos?.forEach(descargar)} disabled={preparando}><Download className="h-4 w-4 mr-2" />Descargar {formato === 'pdf' ? 'PDF' : 'JPEG'}</Button>
+            <Button type="button" variant="outline" onClick={copiarNota}><Copy className="h-4 w-4 mr-2" />Copiar nota</Button>
+          </div>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}

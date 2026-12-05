@@ -24,6 +24,7 @@ export const financeQueryKeys = (userId: string | undefined) => ({
   vencimientos: ['finance', userId, 'vencimientos'] as const,
   anualesInactivos: ['finance', userId, 'anualesInactivos'] as const,
   informacionFamilia: ['finance', userId, 'informacionFamilia'] as const,
+  documentos: ['finance', userId, 'documentos'] as const,
   /** Solo revisado_at: la usa useAlerts en todas las páginas sin cargar el contenido. */
   revisionFamilia: ['finance', userId, 'revisionFamilia'] as const,
 });

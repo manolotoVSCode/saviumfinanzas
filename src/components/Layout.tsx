@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { BarChart3, ArrowUpDown, TrendingUp, Settings, FileText, LogOut, Wallet, Tag, Filter, Clock, Repeat, CalendarClock, CreditCard, Receipt, Bell, ChevronDown, ListChecks } from 'lucide-react';
+import { BarChart3, ArrowUpDown, TrendingUp, Settings, FileText, LogOut, Wallet, Tag, Filter, Clock, Repeat, CalendarClock, CreditCard, Receipt, Bell, ChevronDown, ListChecks, IdCard } from 'lucide-react';
 import { usePendings } from '@/hooks/usePendings';
 import { useAlerts } from '@/hooks/useAlerts';
 import { useChecklist } from '@/hooks/useChecklist';
@@ -73,7 +73,13 @@ const Layout = ({ children }: LayoutProps) => {
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, []);
 
+  // Documentos: lo personal, solo del administrador (como «Para mi familia»).
+  const personalesNav = esAdmin(user?.id) ? [
+    { path: '/documentos', icon: IdCard, label: 'Documentos' },
+  ] : [];
+
   const todosMain = [
+    ...personalesNav,
     { path: '/dashboard', icon: BarChart3, label: 'Dashboard' },
     { path: '/transacciones', icon: ArrowUpDown, label: 'Transacciones' },
     { path: '/inversiones', icon: TrendingUp, label: 'Inversiones' },

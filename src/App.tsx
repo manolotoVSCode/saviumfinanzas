@@ -38,6 +38,7 @@ const ChangelogPage = lazy(() => import("./pages/ChangelogPage"));
 const Alertas = lazy(() => import("./pages/Alertas"));
 const Checklist = lazy(() => import("./pages/Checklist"));
 const Familia = lazy(() => import("./pages/Familia"));
+const Documentos = lazy(() => import("./pages/Documentos"));
 // Solo para el administrador (ProtectedRoute soloAdmin, el menú solo lo muestra a él y share_panel rechaza a los demás).
 const SaviumShare = lazy(() => import("./pages/SaviumShare"));
 
@@ -167,6 +168,12 @@ const App = () => (
               <Route path="/familia" element={
                 <ProtectedRoute soloAdmin>
                   <Responsive desktop={Familia} mobile={SoloEscritorio} />
+                </ProtectedRoute>
+              } />
+              {/* Dashboard personal (spec 2026-12-05): solo el administrador. «Hoy» queda en pausa, sin ruta. */}
+              <Route path="/documentos" element={
+                <ProtectedRoute soloAdmin>
+                  <Responsive desktop={Documentos} mobile={SoloEscritorio} />
                 </ProtectedRoute>
               } />
               <Route path="/alertas" element={
