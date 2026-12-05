@@ -18,6 +18,7 @@ import { cn } from '@/lib/utils';
 import { usePendings } from '@/hooks/usePendings';
 import { parseFechaLocal, toFechaISO } from '@/lib/finance/fechas';
 import { toast } from '@/hooks/use-toast';
+import { agruparCategorias, categoriasFrecuentes, ordenarCuentasPorUso } from '@/lib/finance/selectoresFormulario';
 
 
 interface TransactionsManagerProps {
@@ -62,6 +63,9 @@ export const TransactionsManager = ({
     const ids = new Set(transactions.map(t => t.cuentaId));
     return accounts.filter(a => ids.has(a.id));
   }, [accounts, transactions]);
+
+  // Cuentas del formulario: la más usada primero
+  const cuentasPorUso = useMemo(() => ordenarCuentasPorUso(accounts, transactions), [accounts, transactions]);
 
   const handleCreatePendingFromTx = async (tx: Transaction) => {
     const monto = tx.gasto || tx.ingreso || 0;
@@ -172,6 +176,20 @@ export const TransactionsManager = ({
   });
 
   const [categoryTypeFilter, setCategoryTypeFilter] = useState<string>('all');
+  const [busquedaCategoria, setBusquedaCategoria] = useState('');
+
+  // Selector de categorías como en la app iOS: frecuentes de 90 días arriba y luego por categoría
+  const categoriasDelTipo = useMemo(
+    () => categories.filter(c => categoryTypeFilter === 'all' || c.tipo === categoryTypeFilter),
+    [categories, categoryTypeFilter],
+  );
+  const gruposCategorias = useMemo(() => agruparCategorias(categoriasDelTipo), [categoriasDelTipo]);
+  const frecuentesCategorias = useMemo(() => {
+    const porId = new Map(categoriasDelTipo.map(c => [c.id, c]));
+    return categoriasFrecuentes(transactions, new Set(porId.keys()), new Date())
+      .map(id => porId.get(id))
+      .filter((c): c is Category => !!c);
+  }, [categoriasDelTipo, transactions]);
   
   // Estado para marcar transacción como reembolso (ingreso asociado a categoría de gasto)
   const [isReimbursement, setIsReimbursement] = useState(false);
@@ -383,6 +401,18 @@ export const TransactionsManager = ({
     
     setEditingTransaction(transaction);
     setIsAddingTransaction(true);
+  };
+
+  const elegirCategoria = (category: Category) => {
+    setFormData(prev => ({
+      ...prev,
+      subcategoriaId: category.id,
+      // Si es reembolso, mantener ingreso y gasto=0
+      ingreso: isReimbursement ? prev.ingreso : (category.tipo === 'Ingreso' || category.tipo === 'Aportación' ? prev.ingreso : 0),
+      gasto: isReimbursement ? 0 : (category.tipo === 'Gastos' || category.tipo === 'Retiro' ? prev.gasto : 0),
+    }));
+    setCategoryFormOpen(false);
+    setBusquedaCategoria('');
   };
 
   const getAccountName = (cuentaId: string) => {
@@ -727,7 +757,7 @@ export const TransactionsManager = ({
                           <CommandList>
                             <CommandEmpty>No se encontró la cuenta.</CommandEmpty>
                             <CommandGroup>
-                              {accounts.map((account) => (
+                              {cuentasPorUso.map((account) => (
                                 <CommandItem
                                   key={account.id}
                                   value={`${account.nombre} ${account.divisa}`}
@@ -833,7 +863,7 @@ export const TransactionsManager = ({
 
                 <div>
                   <Label htmlFor="subcategoriaId">Categoría</Label>
-                  <Popover modal={true} open={categoryFormOpen} onOpenChange={setCategoryFormOpen}>
+                  <Popover modal={true} open={categoryFormOpen} onOpenChange={(abierto) => { setCategoryFormOpen(abierto); if (!abierto) setBusquedaCategoria(''); }}>
                     <PopoverTrigger asChild>
                       <Button
                         variant="outline"
@@ -852,37 +882,32 @@ export const TransactionsManager = ({
                     </PopoverTrigger>
                     <PopoverContent className="w-full p-0 bg-background">
                       <Command>
-                        <CommandInput placeholder="Buscar categoría..." />
+                        <CommandInput placeholder="Buscar categoría..." value={busquedaCategoria} onValueChange={setBusquedaCategoria} />
                         <CommandList>
                           <CommandEmpty>No se encontraron categorías.</CommandEmpty>
-                          <CommandGroup>
-                            {categories
-                              .filter(category => categoryTypeFilter === 'all' || category.tipo === categoryTypeFilter)
-                              .map((category) => (
-                                <CommandItem
-                                  key={category.id}
-                                  value={`${category.categoria} ${category.subcategoria}`}
-                                  onSelect={() => {
-                                    setFormData({ 
-                                      ...formData, 
-                                      subcategoriaId: category.id,
-                                      // Si es reembolso, mantener ingreso y gasto=0
-                                      ingreso: isReimbursement ? formData.ingreso : (category.tipo === 'Ingreso' || category.tipo === 'Aportación' ? formData.ingreso : 0),
-                                      gasto: isReimbursement ? 0 : (category.tipo === 'Gastos' || category.tipo === 'Retiro' ? formData.gasto : 0)
-                                    });
-                                    setCategoryFormOpen(false);
-                                  }}
-                                >
-                                  <Check
-                                    className={cn(
-                                      "mr-2 h-4 w-4",
-                                      formData.subcategoriaId === category.id ? "opacity-100" : "opacity-0"
-                                    )}
-                                  />
-                                  {category.categoria} - {category.subcategoria} ({category.tipo})
+                          {!busquedaCategoria && frecuentesCategorias.length > 0 && (
+                            <CommandGroup heading="Frecuentes">
+                              {frecuentesCategorias.map((category) => (
+                                <CommandItem key={`frecuente-${category.id}`} value={`frecuente ${category.id}`} onSelect={() => elegirCategoria(category)}>
+                                  <Check className={cn("mr-2 h-4 w-4", formData.subcategoriaId === category.id ? "opacity-100" : "opacity-0")} />
+                                  {category.categoria} - {category.subcategoria}
                                 </CommandItem>
                               ))}
-                          </CommandGroup>
+                            </CommandGroup>
+                          )}
+                          {gruposCategorias.map((grupo) => (
+                            <CommandGroup key={grupo.categoria} heading={grupo.categoria}>
+                              {grupo.subcategorias.map((category) => (
+                                <CommandItem key={category.id} value={`${category.categoria} ${category.subcategoria}`} onSelect={() => elegirCategoria(category)}>
+                                  <Check className={cn("mr-2 h-4 w-4", formData.subcategoriaId === category.id ? "opacity-100" : "opacity-0")} />
+                                  {category.subcategoria}
+                                  {categoryTypeFilter === 'all' && (
+                                    <span className="ml-auto text-xs text-muted-foreground">{category.tipo}</span>
+                                  )}
+                                </CommandItem>
+                              ))}
+                            </CommandGroup>
+                          ))}
                         </CommandList>
                       </Command>
                     </PopoverContent>
@@ -1019,7 +1044,7 @@ export const TransactionsManager = ({
                             <SelectValue placeholder="Selecciona cuenta destino" />
                           </SelectTrigger>
                           <SelectContent>
-                            {accounts
+                            {cuentasPorUso
                               .filter(account => account.id !== formData.cuentaId)
                               .map((account) => (
                               <SelectItem key={account.id} value={account.id}>
