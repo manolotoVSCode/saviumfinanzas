@@ -35,7 +35,7 @@ struct VencimientosView: View {
             Section {
                 Toggle("Ver cubiertos e inactivos", isOn: $verTodo.animation())
             } footer: {
-                Text("Se crean, se confirman y se marcan como hechos en la web. Un pago queda cubierto solo al importar su movimiento.")
+                Text("Se crean y se confirman en la web. Pagos y cobros se cierran solos al importar sus movimientos; documentos y mantenimientos se marcan como hechos en la web.")
             }
         }
         .overlay {
@@ -136,9 +136,17 @@ enum VencimientoEstilo {
         }
     }
 
+    /// Último día del mes anterior: hasta ahí llegan los movimientos importados (finMesAnterior de la web).
+    static func corte(now: Date = .now) -> String {
+        let cal = Calendar.current
+        let inicioMes = cal.date(from: cal.dateComponents([.year, .month], from: now)) ?? now
+        let fin = cal.date(byAdding: .day, value: -1, to: inicioMes) ?? now
+        return fin.formatted(.dateTime.day().month(.abbreviated).year().locale(mx))
+    }
+
     static func subtitulo(_ f: VencimientosPresentacion.Fila, dias: Int) -> String {
         let fecha = (Fechas.diaLocal(f.fecha, calendario: .current) ?? .now).formatted(.dateTime.day().month().locale(mx))
-        var partes = [f.estado.texto, fecha]
+        var partes = [f.etiqueta, fecha]
         if !f.apagada { partes.append(cuando(dias)) }
         return partes.joined(separator: " · ")
     }
@@ -157,8 +165,11 @@ struct DetalleVencimientoView: View {
             List {
                 Section {
                     VStack(alignment: .leading, spacing: 6) {
-                        Label(f.estado.texto, systemImage: VencimientoEstilo.icono(f)).font(.subheadline.weight(.semibold))
+                        Label(f.etiqueta, systemImage: VencimientoEstilo.icono(f)).font(.subheadline.weight(.semibold))
                             .foregroundStyle(VencimientoEstilo.color(f.estado))
+                        if let nota = f.nota(corte: VencimientoEstilo.corte()) {
+                            Text(nota).font(.footnote).foregroundStyle(.secondary)
+                        }
                         if let i = f.importe {
                             Importe(valor: i, divisa: f.divisa, estilo: .largeTitle.weight(.semibold))
                             Text(f.firme ? "Importe confirmado" : "Importe estimado con el último pago").font(.footnote).foregroundStyle(.secondary)

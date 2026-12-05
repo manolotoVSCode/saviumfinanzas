@@ -53,6 +53,29 @@ public enum VencimientosPresentacion {
         public let grupo: AnualesDetectados.Grupo?
         /// Pagos «inactivos o cubiertos»: la web los oculta salvo con «Ver inactivos».
         public var apagada: Bool { estado == .inactivo || estado == .cubierto }
+
+        /// Pagos y cobros se cierran solos con los movimientos importados: etiqueta como etiquetaDe() de ListaPorFecha.tsx (web 11.8).
+        public var etiqueta: String {
+            guard let clase = vencimiento?.clase, clase == "pago" || clase == "cobro" else { return estado.texto }
+            let cobro = clase == "cobro"
+            switch estado {
+            case .pendienteImportar: return "Fecha pasada · falta importar"
+            case .vencido: return cobro ? "No se ha cobrado" : "No se ha pagado"
+            case .sinConfirmar: return cobro ? "Sin cobro encontrado" : "Sin pago encontrado"
+            case .cubierto: return cobro ? "Cobrado" : "Pagado"
+            default: return estado.texto
+            }
+        }
+
+        /// Explicación de la web para pagos y cobros sin cerrar; `corte` es el último día del mes anterior, ya formateado.
+        public func nota(corte: String) -> String? {
+            guard let clase = vencimiento?.clase, clase == "pago" || clase == "cobro" else { return nil }
+            switch estado {
+            case .pendienteImportar: return "Tus movimientos llegan hasta el \(corte); se cerrará solo al importar el mes."
+            case .vencido: return "No hay \(clase == "cobro" ? "un cobro" : "un pago") que coincida en los movimientos importados hasta el \(corte)."
+            default: return nil
+            }
+        }
     }
 
     static func historial(_ v: Vencimiento, _ ev: Vencimientos.Evaluacion) -> [PagoHistorial] {

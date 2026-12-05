@@ -56,6 +56,20 @@ struct VencimientosPresentacionTests {
                 == ["2027-03-15 a:2027-03-15 vencido", "2027-04-15 a:2027-04-15 pendienteImportar", "2027-05-15 a:2027-05-15 proximo"])
     }
 
+    @Test("pagos y cobros dicen qué se sabe por los movimientos (web 11.8); el resto conserva su texto")
+    func etiquetasPagoCobro() throws {
+        let p = filas([try pago(["id": "a", "fecha": "2027-03-15", "cada_meses": 1])])
+        #expect(p.map(\.etiqueta) == ["No se ha pagado", "Fecha pasada · falta importar", "Próximo"])
+        #expect(p[0].nota(corte: "31 mar 2027") == "No hay un pago que coincida en los movimientos importados hasta el 31 mar 2027.")
+        #expect(p[1].nota(corte: "31 mar 2027") == "Tus movimientos llegan hasta el 31 mar 2027; se cerrará solo al importar el mes.")
+        #expect(p[2].nota(corte: "31 mar 2027") == nil)
+        let c = filas([try pago(["id": "c", "clase": "cobro", "fecha": "2027-03-15", "cada_meses": 1])])
+        #expect(c.first?.etiqueta == "No se ha cobrado")
+        let d = filas([try venc(["id": "d", "clase": "documento", "fecha": "2027-03-15"])])
+        #expect(d.first.map { $0.etiqueta == $0.estado.texto } == true)
+        #expect(d.first?.nota(corte: "31 mar 2027") == nil)
+    }
+
     @Test("sin confirmar no ocupa sitio")
     func sinConfirmar() throws {
         #expect(claves(filas([try pago(["id": "a", "fecha": "2026-06-30"])])) == ["2027-06-30 a:2027-06-30 proximo"])
