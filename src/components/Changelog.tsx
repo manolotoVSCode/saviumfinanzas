@@ -9,6 +9,13 @@ interface ChangelogEntry {
 
 const changelog: ChangelogEntry[] = [
   {
+    version: '11.3',
+    date: 'Diciembre 2026',
+    changes: [
+      { icon: <Zap className="h-4 w-4" />, text: 'Movimientos: escribir en el formulario de alta o edición ya no va lento ni pierde letras al teclear rápido. También en los formularios de cuentas y categorías', type: 'fix' },
+    ],
+  },
+  {
     version: '11.2',
     date: 'Diciembre 2026',
     changes: [
