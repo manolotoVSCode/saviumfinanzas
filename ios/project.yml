@@ -27,9 +27,10 @@ targets:
         INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.finance
         MARKETING_VERSION: "2.2"
-        CURRENT_PROJECT_VERSION: "1"
+        CURRENT_PROJECT_VERSION: "2"
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: Savium
+        INFOPLIST_KEY_NSCameraUsageDescription: "Savium usa la cámara para escanear tus documentos."
         INFOPLIST_KEY_NSFaceIDUsageDescription: "Savium usa Face ID para proteger tus datos financieros."
         INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: "Savium incluye tu ubicación en los avisos de seguridad que envías a tu familia."
         CODE_SIGN_ENTITLEMENTS: Savium/Savium.entitlements
@@ -61,7 +62,7 @@ targets:
         DEVELOPMENT_TEAM: FY5F6RR37J
         CODE_SIGN_STYLE: Automatic
         MARKETING_VERSION: "2.2"
-        CURRENT_PROJECT_VERSION: "1"
+        CURRENT_PROJECT_VERSION: "2"
         SWIFT_VERSION: "6.0"
         SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) WIDGET"
         TARGETED_DEVICE_FAMILY: "1"

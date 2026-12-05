@@ -4,6 +4,7 @@ import SaviumCore
 struct ResumenView: View {
     @Environment(DatosStore.self) private var datos
     @Environment(AppModel.self) private var app
+    @Environment(Sesion.self) private var sesion
 
     private var nombreMesAnterior: String {
         let d = Calendar.current.date(byAdding: .month, value: -1, to: .now)!
@@ -132,6 +133,14 @@ struct ResumenView: View {
                                 } icon: { Image(systemName: "calendar") }
                             }
                         }.tint(.primary)
+                    }
+                }
+            }
+            // Documentos de la familia: solo el titular (como la web), nunca la lectora ni el señuelo.
+            if sesion.userId == Config.adminId && !ModoSenuelo.activo && !datos.soloLectura {
+                Section {
+                    NavigationLink { DocumentosView() } label: {
+                        Label("Documentos", systemImage: "person.text.rectangle").foregroundStyle(Color.accentColor)
                     }
                 }
             }
