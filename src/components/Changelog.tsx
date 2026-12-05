@@ -9,6 +9,13 @@ interface ChangelogEntry {
 
 const changelog: ChangelogEntry[] = [
   {
+    version: '11.7',
+    date: 'Diciembre 2026',
+    changes: [
+      { icon: <Tag className="h-4 w-4" />, text: 'Categorías: cada subcategoría muestra entre paréntesis cuántos movimientos tiene, «Sin asignar» se resalta en rojo y, en la cuenta con Vencimientos, desaparecen las tarjetas de seguimiento', type: 'improvement' },
+    ],
+  },
+  {
     version: '11.6',
     date: 'Diciembre 2026',
     changes: [
