@@ -9,7 +9,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, Dialog
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Category, TransactionType, Transaction } from '@/types/finance';
-import { Plus, Edit, Trash2, Check, X, ArrowUpDown, ArrowUp, ArrowDown, Calendar, Search } from 'lucide-react';
+import { toast } from 'sonner';
+import { Plus, Edit, Trash2, Check, X, ArrowUpDown, ArrowUp, ArrowDown, Calendar, Search, Archive, ArchiveRestore } from 'lucide-react';
 
 interface CategoriesManagerProps {
   categories: Category[];
@@ -36,7 +37,7 @@ export const CategoriesManager = ({
     direction: 'asc' | 'desc';
   }>({ key: null, direction: 'asc' });
   const [searchQuery, setSearchQuery] = useState('');
-  const [usageFilter, setUsageFilter] = useState<'all' | 'in-use' | 'unused'>('all');
+  const [usageFilter, setUsageFilter] = useState<'all' | 'in-use' | 'unused' | 'archived'>('all');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [formData, setFormData] = useState({
     subcategoria: '',
@@ -77,6 +78,16 @@ export const CategoriesManager = ({
     return transactions.some(transaction => transaction.subcategoriaId === categoryId);
   };
 
+  const archivadas = categories.filter(c => c.archivada).length;
+
+  const alternarArchivo = (category: Category) => {
+    const archivar = !category.archivada;
+    onUpdateCategory(category.id, { archivada: archivar });
+    toast.success(archivar
+      ? 'Categoría archivada: ya no se ofrece al crear movimientos; el historial la conserva'
+      : 'Categoría recuperada');
+  };
+
   // Obtener categorías únicas (nombres de grupo)
   const uniqueCategories = [...new Set(categories.map(c => c.categoria))].sort();
 
@@ -84,6 +95,8 @@ export const CategoriesManager = ({
   const filteredCategories = categories.filter(category => {
     if (selectedType !== 'all' && category.tipo !== selectedType) return false;
     if (selectedCategory !== 'all' && category.categoria !== selectedCategory) return false;
+    // Las archivadas solo se ven con el filtro «Archivadas»
+    if ((usageFilter === 'archived') !== !!category.archivada) return false;
     if (usageFilter === 'in-use' && !isCategoryInUse(category.id)) return false;
     if (usageFilter === 'unused' && isCategoryInUse(category.id)) return false;
     if (searchQuery.trim()) {
@@ -188,7 +201,7 @@ export const CategoriesManager = ({
           </div>
           <div className="space-y-1">
             <Label className="text-xs text-muted-foreground">Estado</Label>
-            <Select value={usageFilter} onValueChange={(value: 'all' | 'in-use' | 'unused') => setUsageFilter(value)}>
+            <Select value={usageFilter} onValueChange={(value: 'all' | 'in-use' | 'unused' | 'archived') => setUsageFilter(value)}>
               <SelectTrigger className="w-full sm:w-[140px]">
                 <SelectValue />
               </SelectTrigger>
@@ -196,6 +209,7 @@ export const CategoriesManager = ({
                 <SelectItem value="all">Todas</SelectItem>
                 <SelectItem value="in-use">En uso</SelectItem>
                 <SelectItem value="unused">Sin usar</SelectItem>
+                <SelectItem value="archived">Archivadas{archivadas > 0 ? ` (${archivadas})` : ''}</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -320,7 +334,12 @@ export const CategoriesManager = ({
                       <TableCell>{category.categoria}</TableCell>
                       <TableCell>
                         <div className="flex items-center">
-                          {inUse ? (
+                          {category.archivada ? (
+                            <Badge variant="outline" className="flex items-center gap-1">
+                              <Archive className="h-3 w-3" />
+                              Archivada
+                            </Badge>
+                          ) : inUse ? (
                             <Badge variant="default" className="flex items-center gap-1">
                               <Check className="h-3 w-3" />
                               En uso
@@ -342,6 +361,16 @@ export const CategoriesManager = ({
                             disabled={category.subcategoria.toUpperCase() === 'SIN ASIGNAR'}
                           >
                             <Edit className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            title={category.archivada ? 'Recuperar categoría' : 'Archivar categoría'}
+                            aria-label={category.archivada ? 'Recuperar categoría' : 'Archivar categoría'}
+                            onClick={() => alternarArchivo(category)}
+                            disabled={category.subcategoria.toUpperCase() === 'SIN ASIGNAR'}
+                          >
+                            {category.archivada ? <ArchiveRestore className="h-4 w-4" /> : <Archive className="h-4 w-4" />}
                           </Button>
                           <Dialog>
                             <DialogTrigger asChild>

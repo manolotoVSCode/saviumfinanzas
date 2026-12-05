@@ -69,7 +69,7 @@ export const CreateRuleFromRowDialog = ({ row, onClose, categories, accountId, a
   );
 
   const grupos = useMemo(
-    () => TIPOS.map(tipo => ({ tipo, categories: categories.filter(c => c.tipo === tipo) })).filter(g => g.categories.length > 0),
+    () => TIPOS.map(tipo => ({ tipo, categories: categories.filter(c => c.tipo === tipo && !c.archivada) })).filter(g => g.categories.length > 0),
     [categories],
   );
   const categoria = categories.find(c => c.id === categoryId);

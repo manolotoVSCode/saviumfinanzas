@@ -66,13 +66,17 @@ export const ImportPreviewTable = ({
 }: Props) => {
   const [openCatRowId, setOpenCatRowId] = useState<string | null>(null);
 
-  const categoriesByType = useMemo(() => ({
-    gastoCategories: categories.filter(c => c.tipo === 'Gastos'),
-    ingresoCategories: categories.filter(c => c.tipo === 'Ingreso'),
-    reembolsoCategories: categories.filter(c => c.tipo === 'Reembolso'),
-    aportacionCategories: categories.filter(c => c.tipo === 'Aportación'),
-    retiroCategories: categories.filter(c => c.tipo === 'Retiro'),
-  }), [categories]);
+  // Las archivadas no se ofrecen al importar
+  const categoriesByType = useMemo(() => {
+    const activas = categories.filter(c => !c.archivada);
+    return {
+    gastoCategories: activas.filter(c => c.tipo === 'Gastos'),
+    ingresoCategories: activas.filter(c => c.tipo === 'Ingreso'),
+    reembolsoCategories: activas.filter(c => c.tipo === 'Reembolso'),
+    aportacionCategories: activas.filter(c => c.tipo === 'Aportación'),
+    retiroCategories: activas.filter(c => c.tipo === 'Retiro'),
+    };
+  }, [categories]);
 
   const getGroupedCategoriesForRow = (row: ParsedRow) => {
     const groups: { tipo: TransactionType; categories: Category[] }[] = [];

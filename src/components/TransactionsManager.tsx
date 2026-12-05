@@ -180,8 +180,11 @@ export const TransactionsManager = ({
 
   // Selector de categorías como en la app iOS: frecuentes de 90 días arriba y luego por categoría
   const categoriasDelTipo = useMemo(
-    () => categories.filter(c => categoryTypeFilter === 'all' || c.tipo === categoryTypeFilter),
-    [categories, categoryTypeFilter],
+    () => categories.filter(c =>
+      (categoryTypeFilter === 'all' || c.tipo === categoryTypeFilter) &&
+      // Las archivadas no se ofrecen, salvo la que ya tiene el movimiento que se edita
+      (!c.archivada || c.id === formData.subcategoriaId)),
+    [categories, categoryTypeFilter, formData.subcategoriaId],
   );
   const gruposCategorias = useMemo(() => agruparCategorias(categoriasDelTipo), [categoriasDelTipo]);
   const frecuentesCategorias = useMemo(() => {
@@ -1271,7 +1274,7 @@ export const TransactionsManager = ({
                         <CommandEmpty>No se encontró categoría.</CommandEmpty>
                         <CommandGroup>
                           {(() => {
-                            let filteredCategories = categories;
+                            let filteredCategories = categories.filter(cat => !cat.archivada);
                             
                             // Filtrar por tipo (forzar Gastos si es reembolso)
                             const effectiveTypeFilter = bulkIsReimbursement ? 'Gastos' : bulkFilters.tipo;

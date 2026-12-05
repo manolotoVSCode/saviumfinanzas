@@ -776,7 +776,7 @@ const ReglasClasificacion = () => {
                 <SelectTrigger><SelectValue placeholder="Selecciona una categoría" /></SelectTrigger>
                 <SelectContent>
                   {Object.entries(groupedCategories).map(([group, cats]) => (
-                    cats.map(c => (
+                    cats.filter(c => !c.archivada || c.id === categoryId).map(c => (
                       <SelectItem key={c.id} value={c.id}>
                         {group} {'>'} {c.subcategoria}
                       </SelectItem>
@@ -851,7 +851,7 @@ const ReglasClasificacion = () => {
                         <SelectTrigger className="h-8 text-xs w-[180px]"><SelectValue /></SelectTrigger>
                         <SelectContent>
                           {Object.entries(groupedCategories).map(([group, cats]) => (
-                            cats.map(c => (
+                            cats.filter(c => !c.archivada || c.id === t.subcategoriaId).map(c => (
                               <SelectItem key={c.id} value={c.id} className="text-xs">
                                 {group} {'>'} {c.subcategoria}
                               </SelectItem>

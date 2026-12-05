@@ -54,7 +54,7 @@ export const VencimientoDialog = ({ inicial, siguiente, editando, categorias, gu
   const clase = (v.clase in CLASES ? v.clase : 'pago') as keyof typeof CLASES;
   const conMovimientos = clase !== 'documento';
   const elegibles = categorias
-    .filter(c => (clase === 'cobro' ? c.tipo === 'Ingreso' : c.tipo === 'Gastos') && !v.categoria_ids.includes(c.id))
+    .filter(c => (clase === 'cobro' ? c.tipo === 'Ingreso' : c.tipo === 'Gastos') && !c.archivada && !v.categoria_ids.includes(c.id))
     .sort((a, b) => `${a.categoria} ${a.subcategoria}`.localeCompare(`${b.categoria} ${b.subcategoria}`, 'es'));
   const nombre = (id: string) => { const c = categorias.find(x => x.id === id); return c ? `${c.categoria} · ${c.subcategoria}` : 'Subcategoría borrada'; };
 
