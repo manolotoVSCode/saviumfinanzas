@@ -9,6 +9,13 @@ interface ChangelogEntry {
 
 const changelog: ChangelogEntry[] = [
   {
+    version: '11.6',
+    date: 'Diciembre 2026',
+    changes: [
+      { icon: <Upload className="h-4 w-4" />, text: 'Importación: en la vista previa ya puedes devolver una fila a «Sin asignar» para revisarla después, y esas filas vuelven a resaltarse en amarillo', type: 'fix' },
+    ],
+  },
+  {
     version: '11.5',
     date: 'Diciembre 2026',
     changes: [
