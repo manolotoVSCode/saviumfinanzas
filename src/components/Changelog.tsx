@@ -9,6 +9,13 @@ interface ChangelogEntry {
 
 const changelog: ChangelogEntry[] = [
   {
+    version: '11.4',
+    date: 'Diciembre 2026',
+    changes: [
+      { icon: <BarChart3 className="h-4 w-4" />, text: 'Movimientos: al crear o editar, las cuentas salen de la más usada a la menos usada, y las categorías como en la app: arriba las cinco más usadas de los últimos 90 días y después agrupadas por categoría', type: 'improvement' },
+    ],
+  },
+  {
     version: '11.3',
     date: 'Diciembre 2026',
     changes: [
