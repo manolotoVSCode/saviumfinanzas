@@ -9,11 +9,16 @@ import Layout from '@/components/Layout';
 import { CategoriesManager } from '@/components/CategoriesManager';
 
 import { useFinanceDataSupabase } from '@/hooks/useFinanceDataSupabase';
+import { useAuth } from '@/contexts/AuthContext';
+import { esAdmin } from '@/lib/admin';
 
 
 const Categorias = () => {
   const navigate = useNavigate();
   const financeData = useFinanceDataSupabase();
+  const { datosId } = useAuth();
+  // Quien tiene Vencimientos sigue ahí sus pagos y cobros; las tarjetas solo quedan para las demás cuentas
+  const conSeguimiento = !esAdmin(datosId);
 
   if (financeData.loading) {
     return (
@@ -41,7 +46,7 @@ const Categorias = () => {
       <div className="space-y-6 animate-fade-in">
         <PageHeader title="Gestión de Categorías" back="/configuracion" />
 
-        {/* Tracking buttons */}
+        {conSeguimiento && (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Card
             className="cursor-pointer hover:shadow-md"
@@ -87,6 +92,7 @@ const Categorias = () => {
             </CardContent>
           </Card>
         </div>
+        )}
 
         <Card>
           <CardContent className="pt-6">

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -73,10 +73,15 @@ export const CategoriesManager = ({
     setIsAddingCategory(true);
   };
 
+  // Movimientos por subcategoría
+  const usos = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const t of transactions) m.set(t.subcategoriaId, (m.get(t.subcategoriaId) ?? 0) + 1);
+    return m;
+  }, [transactions]);
+
   // Verificar si una categoría está en uso
-  const isCategoryInUse = (categoryId: string) => {
-    return transactions.some(transaction => transaction.subcategoriaId === categoryId);
-  };
+  const isCategoryInUse = (categoryId: string) => (usos.get(categoryId) ?? 0) > 0;
 
   const archivadas = categories.filter(c => c.archivada).length;
 
@@ -326,12 +331,14 @@ export const CategoriesManager = ({
               {filteredAndSortedCategories.length > 0 ? (
                 filteredAndSortedCategories.map((category) => {
                   const inUse = isCategoryInUse(category.id);
+                  const sinAsignar = category.subcategoria.toUpperCase() === 'SIN ASIGNAR' || category.categoria.toUpperCase() === 'SIN ASIGNAR';
                   return (
                     <TableRow key={category.id}>
-                      <TableCell className="font-medium">
+                      <TableCell className={sinAsignar ? 'font-medium text-destructive' : 'font-medium'}>
                         <span>{category.subcategoria}</span>
+                        <span className={sinAsignar ? 'ml-1 tabular-nums' : 'ml-1 text-muted-foreground tabular-nums'}>({usos.get(category.id) ?? 0})</span>
                       </TableCell>
-                      <TableCell>{category.categoria}</TableCell>
+                      <TableCell className={sinAsignar ? 'text-destructive' : undefined}>{category.categoria}</TableCell>
                       <TableCell>
                         <div className="flex items-center">
                           {category.archivada ? (
