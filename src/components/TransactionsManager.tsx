@@ -13,12 +13,14 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { Transaction, Account, Category } from '@/types/finance';
-import { Plus, Edit, Trash2, Calendar, ArrowUpDown, ArrowUp, ArrowDown, Check, ChevronsUpDown, Copy, HandCoins } from 'lucide-react';
+import { Plus, Edit, Trash2, Calendar, ArrowUpDown, ArrowUp, ArrowDown, Check, ChevronsUpDown, Copy, HandCoins, SlidersHorizontal, X, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { cn } from '@/lib/utils';
 import { usePendings } from '@/hooks/usePendings';
 import { parseFechaLocal, toFechaISO } from '@/lib/finance/fechas';
 import { toast } from '@/hooks/use-toast';
 import { agruparCategorias, categoriasFrecuentes, ordenarCuentasPorUso } from '@/lib/finance/selectoresFormulario';
+import { PERIODOS, enPeriodo, etiquetaPeriodo } from '@/lib/finance/filtrosMovimientos';
 
 
 interface TransactionsManagerProps {
@@ -32,6 +34,11 @@ interface TransactionsManagerProps {
   /** Lectora: solo consulta, sin alta, edición, selección ni acciones en grupo. */
   soloLectura?: boolean;
 }
+
+const FILTROS_VACIOS = {
+  cuentaId: 'all', mes: 'all', categoriaId: 'all', tipo: 'all', divisa: 'all', comentario: '', minAmount: '', maxAmount: '',
+  importadas: 'all', montos: 'all', reembolsos: 'all', tarjetahabiente: 'all',
+};
 
 const FORMATO_MONTO = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
@@ -58,13 +65,7 @@ export const TransactionsManager = ({
     return m;
   }, [pendings]);
 
-  // Cuentas con al menos un movimiento, para el filtro
-  const accountsWithTransactions = useMemo(() => {
-    const ids = new Set(transactions.map(t => t.cuentaId));
-    return accounts.filter(a => ids.has(a.id));
-  }, [accounts, transactions]);
-
-  // Cuentas del formulario: la más usada primero
+  // Cuentas por uso, la más usada primero
   const cuentasPorUso = useMemo(() => ordenarCuentasPorUso(accounts, transactions), [accounts, transactions]);
 
   const handleCreatePendingFromTx = async (tx: Transaction) => {
@@ -109,12 +110,14 @@ export const TransactionsManager = ({
   // Estados para duplicar transacciones
   const [isDuplicating, setIsDuplicating] = useState(false);
   const [duplicateDate, setDuplicateDate] = useState('');
-  const [duplicateComment, setDuplicateComment] = useState('');
+  // Comentario de cada copia, por id del movimiento original
+  const [duplicateComments, setDuplicateComments] = useState<Record<string, string>>({});
   const [duplicateChangeDate, setDuplicateChangeDate] = useState(false);
   const [duplicateChangeComment, setDuplicateChangeComment] = useState(false);
   
   // Estado para el filtro de categorías con búsqueda
   const [categoryFilterOpen, setCategoryFilterOpen] = useState(false);
+  const [accountFilterOpen, setAccountFilterOpen] = useState(false);
   
   // Estado para el selector de categorías en el formulario
   const [categoryFormOpen, setCategoryFormOpen] = useState(false);
@@ -128,27 +131,69 @@ export const TransactionsManager = ({
   
   // Filtros
   const [filters, setFilters] = useState(() => {
+    const base = { ...FILTROS_VACIOS };
     try {
       const stored = localStorage.getItem('transactions_filters_v2');
-      if (stored) return JSON.parse(stored);
+      // «Tipo de monto» desapareció: lo cubre el filtro de tipo
+      if (stored) return { ...base, ...JSON.parse(stored), montos: 'all' };
     } catch (e) {
       // ignore parsing errors
     }
-    return {
-      cuentaId: 'all',
-      mes: 'all',
-      categoriaId: 'all',
-      tipo: 'all',
-      divisa: 'all',
-      comentario: '',
-      minAmount: '',
-      maxAmount: '',
-      importadas: 'all',
-      montos: 'all',
-      reembolsos: 'all',
-      tarjetahabiente: 'all'
-    };
+    return base;
   });
+  const [masFiltros, setMasFiltros] = useState(false);
+  const [porPagina, setPorPagina] = useState<number>(() => {
+    const n = Number(localStorage.getItem('transactions_por_pagina'));
+    return Number.isFinite(n) && n >= 0 && localStorage.getItem('transactions_por_pagina') !== null ? n : 50;
+  });
+  const [pagina, setPagina] = useState(1);
+
+  // Filtro: solo cuentas con movimientos y sin archivar (salvo la que está filtrada)
+  const usadas = useMemo(() => new Set(transactions.map(t => t.cuentaId)), [transactions]);
+  const cuentasFiltro = cuentasPorUso.filter(a => usadas.has(a.id) && (!a.archivada || a.id === filters.cuentaId));
+
+  // Filtro de categoría: frecuentes, grupos alfabéticos y las archivadas aparte (sirven para mirar el historial)
+  const [busquedaFiltroCategoria, setBusquedaFiltroCategoria] = useState('');
+  const esSinAsignar = (c: Category) => c.categoria.trim().toLowerCase() === 'sin asignar' && c.subcategoria.trim().toLowerCase() === 'sin asignar';
+  const { gruposFiltro, archivadasFiltro, frecuentesFiltro } = useMemo(() => {
+    const normales = categories.filter(c => !esSinAsignar(c));
+    const activas = normales.filter(c => !c.archivada);
+    const porId = new Map(activas.map(c => [c.id, c]));
+    return {
+      gruposFiltro: agruparCategorias(activas),
+      archivadasFiltro: agruparCategorias(normales.filter(c => c.archivada)).flatMap(g => g.subcategorias),
+      frecuentesFiltro: categoriasFrecuentes(transactions, new Set(porId.keys()), new Date())
+        .map(id => porId.get(id)).filter((c): c is Category => !!c),
+    };
+  }, [categories, transactions]);
+  const elegirCategoriaFiltro = (id: string) => {
+    setFilters(prev => ({ ...prev, categoriaId: id }));
+    setCategoryFilterOpen(false);
+    setBusquedaFiltroCategoria('');
+  };
+  const categoriaFiltrada = categories.find(c => c.id === filters.categoriaId);
+  const nombreCategoriaFiltro = filters.categoriaId === 'all' ? 'Todas las categorías'
+    : filters.categoriaId === 'sin-asignar' ? 'SIN ASIGNAR'
+    : categoriaFiltrada ? `${categoriaFiltrada.categoria} - ${categoriaFiltrada.subcategoria}` : 'Todas las categorías';
+
+  // Filtros activos como etiquetas, para que un filtro guardado no esconda movimientos sin que se note
+  const quitar = (cambios: Partial<typeof FILTROS_VACIOS>) => () => setFilters(prev => ({ ...prev, ...cambios }));
+  const filtrosActivos: { clave: string; texto: string; quitar: () => void; oculto?: boolean }[] = [];
+  if (filters.comentario.trim().length >= 2) filtrosActivos.push({ clave: 'comentario', texto: `«${filters.comentario.trim()}»`, quitar: quitar({ comentario: '' }) });
+  if (filters.cuentaId !== 'all') filtrosActivos.push({ clave: 'cuenta', texto: accounts.find(a => a.id === filters.cuentaId)?.nombre ?? 'Cuenta', quitar: quitar({ cuentaId: 'all', tarjetahabiente: 'all' }) });
+  if (filters.mes !== 'all') filtrosActivos.push({ clave: 'mes', texto: etiquetaPeriodo(filters.mes), quitar: quitar({ mes: 'all' }) });
+  if (filters.categoriaId !== 'all') filtrosActivos.push({ clave: 'categoria', texto: nombreCategoriaFiltro, quitar: quitar({ categoriaId: 'all' }) });
+  if (filters.tarjetahabiente !== 'all') filtrosActivos.push({ clave: 'tarjetahabiente', texto: filters.tarjetahabiente, quitar: quitar({ tarjetahabiente: 'all' }), oculto: true });
+  if (filters.tipo !== 'all') filtrosActivos.push({ clave: 'tipo', texto: filters.tipo, quitar: quitar({ tipo: 'all' }), oculto: true });
+  if (filters.minAmount || filters.maxAmount) {
+    const texto = filters.minAmount && filters.maxAmount ? `Monto ${filters.minAmount}–${filters.maxAmount}`
+      : filters.minAmount ? `Monto desde ${filters.minAmount}` : `Monto hasta ${filters.maxAmount}`;
+    filtrosActivos.push({ clave: 'monto', texto, quitar: quitar({ minAmount: '', maxAmount: '' }), oculto: true });
+  }
+  if (filters.divisa !== 'all') filtrosActivos.push({ clave: 'divisa', texto: filters.divisa, quitar: quitar({ divisa: 'all' }), oculto: true });
+  if (filters.importadas !== 'all') filtrosActivos.push({ clave: 'importadas', texto: filters.importadas === 'hoy' ? 'Importadas hoy' : 'Importadas antes de hoy', quitar: quitar({ importadas: 'all' }), oculto: true });
+  if (filters.reembolsos !== 'all') filtrosActivos.push({ clave: 'reembolsos', texto: filters.reembolsos === 'solo' ? 'Solo reembolsos' : 'Sin reembolsos', quitar: quitar({ reembolsos: 'all' }), oculto: true });
+  const filtrosOcultosActivos = filtrosActivos.filter(f => f.oculto).length;
 
   // Persistir filtros para mantenerlos tras recargas/refetch
   useEffect(() => {
@@ -200,7 +245,7 @@ export const TransactionsManager = ({
 
   // Aplicar filtros a las transacciones
   // Memo: el filtro y el orden no deben repetirse en cada tecla del formulario.
-  const filteredTransactions = useMemo(() => transactions.filter(transaction => {
+  const filteredTransactions = useMemo(() => { const hoyFiltro = new Date(); return transactions.filter(transaction => {
     if (filters.cuentaId && filters.cuentaId !== 'all' && transaction.cuentaId !== filters.cuentaId) return false;
     
     // Filtro por transacciones de hoy
@@ -237,11 +282,7 @@ export const TransactionsManager = ({
     
     if (filters.tipo && filters.tipo !== 'all' && transaction.tipo !== filters.tipo) return false;
     if (filters.divisa && filters.divisa !== 'all' && transaction.divisa !== filters.divisa) return false;
-    if (filters.mes && filters.mes !== 'all') {
-      const d = transaction.fecha;
-      const transactionMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-      if (transactionMonth !== filters.mes) return false;
-    }
+    if (filters.mes && filters.mes !== 'all' && !enPeriodo(transaction.fecha, filters.mes, hoyFiltro)) return false;
     
     // Filtro por comentario (mínimo 2 caracteres, tolerante: palabras en cualquier orden y sin acentos)
     if (filters.comentario && filters.comentario.trim().length >= 2) {
@@ -285,7 +326,7 @@ export const TransactionsManager = ({
     }
     
     return true;
-  }), [transactions, filters, categories]);
+  }); }, [transactions, filters, categories]);
 
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-US', {
@@ -295,7 +336,7 @@ export const TransactionsManager = ({
   };
 
   const resetFilters = () => {
-    setFilters({ cuentaId: 'all', mes: 'all', categoriaId: 'all', tipo: 'all', divisa: 'all', comentario: '', minAmount: '', maxAmount: '', importadas: 'all', montos: 'all', reembolsos: 'all', tarjetahabiente: 'all' });
+    setFilters({ ...FILTROS_VACIOS });
   };
 
   const resetForm = () => {
@@ -574,7 +615,7 @@ export const TransactionsManager = ({
       const newTransaction: Omit<Transaction, 'id' | 'monto'> = {
         cuentaId: original.cuentaId,
         fecha: duplicateChangeDate && duplicateDate ? parseFechaLocal(duplicateDate) : original.fecha,
-        comentario: duplicateChangeComment && duplicateComment ? duplicateComment : original.comentario,
+        comentario: duplicateChangeComment && duplicateComments[original.id]?.trim() ? duplicateComments[original.id].trim() : original.comentario,
         ingreso: original.ingreso,
         gasto: original.gasto,
         tipo: original.tipo,
@@ -586,7 +627,7 @@ export const TransactionsManager = ({
     setSelectedTransactions(new Set());
     setIsDuplicating(false);
     setDuplicateDate('');
-    setDuplicateComment('');
+    setDuplicateComments({});
     setDuplicateChangeDate(false);
     setDuplicateChangeComment(false);
   };
@@ -597,7 +638,19 @@ export const TransactionsManager = ({
   acciones.current = { seleccionar: handleSelectTransaction, editar: handleEdit, crearPendiente: handleCreatePendingFromTx, eliminar: onDeleteTransaction };
   const categoriaPorId = useMemo(() => new Map(categories.map(c => [c.id, c])), [categories]);
   const cuentaPorId = useMemo(() => new Map(accounts.map(a => [a.id, a])), [accounts]);
-  const filasTabla = useMemo(() => sortedTransactions.map((transaction) => (
+  // Paginación: 0 = todas
+  useEffect(() => { setPagina(1); }, [filters, sortField, sortDirection, porPagina]);
+  useEffect(() => {
+    try { localStorage.setItem('transactions_por_pagina', String(porPagina)); } catch { /* ignore */ }
+  }, [porPagina]);
+  const totalPaginas = porPagina > 0 ? Math.max(1, Math.ceil(sortedTransactions.length / porPagina)) : 1;
+  const paginaActual = Math.min(pagina, totalPaginas);
+  const visibles = useMemo(
+    () => (porPagina > 0 ? sortedTransactions.slice((paginaActual - 1) * porPagina, paginaActual * porPagina) : sortedTransactions),
+    [sortedTransactions, porPagina, paginaActual],
+  );
+
+  const filasTabla = useMemo(() => visibles.map((transaction) => (
                 <TableRow key={transaction.id}>
                   {!soloLectura && <TableCell>
                     <Checkbox
@@ -714,7 +767,7 @@ export const TransactionsManager = ({
                     </div>
                   </TableCell>}
                 </TableRow>
-  )), [sortedTransactions, selectedTransactions, categoriaPorId, cuentaPorId, pendingByTxId, soloLectura]);
+  )), [visibles, selectedTransactions, categoriaPorId, cuentaPorId, pendingByTxId, soloLectura]);
 
   return (
     <div className="space-y-6">
@@ -760,7 +813,7 @@ export const TransactionsManager = ({
                           <CommandList>
                             <CommandEmpty>No se encontró la cuenta.</CommandEmpty>
                             <CommandGroup>
-                              {cuentasPorUso.map((account) => (
+                              {cuentasPorUso.filter(a => !a.archivada || a.id === formData.cuentaId).map((account) => (
                                 <CommandItem
                                   key={account.id}
                                   value={`${account.nombre} ${account.divisa}`}
@@ -1048,7 +1101,7 @@ export const TransactionsManager = ({
                           </SelectTrigger>
                           <SelectContent>
                             {cuentasPorUso
-                              .filter(account => account.id !== formData.cuentaId)
+                              .filter(account => account.id !== formData.cuentaId && !account.archivada)
                               .map((account) => (
                               <SelectItem key={account.id} value={account.id}>
                                 {account.nombre} ({account.divisa})
@@ -1369,7 +1422,7 @@ export const TransactionsManager = ({
           setIsDuplicating(open);
           if (!open) {
             setDuplicateDate('');
-            setDuplicateComment('');
+            setDuplicateComments({});
             setDuplicateChangeDate(false);
             setDuplicateChangeComment(false);
           }
@@ -1419,18 +1472,31 @@ export const TransactionsManager = ({
                   <Checkbox
                     id="duplicate-change-comment"
                     checked={duplicateChangeComment}
-                    onCheckedChange={(checked) => setDuplicateChangeComment(checked as boolean)}
+                    onCheckedChange={(checked) => {
+                      setDuplicateChangeComment(checked as boolean);
+                      // Cada copia empieza con el comentario de su original, para cambiar solo lo necesario
+                      if (checked) setDuplicateComments(Object.fromEntries(
+                        transactions.filter(t => selectedTransactions.has(t.id)).map(t => [t.id, t.comentario]),
+                      ));
+                    }}
                   />
                   <Label htmlFor="duplicate-change-comment" className="cursor-pointer">Cambiar comentario</Label>
                 </div>
                 {duplicateChangeComment && (
-                  <div>
-                    <Input
-                      id="duplicate-comment"
-                      value={duplicateComment}
-                      onChange={(e) => setDuplicateComment(e.target.value)}
-                      placeholder="Nuevo comentario para las copias"
-                    />
+                  <div className="space-y-3 max-h-[45vh] overflow-y-auto pr-1">
+                    {sortedTransactions.filter(t => selectedTransactions.has(t.id)).map(t => (
+                      <div key={t.id} className="space-y-1">
+                        <Label htmlFor={`duplicate-comment-${t.id}`} className="text-xs text-muted-foreground font-normal">
+                          {t.fecha.toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric' })} · {cuentaPorId.get(t.cuentaId)?.nombre ?? ''} · {FORMATO_MONTO.format(t.ingreso > 0 ? t.ingreso : t.gasto)} {t.divisa}
+                        </Label>
+                        <Input
+                          id={`duplicate-comment-${t.id}`}
+                          value={duplicateComments[t.id] ?? ''}
+                          onChange={(e) => { const v = e.target.value; setDuplicateComments(prev => ({ ...prev, [t.id]: v })); }}
+                          placeholder={t.comentario}
+                        />
+                      </div>
+                    ))}
                   </div>
                 )}
               </div>
@@ -1441,7 +1507,7 @@ export const TransactionsManager = ({
                 </Button>
                 <Button 
                   onClick={handleBulkDuplicate} 
-                  disabled={(duplicateChangeDate && !duplicateDate) || (duplicateChangeComment && !duplicateComment)}
+                  disabled={(duplicateChangeDate && !duplicateDate) || (duplicateChangeComment && [...selectedTransactions].some(id => !duplicateComments[id]?.trim()))}
                 >
                   Duplicar Transacciones
                 </Button>
@@ -1454,36 +1520,160 @@ export const TransactionsManager = ({
 
       {/* Filtros */}
       <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center justify-between">
-            Filtros
-            <Button variant="outline" size="sm" onClick={resetFilters}>
-              Limpiar Filtros
-            </Button>
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4">
+        <CardContent className="pt-6 space-y-4">
+          <Collapsible open={masFiltros} onOpenChange={setMasFiltros}>
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div>
+              <Label htmlFor="filter-comentario">Buscar</Label>
+              <Input
+                id="filter-comentario"
+                type="text"
+                placeholder="Buscar por comentario (min. 2 letras)"
+                value={filters.comentario}
+                onChange={(e) => setFilters(prev => ({ ...prev, comentario: e.target.value }))}
+              />
+              {filters.comentario.trim().length > 0 && filters.comentario.trim().length < 2 && (
+                <p className="text-xs text-muted-foreground mt-1">
+                  Mínimo 2 caracteres para filtrar
+                </p>
+              )}
+            </div>
+            
             <div>
               <Label htmlFor="filter-cuenta">Cuenta</Label>
-              <Select 
-                value={filters.cuentaId} 
-                onValueChange={(value) => setFilters(prev => ({ ...prev, cuentaId: value, tarjetahabiente: 'all' }))}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Todas las cuentas" />
+              <Popover open={accountFilterOpen} onOpenChange={setAccountFilterOpen}>
+                <PopoverTrigger asChild>
+                  <Button id="filter-cuenta" variant="outline" role="combobox" aria-expanded={accountFilterOpen} className="w-full justify-between font-normal">
+                    <span className="truncate">{filters.cuentaId === 'all' ? 'Todas las cuentas' : accounts.find(a => a.id === filters.cuentaId)?.nombre ?? 'Todas las cuentas'}</span>
+                    <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-full p-0 bg-background z-50" align="start">
+                  <Command>
+                    <CommandInput placeholder="Buscar cuenta..." />
+                    <CommandList>
+                      <CommandEmpty>No se encontró la cuenta.</CommandEmpty>
+                      <CommandGroup>
+                        {[{ id: 'all', nombre: 'Todas las cuentas' }, ...cuentasFiltro].map(account => (
+                          <CommandItem
+                            key={account.id}
+                            value={account.nombre}
+                            onSelect={() => {
+                              setFilters(prev => ({ ...prev, cuentaId: account.id, tarjetahabiente: 'all' }));
+                              setAccountFilterOpen(false);
+                            }}
+                          >
+                            <Check className={cn('mr-2 h-4 w-4', filters.cuentaId === account.id ? 'opacity-100' : 'opacity-0')} />
+                            {account.nombre}
+                          </CommandItem>
+                        ))}
+                      </CommandGroup>
+                    </CommandList>
+                  </Command>
+                </PopoverContent>
+              </Popover>
+            </div>
+
+            <div>
+              <Label htmlFor="filter-mes">Periodo</Label>
+              <Select value={filters.mes} onValueChange={(value) => setFilters(prev => ({ ...prev, mes: value }))}>
+                <SelectTrigger id="filter-mes">
+                  <SelectValue>{etiquetaPeriodo(filters.mes)}</SelectValue>
                 </SelectTrigger>
                 <SelectContent className="bg-background z-50">
-                  <SelectItem value="all">Todas las cuentas</SelectItem>
-                  {accountsWithTransactions.map((account) => (
-                    <SelectItem key={account.id} value={account.id}>
-                      {account.nombre}
-                    </SelectItem>
-                  ))}
+                  {PERIODOS.map(([valor, texto]) => <SelectItem key={valor} value={valor}>{texto}</SelectItem>)}
+                  {Array.from({ length: 13 }, (_, i) => {
+                    const now = new Date();
+                    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+                    const value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+                    return <SelectItem key={value} value={value}>{etiquetaPeriodo(value)}</SelectItem>;
+                  })}
                 </SelectContent>
               </Select>
             </div>
+            <div>
+              <Label htmlFor="filter-categoria">Categoría</Label>
+              <Popover open={categoryFilterOpen} onOpenChange={(abierto) => { setCategoryFilterOpen(abierto); if (!abierto) setBusquedaFiltroCategoria(''); }}>
+                <PopoverTrigger asChild>
+                  <Button id="filter-categoria" variant="outline" role="combobox" aria-expanded={categoryFilterOpen} className="w-full justify-between font-normal">
+                    <span className="truncate">{nombreCategoriaFiltro}</span>
+                    <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-full p-0 bg-background" align="start">
+                  <Command>
+                    <CommandInput placeholder="Buscar categoría..." value={busquedaFiltroCategoria} onValueChange={setBusquedaFiltroCategoria} />
+                    <CommandList>
+                      <CommandEmpty>No se encontraron categorías.</CommandEmpty>
+                      <CommandGroup>
+                        <CommandItem value="Todas las categorías" onSelect={() => elegirCategoriaFiltro('all')}>
+                          <Check className={cn('mr-2 h-4 w-4', filters.categoriaId === 'all' ? 'opacity-100' : 'opacity-0')} />
+                          Todas las categorías
+                        </CommandItem>
+                        <CommandItem value="Sin asignar" onSelect={() => elegirCategoriaFiltro('sin-asignar')}>
+                          <Check className={cn('mr-2 h-4 w-4', filters.categoriaId === 'sin-asignar' ? 'opacity-100' : 'opacity-0')} />
+                          <span className="text-destructive font-semibold">SIN ASIGNAR</span>
+                        </CommandItem>
+                      </CommandGroup>
+                      {!busquedaFiltroCategoria && frecuentesFiltro.length > 0 && (
+                        <CommandGroup heading="Frecuentes">
+                          {frecuentesFiltro.map(c => (
+                            <CommandItem key={`frecuente-${c.id}`} value={`frecuente ${c.id}`} onSelect={() => elegirCategoriaFiltro(c.id)}>
+                              <Check className={cn('mr-2 h-4 w-4', filters.categoriaId === c.id ? 'opacity-100' : 'opacity-0')} />
+                              {c.categoria} - {c.subcategoria}
+                            </CommandItem>
+                          ))}
+                        </CommandGroup>
+                      )}
+                      {gruposFiltro.map(g => (
+                        <CommandGroup key={g.categoria} heading={g.categoria}>
+                          {g.subcategorias.map(c => (
+                            <CommandItem key={c.id} value={`${c.categoria} ${c.subcategoria}`} onSelect={() => elegirCategoriaFiltro(c.id)}>
+                              <Check className={cn('mr-2 h-4 w-4', filters.categoriaId === c.id ? 'opacity-100' : 'opacity-0')} />
+                              {c.subcategoria}
+                            </CommandItem>
+                          ))}
+                        </CommandGroup>
+                      ))}
+                      {archivadasFiltro.length > 0 && (
+                        <CommandGroup heading="Archivadas">
+                          {archivadasFiltro.map(c => (
+                            <CommandItem key={c.id} value={`${c.categoria} ${c.subcategoria} archivada`} onSelect={() => elegirCategoriaFiltro(c.id)}>
+                              <Check className={cn('mr-2 h-4 w-4', filters.categoriaId === c.id ? 'opacity-100' : 'opacity-0')} />
+                              <span className="text-muted-foreground">{c.categoria} - {c.subcategoria}</span>
+                            </CommandItem>
+                          ))}
+                        </CommandGroup>
+                      )}
+                    </CommandList>
+                  </Command>
+                </PopoverContent>
+              </Popover>
+            </div>
+          </div>
 
+          <div className="flex flex-wrap items-center gap-2 mt-4">
+            <CollapsibleTrigger asChild>
+              <Button variant="outline" size="sm">
+                <SlidersHorizontal className="h-4 w-4 mr-2" />
+                Más filtros{filtrosOcultosActivos > 0 ? ` (${filtrosOcultosActivos})` : ''}
+              </Button>
+            </CollapsibleTrigger>
+            {filtrosActivos.map(f => (
+              <Badge key={f.clave} variant="secondary" className="gap-1 pr-1 font-normal">
+                {f.texto}
+                <button type="button" onClick={f.quitar} className="rounded-sm p-0.5 hover:bg-muted-foreground/20" aria-label={`Quitar filtro ${f.texto}`}>
+                  <X className="h-3 w-3" />
+                </button>
+              </Badge>
+            ))}
+            {filtrosActivos.length > 1 && (
+              <Button variant="ghost" size="sm" onClick={resetFilters}>Limpiar todo</Button>
+            )}
+          </div>
+
+          <CollapsibleContent>
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 border-t pt-4 mt-4">
             {(() => {
               const selectedFilterAccount = accounts.find(a => a.id === filters.cuentaId);
               const isCreditCardSelected = selectedFilterAccount?.tipo === 'Tarjeta de Crédito';
@@ -1521,132 +1711,6 @@ export const TransactionsManager = ({
             })()}
 
             <div>
-              <Label htmlFor="filter-comentario">Buscar</Label>
-              <Input
-                id="filter-comentario"
-                type="text"
-                placeholder="Buscar por comentario (min. 2 letras)"
-                value={filters.comentario}
-                onChange={(e) => setFilters(prev => ({ ...prev, comentario: e.target.value }))}
-              />
-              {filters.comentario.trim().length > 0 && filters.comentario.trim().length < 2 && (
-                <p className="text-xs text-muted-foreground mt-1">
-                  Mínimo 2 caracteres para filtrar
-                </p>
-              )}
-            </div>
-            
-            <div>
-              <Label htmlFor="filter-mes">Mes</Label>
-              <Select 
-                value={filters.mes} 
-                onValueChange={(value) => setFilters(prev => ({ ...prev, mes: value }))}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Todos los meses" />
-                </SelectTrigger>
-                <SelectContent className="bg-background z-50">
-                  <SelectItem value="all">Todos los meses</SelectItem>
-                  {Array.from({ length: 13 }, (_, i) => {
-                    const now = new Date();
-                    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-                    const value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-                    const label = d.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' });
-                    return (
-                      <SelectItem key={value} value={value}>
-                        {label.charAt(0).toUpperCase() + label.slice(1)}
-                      </SelectItem>
-                    );
-                  })}
-                </SelectContent>
-              </Select>
-            </div>
-            <div>
-              <Label htmlFor="filter-categoria">Categoría</Label>
-              <Popover open={categoryFilterOpen} onOpenChange={setCategoryFilterOpen}>
-                <PopoverTrigger asChild>
-                  <Button
-                    variant="outline"
-                    role="combobox"
-                    aria-expanded={categoryFilterOpen}
-                    className="w-full justify-between"
-                  >
-                    {filters.categoriaId === 'all' 
-                      ? 'Todas las categorías' 
-                      : filters.categoriaId === 'sin-asignar'
-                      ? 'SIN ASIGNAR'
-                      : categories.find(cat => cat.id === filters.categoriaId)?.categoria + ' - ' + categories.find(cat => cat.id === filters.categoriaId)?.subcategoria || 'Seleccionar categoría'
-                    }
-                    <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-full p-0 bg-background">
-                  <Command>
-                    <CommandInput placeholder="Buscar categoría..." />
-                    <CommandList>
-                      <CommandEmpty>No se encontraron categorías.</CommandEmpty>
-                      <CommandGroup>
-                        <CommandItem
-                          value="all"
-                          onSelect={() => {
-                            setFilters(prev => ({ ...prev, categoriaId: 'all' }));
-                            setCategoryFilterOpen(false);
-                          }}
-                        >
-                          <Check
-                            className={cn(
-                              "mr-2 h-4 w-4",
-                              filters.categoriaId === 'all' ? "opacity-100" : "opacity-0"
-                            )}
-                          />
-                          Todas las categorías
-                        </CommandItem>
-                        <CommandItem
-                          value="sin-asignar"
-                          onSelect={() => {
-                            setFilters(prev => ({ ...prev, categoriaId: 'sin-asignar' }));
-                            setCategoryFilterOpen(false);
-                          }}
-                        >
-                          <Check
-                            className={cn(
-                              "mr-2 h-4 w-4",
-                              filters.categoriaId === 'sin-asignar' ? "opacity-100" : "opacity-0"
-                            )}
-                          />
-                          <span className="text-destructive font-semibold">SIN ASIGNAR</span>
-                        </CommandItem>
-                        {categories
-                          .filter((category) => !(
-                            category.categoria && category.subcategoria &&
-                            category.categoria.trim().toLowerCase() === 'sin asignar' &&
-                            category.subcategoria.trim().toLowerCase() === 'sin asignar'
-                          ))
-                          .map((category) => (
-                            <CommandItem
-                              key={category.id}
-                              value={`${category.categoria} ${category.subcategoria}`}
-                              onSelect={() => {
-                                setFilters(prev => ({ ...prev, categoriaId: category.id }));
-                                setCategoryFilterOpen(false);
-                              }}
-                            >
-                              <Check
-                                className={cn(
-                                  "mr-2 h-4 w-4",
-                                  filters.categoriaId === category.id ? "opacity-100" : "opacity-0"
-                                )}
-                              />
-                              <span className="font-bold">{category.categoria}</span> - <span className="font-normal">{category.subcategoria}</span>
-                            </CommandItem>
-                          ))}
-                      </CommandGroup>
-                    </CommandList>
-                  </Command>
-                </PopoverContent>
-              </Popover>
-            </div>
-            <div>
               <Label htmlFor="filter-tipo">Tipo</Label>
               <Select 
                 value={filters.tipo} 
@@ -1664,7 +1728,16 @@ export const TransactionsManager = ({
                 </SelectContent>
               </Select>
             </div>
-
+            <div>
+              <Label htmlFor="filter-min-amount">Monto</Label>
+              <div className="flex items-center gap-2">
+                <Input id="filter-min-amount" type="number" step="0.01" min="0" placeholder="Desde" value={filters.minAmount}
+                  onChange={(e) => setFilters(prev => ({ ...prev, minAmount: e.target.value }))} />
+                <span className="text-muted-foreground">–</span>
+                <Input id="filter-max-amount" type="number" step="0.01" min="0" placeholder="Hasta" aria-label="Monto hasta" value={filters.maxAmount}
+                  onChange={(e) => setFilters(prev => ({ ...prev, maxAmount: e.target.value }))} />
+              </div>
+            </div>
             <div>
               <Label htmlFor="filter-divisa">Divisa</Label>
               <Select 
@@ -1682,35 +1755,8 @@ export const TransactionsManager = ({
                 </SelectContent>
               </Select>
             </div>
-            
             <div>
-              <Label htmlFor="filter-min-amount">Monto Mínimo</Label>
-              <Input
-                id="filter-min-amount"
-                type="number"
-                step="0.01"
-                min="0"
-                placeholder="Monto mínimo"
-                value={filters.minAmount}
-                onChange={(e) => setFilters(prev => ({ ...prev, minAmount: e.target.value }))}
-              />
-            </div>
-            
-            <div>
-              <Label htmlFor="filter-max-amount">Monto Máximo</Label>
-              <Input
-                id="filter-max-amount"
-                type="number"
-                step="0.01"
-                min="0"
-                placeholder="Monto máximo"
-                value={filters.maxAmount}
-                onChange={(e) => setFilters(prev => ({ ...prev, maxAmount: e.target.value }))}
-              />
-            </div>
-            
-            <div>
-              <Label htmlFor="filter-importadas">Transacciones Importadas</Label>
+              <Label htmlFor="filter-importadas">Importadas</Label>
               <Select 
                 value={filters.importadas} 
                 onValueChange={(value) => setFilters(prev => ({ ...prev, importadas: value }))}
@@ -1725,24 +1771,6 @@ export const TransactionsManager = ({
                 </SelectContent>
               </Select>
             </div>
-            
-            <div>
-              <Label htmlFor="filter-montos">Tipo de Monto</Label>
-              <Select 
-                value={filters.montos} 
-                onValueChange={(value) => setFilters(prev => ({ ...prev, montos: value }))}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Todos" />
-                </SelectTrigger>
-                <SelectContent className="bg-background z-50">
-                  <SelectItem value="all">Todos</SelectItem>
-                  <SelectItem value="positivos">Solo Positivos (Ingresos)</SelectItem>
-                  <SelectItem value="negativos">Solo Negativos (Gastos)</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            
             <div>
               <Label htmlFor="filter-reembolsos">Reembolsos</Label>
               <Select 
@@ -1759,7 +1787,9 @@ export const TransactionsManager = ({
                 </SelectContent>
               </Select>
             </div>
-          </div>
+            </div>
+          </CollapsibleContent>
+          </Collapsible>
         </CardContent>
       </Card>
 
@@ -1922,6 +1952,36 @@ export const TransactionsManager = ({
               {filasTabla}
             </TableBody>
           </Table>
+          {sortedTransactions.length > 0 && (
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4 mt-2 text-sm">
+              <p className="text-muted-foreground tabular-nums">
+                {porPagina > 0
+                  ? `${(paginaActual - 1) * porPagina + 1}–${Math.min(paginaActual * porPagina, sortedTransactions.length)} de ${sortedTransactions.length}`
+                  : `${sortedTransactions.length} de ${sortedTransactions.length}`}
+              </p>
+              <div className="flex items-center gap-2">
+                <span className="text-muted-foreground">Por página</span>
+                <Select value={String(porPagina)} onValueChange={v => setPorPagina(Number(v))}>
+                  <SelectTrigger className="h-8 w-[90px]"><SelectValue /></SelectTrigger>
+                  <SelectContent className="bg-background z-50">
+                    {[25, 50, 100, 250].map(n => <SelectItem key={n} value={String(n)}>{n}</SelectItem>)}
+                    <SelectItem value="0">Todas</SelectItem>
+                  </SelectContent>
+                </Select>
+                {porPagina > 0 && totalPaginas > 1 && (
+                  <>
+                    <Button variant="outline" size="sm" className="h-8 w-8 p-0" disabled={paginaActual <= 1} onClick={() => setPagina(paginaActual - 1)} aria-label="Página anterior">
+                      <ChevronLeft className="h-4 w-4" />
+                    </Button>
+                    <span className="tabular-nums">{paginaActual} / {totalPaginas}</span>
+                    <Button variant="outline" size="sm" className="h-8 w-8 p-0" disabled={paginaActual >= totalPaginas} onClick={() => setPagina(paginaActual + 1)} aria-label="Página siguiente">
+                      <ChevronRight className="h-4 w-4" />
+                    </Button>
+                  </>
+                )}
+              </div>
+            </div>
+          )}
         </CardContent>
       </Card>
     </div>
