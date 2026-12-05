@@ -9,6 +9,13 @@ interface ChangelogEntry {
 
 const changelog: ChangelogEntry[] = [
   {
+    version: '11.5',
+    date: 'Diciembre 2026',
+    changes: [
+      { icon: <Tag className="h-4 w-4" />, text: 'Categorías: ahora puedes archivar las que ya no usas aunque tengan movimientos. Dejan de ofrecerse al crear movimientos, importar, crear reglas y en vencimientos, pero el historial y los informes las conservan. Se recuperan desde el filtro «Archivadas»', type: 'feature' },
+    ],
+  },
+  {
     version: '11.4',
     date: 'Diciembre 2026',
     changes: [
