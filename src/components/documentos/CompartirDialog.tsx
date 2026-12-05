@@ -24,7 +24,7 @@ export type FormatoSalida = 'pdf' | 'jpeg';
  * Arma los archivos a enviar; sin fotos ni PDF en ningún documento, ninguno (se comparte solo el texto).
  * PDF: uno solo con la nota (tal como quedó editada) en la primera hoja y debajo las fotos de cada documento con su título.
  * JPEG: una imagen por documento con sus fotos juntas; la nota va en el mensaje.
- * Los PDF que no se pudieron convertir en imagen al subirlos van aparte, tal cual.
+ * Los PDF guardados completos van aparte, tal cual.
  */
 async function armarArchivos(docs: Documento[], personas: Persona[], nota: string, formato: FormatoSalida, bajar: (ruta: string) => Promise<Blob>): Promise<File[]> {
   if (!docs.some(d => d.archivos.length)) return [];
@@ -37,10 +37,14 @@ async function armarArchivos(docs: Documento[], personas: Persona[], nota: strin
     const nombre = nombreArchivo([d], personas);
     const bloque: BloquePdf = { lineas: ['', `${tituloDocumento(d)} — ${porId.get(d.persona_id)?.nombre ?? ''}`], imagenes: [] };
     const fotos: Blob[] = [];
+    const pdfsDelDoc = d.archivos.filter(r => r.endsWith('.pdf')).length;
+    let k = 0;
     for (const ruta of d.archivos) {
       const blob = await bajar(ruta);
       if (ruta.endsWith('.pdf')) {
-        originales.push(new File([blob], nombre.replace(/\.pdf$/, ` (original ${originales.length + 1}).pdf`), { type: 'application/pdf' }));
+        // El PDF guardado completo va tal cual, con el nombre del documento.
+        k++;
+        originales.push(new File([blob], pdfsDelDoc === 1 ? nombre : nombre.replace(/\.pdf$/, ` (${k}).pdf`), { type: 'application/pdf' }));
         continue;
       }
       fotos.push(blob);
@@ -53,7 +57,12 @@ async function armarArchivos(docs: Documento[], personas: Persona[], nota: strin
     if (formato === 'jpeg' && fotos.length) jpegs.push(new File([await unirEnJpeg(fotos)], nombre.replace(/\.pdf$/, '.jpg'), { type: 'image/jpeg' }));
   }
   if (formato === 'jpeg') return [...jpegs, ...originales];
-  return [new File([crearPdf(bloques)], nombreArchivo(docs, personas), { type: 'application/pdf' }), ...originales];
+  // Sin fotos que maquetar (solo PDF originales), no se envuelve nada: van los originales y el texto en el mensaje.
+  if (bloques.length === 1) return originales;
+  const nombrePdf = nombreArchivo(docs, personas);
+  // Si el documento tiene fotos y un PDF original, el original no puede llamarse igual que el PDF armado.
+  const aparte = originales.map(f => (f.name === nombrePdf ? new File([f], nombrePdf.replace(/\.pdf$/, ' (original).pdf'), { type: f.type }) : f));
+  return [new File([crearPdf(bloques)], nombrePdf, { type: 'application/pdf' }), ...aparte];
 }
 
 const descargar = (f: File) => {
@@ -79,6 +88,8 @@ export function CompartirDialog({ documentos, personas, onCerrar }: Props) {
   const asunto = documentos.length === 1 ? nombreArchivo(documentos, personas).replace(/\.pdf$/, '') : `Documentos (${documentos.length})`;
 
   const conArchivos = documentos.some(d => d.archivos.length > 0);
+  /** Hay fotos que maquetar; si solo hay PDF originales, van tal cual y no hay formato que elegir. */
+  const conFotos = documentos.some(d => d.archivos.some(r => !r.endsWith('.pdf')));
   // Las fotos se bajan una vez por apertura: rehacer el PDF al editar la nota no vuelve a descargarlas.
   const cache = useRef(new Map<string, Promise<Blob>>());
   useEffect(() => { if (!abierto) cache.current.clear(); }, [abierto]);
@@ -151,13 +162,15 @@ export function CompartirDialog({ documentos, personas, onCerrar }: Props) {
           <DialogDescription>
             {!conArchivos
               ? 'Ninguno tiene foto: se envía solo el texto.'
+              : !conFotos
+                ? 'Se envía el PDF original tal cual, con todas sus hojas; el texto va en el mensaje.'
               : formato === 'pdf'
                 ? 'Un PDF con este texto en la primera hoja y las fotos a tamaño real, que impreso sirve como copia.'
                 : 'Una imagen por documento con foto, con frente y reverso juntos. El texto va en el mensaje.'} Puedes editar el texto antes.
           </DialogDescription>
         </DialogHeader>
 
-        {conArchivos && <div role="radiogroup" aria-label="Formato" className="inline-flex self-start rounded-lg bg-muted p-1 gap-1">
+        {conFotos && <div role="radiogroup" aria-label="Formato" className="inline-flex self-start rounded-lg bg-muted p-1 gap-1">
           {(['pdf', 'jpeg'] as const).map(f => (
             <button key={f} type="button" role="radio" aria-checked={formato === f} onClick={() => setFormato(f)}
               className={cn('rounded-md px-3 py-1.5 text-sm font-medium transition-colors',
@@ -182,7 +195,7 @@ export function CompartirDialog({ documentos, personas, onCerrar }: Props) {
           <div className="grid grid-cols-2 gap-2 w-full">
             <Button type="button" variant="outline" onClick={() => abrirCon('whatsapp')} disabled={preparando}><MessageCircle className="h-4 w-4 mr-2" />WhatsApp</Button>
             <Button type="button" variant="outline" onClick={() => abrirCon('correo')} disabled={preparando}><Mail className="h-4 w-4 mr-2" />Correo</Button>
-            {conArchivos && <Button type="button" variant="outline" onClick={() => archivos?.forEach(descargar)} disabled={preparando}><Download className="h-4 w-4 mr-2" />Descargar {formato === 'pdf' ? 'PDF' : 'JPEG'}</Button>}
+            {conArchivos && <Button type="button" variant="outline" onClick={() => archivos?.forEach(descargar)} disabled={preparando}><Download className="h-4 w-4 mr-2" />Descargar {formato === 'pdf' || !conFotos ? 'PDF' : 'JPEG'}</Button>}
             <Button type="button" variant="outline" onClick={copiarNota} className={cn(!conArchivos && 'col-span-2')}><Copy className="h-4 w-4 mr-2" />Copiar texto</Button>
           </div>
         </DialogFooter>

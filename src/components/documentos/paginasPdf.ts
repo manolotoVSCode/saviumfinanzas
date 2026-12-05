@@ -38,3 +38,18 @@ export async function paginasPdf(archivo: Blob, op: { lado?: number; max?: numbe
     await tarea.destroy();
   }
 }
+
+/** Número de hojas de un PDF, sin dibujarlas. */
+export async function contarPaginas(archivo: Blob): Promise<number> {
+  const [pdfjs, { default: worker }] = await Promise.all([
+    import('pdfjs-dist'),
+    import('pdfjs-dist/build/pdf.worker.min.mjs?url'),
+  ]);
+  pdfjs.GlobalWorkerOptions.workerSrc = worker;
+  const tarea = pdfjs.getDocument({ data: new Uint8Array(await archivo.arrayBuffer()) });
+  try {
+    return (await tarea.promise).numPages;
+  } finally {
+    await tarea.destroy();
+  }
+}

@@ -65,6 +65,8 @@ interface InfoTipo {
   avisoDias: number;
   /** Solo número: normalmente no hay nada que fotografiar (trámites en línea, claves). La foto queda opcional. */
   sinArchivo?: boolean;
+  /** Al subir un PDF se propone guardarlo completo (actas, títulos: valen con todas sus hojas, sellos y firmas). */
+  pdfCompleto?: boolean;
   /** Pista para el campo «Nombre» del editor. */
   pistaNombre?: string;
 }
@@ -78,20 +80,20 @@ export const TIPOS: Record<TipoDocumento, InfoTipo> = {
   ine: { titulo: 'INE', numero: 'Clave de elector', formato: 'tarjeta', datos: ['CIC', 'OCR'], avisoDias: 120 },
   licencia: { titulo: 'Licencia de conducir', numero: 'Número de licencia', formato: 'tarjeta', datos: [], avisoDias: 60 },
   curp: { titulo: 'CURP', numero: 'CURP', formato: 'carta', datos: [], avisoDias: 0, sinArchivo: true },
-  rfc: { titulo: 'RFC / Constancia fiscal', numero: 'RFC', formato: 'carta', datos: ['idCIF'], avisoDias: 0, sinArchivo: true },
+  rfc: { titulo: 'RFC / Constancia fiscal', numero: 'RFC', formato: 'carta', datos: ['idCIF'], avisoDias: 0, sinArchivo: true, pdfCompleto: true },
   nss: { titulo: 'Seguridad Social (México)', numero: 'NSS', formato: 'carta', datos: [], avisoDias: 0, sinArchivo: true },
   dni: { titulo: 'DNI (España)', numero: 'Número de DNI', formato: 'tarjeta', datos: ['Número de soporte'], avisoDias: 120 },
   nie: { titulo: 'NIE / TIE (España)', numero: 'NIE', formato: 'tarjeta', datos: ['Número de soporte'], avisoDias: 120 },
   nuss: { titulo: 'Seguridad Social (España)', numero: 'Número de afiliación (NUSS)', formato: 'carta', datos: [], avisoDias: 0, sinArchivo: true },
   cuenta_bancaria: { titulo: 'Cuenta bancaria', numero: 'Número de cuenta', formato: 'carta', datos: ['CLABE', 'IBAN', 'SWIFT / BIC'], avisoDias: 0, sinArchivo: true, pistaNombre: 'Banco y alias (p. ej. BBVA nómina)' },
   tarjeta_sanitaria: { titulo: 'Tarjeta sanitaria', numero: 'Código (CIP)', formato: 'tarjeta', datos: ['Comunidad autónoma'], avisoDias: 60 },
-  acta_nacimiento: { titulo: 'Acta de nacimiento', numero: 'Identificador electrónico', formato: 'carta', datos: [], avisoDias: 0 },
+  acta_nacimiento: { titulo: 'Acta de nacimiento', numero: 'Identificador electrónico', formato: 'carta', datos: [], avisoDias: 0, pdfCompleto: true },
   residencia: { titulo: 'Tarjeta de residencia', numero: 'Número de documento', formato: 'tarjeta', datos: [], avisoDias: 180 },
   seguro_medico: { titulo: 'Seguro médico', numero: 'Número de póliza', formato: 'tarjeta', datos: ['Aseguradora', 'Número de certificado', 'Teléfono de siniestros'], avisoDias: 45 },
-  cartilla_vacunacion: { titulo: 'Cartilla de vacunación', numero: 'Folio', formato: 'carta', datos: [], avisoDias: 0 },
-  cedula_profesional: { titulo: 'Título / Cédula profesional', numero: 'Número de cédula', formato: 'carta', datos: [], avisoDias: 0 },
+  cartilla_vacunacion: { titulo: 'Cartilla de vacunación', numero: 'Folio', formato: 'carta', datos: [], avisoDias: 0, pdfCompleto: true },
+  cedula_profesional: { titulo: 'Título / Cédula profesional', numero: 'Número de cédula', formato: 'carta', datos: [], avisoDias: 0, pdfCompleto: true },
   viajero_frecuente: { titulo: 'Viajero frecuente', numero: 'Número de socio', formato: 'tarjeta', datos: ['Programa'], avisoDias: 0, sinArchivo: true },
-  otro: { titulo: 'Otro', numero: 'Número', formato: 'libre', datos: [], avisoDias: 60 },
+  otro: { titulo: 'Otro', numero: 'Número', formato: 'libre', datos: [], avisoDias: 60, pdfCompleto: true },
 };
 
 export const ORDEN_TIPOS = Object.keys(TIPOS) as TipoDocumento[];

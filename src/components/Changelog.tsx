@@ -9,6 +9,13 @@ interface ChangelogEntry {
 
 const changelog: ChangelogEntry[] = [
   {
+    version: '11.13',
+    date: 'Diciembre 2026',
+    changes: [
+      { icon: <Shield className="h-4 w-4" />, text: 'Documentos: un PDF de varias hojas (acta, título, escritura) se guarda completo, sin recortar, hasta 25 MB; se ve entero y se comparte tal cual', type: 'feature' },
+    ],
+  },
+  {
     version: '11.12',
     date: 'Diciembre 2026',
     changes: [
