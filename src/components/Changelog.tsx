@@ -9,6 +9,14 @@ interface ChangelogEntry {
 
 const changelog: ChangelogEntry[] = [
   {
+    version: '11.14',
+    date: 'Diciembre 2026',
+    changes: [
+      { icon: <Bell className="h-4 w-4" />, text: 'Alertas: los documentos vencidos o por vencer avisan en Alertas y en el resumen del móvil, según el plazo de aviso de cada tipo; si los renuevas o se vencen, vuelven a avisar', type: 'feature' },
+      { icon: <BarChart3 className="h-4 w-4" />, text: 'Inversiones: vuelven las tarjetas de totales; el rendimiento suma el cambio de valor y los intereses cobrados en otras cuentas, sin contar nada dos veces, y «Cobrado este año» indica que ya va incluido', type: 'fix' },
+    ],
+  },
+  {
     version: '11.13',
     date: 'Diciembre 2026',
     changes: [

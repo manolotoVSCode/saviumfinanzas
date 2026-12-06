@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Investment, InvestmentValuation } from '@/types/investments';
-import { aportesCuenta, cobradoInversionesAnio, investmentReturn, totalesInversiones, valorActualInversion } from './investmentReturn';
+import { aportesCuenta, cobradoInversionesAnio, investmentReturn, rendimientoInversiones, totalesInversiones, valorActualInversion } from './investmentReturn';
 
 const inv = (over: Partial<Investment>): Investment => ({
   id: 'i1', user_id: 'u', nombre: 'Cetes', tipo: 'Renta fija', tipo_id: null,
@@ -152,5 +152,41 @@ describe('cobradoInversionesAnio', () => {
       t('2026-02-01', 700, { categoria: 'Sueldo' }),        // otro ingreso
     ], 2026, convert, 'MXN');
     expect(r).toBe(2000);
+  });
+});
+
+describe('rendimientoInversiones', () => {
+  const RATES = { MXN: 1, USD: 20, EUR: 22 };
+  const convert = (a: number, f: 'MXN' | 'USD' | 'EUR', t: 'MXN' | 'USD' | 'EUR') => (f === t ? a : (a * RATES[f]) / RATES[t]);
+  const tx = (cuentaId: string, ingreso: number, over: Partial<{ divisa: string; tipo: string; categoria: string; fecha: string }> = {}) => ({
+    cuentaId, ingreso, gasto: 0, divisa: 'MXN', categoria: 'Inversiones', tipo: 'Ingreso', ...over,
+    fecha: new Date(`${over.fecha ?? '2025-06-01'}T00:00:00`),
+  });
+
+  it('suma el cambio de valor y lo cobrado fuera de las cuentas vinculadas, sin contar dos veces', () => {
+    const r = rendimientoInversiones(
+      [
+        // Paga en su propia cuenta: los intereses ya subieron el saldo (valor).
+        { cuenta_id: 'us', moneda: 'USD', monto_invertido: 100, valor_actual: 110 },
+        // Paga en el banco: su saldo no cambia.
+        { cuenta_id: 'mx', moneda: 'MXN', monto_invertido: 5000, valor_actual: 5000 },
+        // Inactiva: su cuenta deja de contar como vinculada.
+        { activa: false, cuenta_id: 'viejo', moneda: 'MXN', monto_invertido: 1000, valor_actual: 1000 },
+      ],
+      [
+        tx('us', 10, { divisa: 'USD' }),                  // ya está en el valor
+        tx('banco', 300),                                 // cobrado fuera
+        tx('viejo', 50, { fecha: '2024-01-01' }),         // de una inversión ya cerrada, desde el inicio
+        tx('banco', 999, { tipo: 'Aportación' }),         // capital, no rendimiento
+        tx('banco', 999, { categoria: 'Sueldo' }),        // otra categoría
+      ],
+      convert,
+      'MXN',
+    );
+    expect(r.invertido).toBe(7000);
+    expect(r.valor).toBe(7200);
+    expect(r.cambioValor).toBe(200);
+    expect(r.cobradoFuera).toBe(350);
+    expect(r.total).toBe(550);
   });
 });

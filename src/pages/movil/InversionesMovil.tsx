@@ -1,9 +1,10 @@
 import { useMemo } from 'react';
 import { TrendingDown, TrendingUp } from 'lucide-react';
 import { useInvestments } from '@/hooks/useInvestments';
+import { useFinanceDataSupabase } from '@/hooks/useFinanceDataSupabase';
 import { useExchangeRates } from '@/hooks/useExchangeRates';
 import { useMobileCurrency } from '@/contexts/MobileCurrencyContext';
-import { investmentReturn, totalesInversiones } from '@/lib/finance/investmentReturn';
+import { investmentReturn, rendimientoInversiones } from '@/lib/finance/investmentReturn';
 import { formatNumber } from '@/lib/formatters';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -14,13 +15,16 @@ const InversionesMovil = () => {
   const { investments, valuations, loading } = useInvestments();
   const { convertCurrency } = useExchangeRates();
   const { currency } = useMobileCurrency();
+  const { transactions } = useFinanceDataSupabase();
 
   const activas = useMemo(() => investments.filter((i) => i.activa !== false), [investments]);
 
-  // Misma regla que el escritorio (toPref), pero hacia la divisa elegida en móvil
-  const totals = useMemo(() => totalesInversiones(activas, convertCurrency, currency), [activas, convertCurrency, currency]);
-  const rendimiento = totals.valor - totals.invertido;
-  const rendimientoPct = totals.invertido ? (rendimiento / totals.invertido) * 100 : 0;
+  // Misma regla que el escritorio, pero hacia la divisa elegida en móvil
+  const totals = useMemo(
+    () => rendimientoInversiones(investments, transactions, convertCurrency, currency),
+    [investments, transactions, convertCurrency, currency],
+  );
+  const rendimiento = totals.total;
 
   if (loading) return <Cargando texto="Cargando inversiones..." />;
 
@@ -39,9 +43,9 @@ const InversionesMovil = () => {
             <Importe amount={totals.invertido} currency={currency} />
           </div>
           <div className="flex items-center justify-between gap-3 min-h-12 border-t">
-            <span className="text-base text-muted-foreground">Rendimiento</span>
+            <span className="text-base text-muted-foreground">Rendimiento desde el inicio</span>
             <span className={cn('text-base font-semibold tabular-nums', rendimiento >= 0 ? 'text-emerald-600' : 'text-destructive')}>
-              {rendimiento >= 0 ? '+' : '-'}{formatNumber(Math.abs(rendimiento))} {currency} ({rendimientoPct.toFixed(2)}%)
+              {rendimiento >= 0 ? '+' : '-'}{formatNumber(Math.abs(rendimiento))} {currency}
             </span>
           </div>
         </CardContent>

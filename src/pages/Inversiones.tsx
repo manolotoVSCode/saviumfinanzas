@@ -16,11 +16,12 @@ import { useInvestmentTypes } from '@/hooks/useInvestmentTypes';
 import { useAppConfig } from '@/hooks/useAppConfig';
 import { useExchangeRates } from '@/hooks/useExchangeRates';
 import { useCriptomonedas } from '@/hooks/useCriptomonedas';
+import { useFinanceDataSupabase } from '@/hooks/useFinanceDataSupabase';
 
 import { formatNumber } from '@/lib/formatters';
 import { Investment } from '@/types/investments';
-import { investmentReturn } from '@/lib/finance/investmentReturn';
-import { LineChart, Pencil, Plus, RefreshCw, Trash2 } from 'lucide-react';
+import { cobradoInversionesAnio, investmentReturn, rendimientoInversiones } from '@/lib/finance/investmentReturn';
+import { LineChart, Pencil, Plus, RefreshCw, Trash2, TrendingDown, TrendingUp } from 'lucide-react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 
 const COLORS = ['hsl(var(--grafica))', '#00C49F', '#FFBB28', '#FF8042', '#8884D8', '#0088FE'];
@@ -41,6 +42,8 @@ const Inversiones = (): JSX.Element => {
   const { convertCurrency } = useExchangeRates();
   const { criptomonedas } = useCriptomonedas();
   const { soloLectura } = useAuth();
+  const { transactions } = useFinanceDataSupabase();
+  const prefCurrency = (config.currency as 'MXN' | 'USD' | 'EUR') || 'MXN';
 
 
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -54,8 +57,15 @@ const Inversiones = (): JSX.Element => {
 
   const activas = useMemo(() => investments.filter((i) => i.activa !== false), [investments]);
 
-  // Las tarjetas de totales (invertido, valor, rendimiento, cobrado) se quitaron en la 9.8
-  // hasta cuadrar las cifras; los cálculos siguen en lib/finance/investmentReturn.ts.
+  // Rendimiento = cambio de valor + intereses cobrados en otras cuentas; «Cobrado este año» ya va dentro.
+  const totals = useMemo(
+    () => rendimientoInversiones(investments, transactions, convertCurrency, prefCurrency),
+    [investments, transactions, convertCurrency, prefCurrency],
+  );
+  const cobrosAnio = useMemo(
+    () => cobradoInversionesAnio(transactions, new Date().getFullYear(), convertCurrency, prefCurrency),
+    [transactions, convertCurrency, prefCurrency],
+  );
 
   const usageCount = useMemo(() => {
     const map: Record<string, number> = {};
@@ -224,6 +234,36 @@ const Inversiones = (): JSX.Element => {
     <Layout>
       <div className="space-y-6">
         <PageHeader title="Inversiones" actions={soloLectura ? undefined : <Button onClick={openNew}><Plus className="h-4 w-4 mr-1" /> Nueva inversión</Button>} />
+
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <Card>
+            <CardHeader className="pb-2"><CardDescription>Invertido</CardDescription></CardHeader>
+            <CardContent className="text-xl 2xl:text-2xl font-bold tracking-tight">{formatNumber(totals.invertido)} <span className="text-sm font-semibold text-muted-foreground">{prefCurrency}</span></CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="pb-2"><CardDescription>Valor actual</CardDescription></CardHeader>
+            <CardContent className="text-xl 2xl:text-2xl font-bold tracking-tight">{formatNumber(totals.valor)} <span className="text-sm font-semibold text-muted-foreground">{prefCurrency}</span></CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="pb-2"><CardDescription>Rendimiento desde el inicio</CardDescription></CardHeader>
+            <CardContent>
+              <div className={`text-xl 2xl:text-2xl font-bold tracking-tight flex items-center gap-2 ${totals.total >= 0 ? 'text-success' : 'text-destructive'}`}>
+                {totals.total >= 0 ? <TrendingUp className="h-5 w-5" /> : <TrendingDown className="h-5 w-5" />}
+                {formatNumber(totals.total)} <span className="text-sm font-semibold text-muted-foreground">{prefCurrency}</span>
+              </div>
+              <p className="text-xs text-muted-foreground mt-1">
+                Cambio de valor {formatNumber(totals.cambioValor)} · cobrado en otras cuentas {formatNumber(totals.cobradoFuera)}
+              </p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="pb-2"><CardDescription>Cobrado este año</CardDescription></CardHeader>
+            <CardContent>
+              <div className="text-xl 2xl:text-2xl font-bold tracking-tight">{formatNumber(cobrosAnio)} <span className="text-sm font-semibold text-muted-foreground">{prefCurrency}</span></div>
+              <p className="text-xs text-muted-foreground mt-1">Ya va incluido en el rendimiento</p>
+            </CardContent>
+          </Card>
+        </div>
 
         <Tabs defaultValue="portafolio">
           <TabsList>
