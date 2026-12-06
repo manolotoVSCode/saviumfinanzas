@@ -10,11 +10,14 @@ import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { descargarArchivo, type ArchivoEditor } from '@/hooks/useDocumentos';
 import { revisarDocumento } from '@/lib/documentos/revisar';
+import { leerDocumento, type Lectura } from '@/lib/documentos/leer';
+import { fechaCorta } from '@/lib/documentos/nota';
 import { DatoExtra, Documento, DocumentoNuevo, ORDEN_TIPOS, Persona, TipoDocumento, TIPOS } from '@/lib/documentos/tipos';
 import { EncuadreDialog } from './EncuadreDialog';
 import { cargarImagen, esPdf } from './imagen';
 import { paginasPdf } from './paginasPdf';
 import { Miniatura } from './Miniatura';
+import { textoDeFotos } from './ocr';
 
 interface Props {
   abierto: boolean;
@@ -45,6 +48,11 @@ export function DocumentoDialog({ abierto, documento, personas, personaInicial, 
   const [abriendo, setAbriendo] = useState(false);
   /** Avisos de la revisión al guardar; mientras se ven, el botón pasa a «Guardar igualmente». */
   const [avisos, setAvisos] = useState<string[]>([]);
+  /** Lo leído en las fotos nuevas, para rellenar y para comparar al guardar. */
+  const [leido, setLeido] = useState<Lectura | null>(null);
+  const [leyendo, setLeyendo] = useState(false);
+  const dRef = useRef(d);
+  dRef.current = d;
   /** En los tipos de solo número, la sección de fotos va plegada hasta que se pide. */
   const [conFotos, setConFotos] = useState(false);
   const entrada = useRef<HTMLInputElement>(null);
@@ -54,6 +62,7 @@ export function DocumentoDialog({ abierto, documento, personas, personaInicial, 
   useEffect(() => {
     if (!abierto) return;
     setAvisos([]);
+    setLeido(null);
     if (documento) {
       const { id: _i, created_at: _c, archivos: a, ...resto } = documento;
       setD(resto);
@@ -128,6 +137,40 @@ export function DocumentoDialog({ abierto, documento, personas, personaInicial, 
     // Al volver a recortar, si se omitieron todas las páginas, se conserva el archivo original.
     if (nuevos.length) setArchivos(a => (i === null ? [...a, ...nuevos] : [...a.slice(0, i), ...nuevos, ...a.slice(i + 1)]));
     setCola(null);
+    if (hechas.length) void leerFotos(hechas);
+  };
+
+  /** Lee las fotos recién recortadas y rellena solo los campos vacíos; lo demás se compara al guardar. */
+  const leerFotos = async (fotos: Blob[]) => {
+    setLeyendo(true);
+    try {
+      const l = leerDocumento(await textoDeFotos(fotos), d.tipo, new Date());
+      if (!l) return;
+      setLeido(prev => ({ ...prev, ...l, datos: [...(prev?.datos ?? []), ...(l.datos ?? [])] }));
+      // El estado más reciente (la lectura tarda: pudo escribir mientras tanto). Solo se rellena lo vacío.
+      const prev = dRef.current;
+      const puestos: string[] = [];
+      const sig = { ...prev };
+      if (l.numero && !prev.numero?.trim()) { sig.numero = l.numero; puestos.push('número'); }
+      if (l.vence && !prev.vence) { sig.vence = l.vence; puestos.push('vencimiento'); }
+      if (l.pais && !prev.pais?.trim()) { sig.pais = l.pais; puestos.push('país'); }
+      if (l.datos?.length) {
+        sig.datos = [...prev.datos];
+        for (const x of l.datos) {
+          const j = sig.datos.findIndex(y => y.etiqueta === x.etiqueta);
+          if (j < 0) { sig.datos.push(x); puestos.push(x.etiqueta.toLowerCase()); }
+          else if (!sig.datos[j].valor.trim()) { sig.datos[j] = x; puestos.push(x.etiqueta.toLowerCase()); }
+        }
+      }
+      if (puestos.length) setD(sig);
+      toast(puestos.length
+        ? { title: 'Rellené desde la foto', description: `${puestos.join(', ')}. Revísalo antes de guardar.` }
+        : { title: 'Leí la foto', description: 'No había campos vacíos que rellenar; al guardar comparo lo que escribiste.' });
+    } catch {
+      // Sin conexión para bajar el lector o foto ilegible: se sigue a mano, sin aviso.
+    } finally {
+      setLeyendo(false);
+    }
   };
 
   const mover = (i: number, delta: -1 | 1) => setArchivos(a => {
@@ -140,7 +183,15 @@ export function DocumentoDialog({ abierto, documento, personas, personaInicial, 
     if (!d.persona_id) { toast({ title: 'Elige de quién es', variant: 'destructive' }); return; }
     // Primera vez: si algo no cuadra, se enseña y se pide confirmar; la segunda, se guarda igualmente.
     if (!avisos.length) {
-      const nuevos = revisarDocumento(d, personas.find(p => p.id === d.persona_id), new Date());
+      const persona = personas.find(p => p.id === d.persona_id);
+      const nuevos = revisarDocumento(d, persona, new Date());
+      // Lo que se leyó con dígitos de control correctos manda sobre lo escrito a mano.
+      if (leido?.fiable) {
+        const limpio = (v?: string | null) => (v ?? '').toUpperCase().replace(/[\s-]/g, '');
+        if (leido.numero && d.numero && limpio(leido.numero) !== limpio(d.numero)) nuevos.push(`En la foto leo el número ${leido.numero}, no ${d.numero}.`);
+        if (leido.vence && d.vence && leido.vence !== d.vence) nuevos.push(`En la foto leo que vence el ${fechaCorta(leido.vence)}.`);
+        if (leido.nacimiento && persona?.nacimiento && leido.nacimiento !== persona.nacimiento) nuevos.push(`La foto dice que nació el ${fechaCorta(leido.nacimiento)}; en su ficha pone ${fechaCorta(persona.nacimiento)}. ¿Es de esta persona?`);
+      }
       if (nuevos.length) { setAvisos(nuevos); return; }
     }
     setAvisos([]);
@@ -216,6 +267,7 @@ export function DocumentoDialog({ abierto, documento, personas, personaInicial, 
             </Button>
           ) : <div className="space-y-2">
             <Label>Fotos o PDF {info.sinArchivo && <span className="text-muted-foreground font-normal">(opcional en este tipo)</span>}</Label>
+            {leyendo && <p className="text-xs text-primary animate-pulse" role="status">Leyendo la foto para rellenar los datos… (la primera vez tarda un poco más)</p>}
             <p className="text-xs text-muted-foreground">Sube una foto o un PDF. La foto se recorta sola por los bordes del documento y tú confirmas; el PDF se guarda completo. Con las tijeras de cada miniatura puedes volver a recortar.</p>
             <div className="flex flex-wrap gap-2">
               {archivos.map((a, i) => (

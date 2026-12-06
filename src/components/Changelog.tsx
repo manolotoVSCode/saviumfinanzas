@@ -9,6 +9,13 @@ interface ChangelogEntry {
 
 const changelog: ChangelogEntry[] = [
   {
+    version: '11.16',
+    date: 'Diciembre 2026',
+    changes: [
+      { icon: <Search className="h-4 w-4" />, text: 'Documentos: al subir la foto se lee en tu navegador (sin enviarla a nadie) y rellena número, vencimiento, país y soporte si están vacíos; al guardar avisa si lo escrito no coincide con la foto', type: 'feature' },
+    ],
+  },
+  {
     version: '11.15',
     date: 'Diciembre 2026',
     changes: [
