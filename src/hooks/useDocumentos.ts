@@ -16,7 +16,7 @@ const VACIO: DatosDocumentos = { personas: [], documentos: [], disponible: false
 const tabla = (t: 'personas' | 'documentos') => supabase.from(t as any);
 
 /** Sin la migración aplicada no hay documentos y el resto de Savium sigue igual. */
-const fetchDocumentos = async (userId: string): Promise<DatosDocumentos> => {
+export const fetchDocumentos = async (userId: string): Promise<DatosDocumentos> => {
   const [p, d] = await Promise.all([
     tabla('personas').select('id, nombre, parentesco, nacimiento, tipo_sangre, orden').eq('user_id', userId).order('orden').order('created_at'),
     tabla('documentos').select('id, persona_id, tipo, nombre, numero, pais, emitido, vence, datos, notas, archivos, fijado, created_at').eq('user_id', userId).order('created_at'),

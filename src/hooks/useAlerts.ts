@@ -16,6 +16,7 @@ import { esAdmin } from '@/lib/admin';
 import { fetchChecklist } from './useChecklist';
 import { useVencimientos } from './useVencimientos';
 import { useAnualesInactivos } from './useAnualesInactivos';
+import { fetchDocumentos } from './useDocumentos';
 
 const fetchDismissals = async (): Promise<string[]> => {
   const { data, error } = await supabase.from('alert_dismissals').select('alert_key');
@@ -33,7 +34,7 @@ export const fetchRevisionFamilia = async (): Promise<RevisionFamilia | null> =>
 /**
  * Alertas calculadas en cliente (pagos anuales próximos, suscripciones que
  * suben, categorías disparadas, revisión de la información familiar, criptos que pasan su umbral,
- * tareas del Checklist vencidas, vencimientos del titular)
+ * tareas del Checklist vencidas, vencimientos y documentos por vencer del titular)
  * menos las descartadas por el usuario.
  */
 export const useAlerts = () => {
@@ -113,9 +114,20 @@ export const useAlerts = () => {
   }, [lista, decisiones, lecturas, transactions, financeLoading]);
   const avisarVencimientos = esAdmin(user?.id);
 
+  // Documentos de la familia: solo el titular. Misma clave que useDocumentos (comparten caché);
+  // sin archivos, solo los datos. Un fallo no bloquea: sin datos no hay alerta.
+  const documentosQuery = useQuery({
+    queryKey: QK.documentos,
+    queryFn: () => fetchDocumentos(user!.id),
+    staleTime: STALE_TIME,
+    enabled: !!user && avisarVencimientos,
+    retry: false,
+  });
+  const documentos = avisarVencimientos ? documentosQuery.data ?? null : null;
+
   const allAlerts = useMemo(
-    () => computeAlerts({ categories, transactions, subscriptions, inactiveAnnualIds: inactiveAnnual, revisionFamilia, cripto, checklist, vencimientos, avisarVencimientos }),
-    [categories, transactions, subscriptions, inactiveAnnual, revisionFamilia, cripto, checklist, vencimientos, avisarVencimientos]
+    () => computeAlerts({ categories, transactions, subscriptions, inactiveAnnualIds: inactiveAnnual, revisionFamilia, cripto, checklist, vencimientos, avisarVencimientos, documentos }),
+    [categories, transactions, subscriptions, inactiveAnnual, revisionFamilia, cripto, checklist, vencimientos, avisarVencimientos, documentos]
   );
 
   const dismissed = useMemo(() => new Set(dismissalsQuery.data ?? []), [dismissalsQuery.data]);

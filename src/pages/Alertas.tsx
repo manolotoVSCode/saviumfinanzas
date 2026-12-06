@@ -12,7 +12,7 @@ import { useAlerts } from '@/hooks/useAlerts';
 import { useAppConfig } from '@/hooks/useAppConfig';
 import { Alert, AlertType, ALERT_RULES } from '@/lib/finance/alerts';
 import { DIAS_REVISION } from '@/lib/finance/familia';
-import { CalendarClock, CreditCard, TrendingUp, X, Undo2, BellOff, ArrowRight, HeartHandshake, Bitcoin, ListChecks, CalendarCheck } from 'lucide-react';
+import { CalendarClock, CreditCard, TrendingUp, X, Undo2, BellOff, ArrowRight, HeartHandshake, Bitcoin, ListChecks, CalendarCheck, IdCard } from 'lucide-react';
 
 const TYPE_META: Record<AlertType, { label: string; icon: React.ReactNode }> = {
   pago_anual: { label: 'Pago anual', icon: <CalendarClock className="h-5 w-5" /> },
@@ -22,6 +22,7 @@ const TYPE_META: Record<AlertType, { label: string; icon: React.ReactNode }> = {
   cripto_umbral: { label: 'Cripto', icon: <Bitcoin className="h-5 w-5" /> },
   checklist: { label: 'Checklist', icon: <ListChecks className="h-5 w-5" /> },
   vencimiento: { label: 'Vencimiento', icon: <CalendarCheck className="h-5 w-5" /> },
+  documento: { label: 'Documento', icon: <IdCard className="h-5 w-5" /> },
 };
 
 const AlertRow = ({ alert, action, onAction, formatCurrency }: {

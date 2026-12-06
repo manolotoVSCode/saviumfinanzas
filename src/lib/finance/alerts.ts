@@ -7,8 +7,10 @@ import { ChecklistItem, checklistAlerts } from './checklist';
 import { vencimientoAlerts } from './vencimientos/alertas';
 import type { Evaluacion } from './vencimientos/cierre';
 import type { Vencimiento } from './vencimientos/tipos';
+import { documentoAlerts } from '@/lib/documentos/alertas';
+import type { Documento, Persona } from '@/lib/documentos/tipos';
 
-export type AlertType = 'pago_anual' | 'suscripcion_sube' | 'categoria_disparada' | 'familia_revision' | 'cripto_umbral' | 'checklist' | 'vencimiento';
+export type AlertType = 'pago_anual' | 'suscripcion_sube' | 'categoria_disparada' | 'familia_revision' | 'cripto_umbral' | 'checklist' | 'vencimiento' | 'documento';
 
 export interface Alert {
   /** Clave estable de la ocurrencia; un descarte se guarda por clave. */
@@ -54,6 +56,8 @@ export interface AlertsInput {
   vencimientos?: { lista: Vencimiento[]; evaluacion: Evaluacion } | null;
   /** false: no se avisa de los vencimientos (solo al titular), pero sus pagos tampoco salen como anuales detectados. */
   avisarVencimientos?: boolean;
+  /** Documentos de la familia (solo el titular); null = sin acceso, cargando o error. */
+  documentos?: { documentos: Pick<Documento, 'id' | 'persona_id' | 'tipo' | 'nombre' | 'vence'>[]; personas: Pick<Persona, 'id' | 'nombre'>[] } | null;
   now?: Date;
 }
 
@@ -321,8 +325,9 @@ export const criptoAlerts = ({ criptos, precios, umbrales, aUSD }: CriptoAlertas
     });
 };
 
-export const computeAlerts = ({ categories, transactions, subscriptions, inactiveAnnualIds, revisionFamilia = null, cripto = null, checklist = [], vencimientos = null, avisarVencimientos = true, now = new Date() }: AlertsInput): Alert[] => [
+export const computeAlerts = ({ categories, transactions, subscriptions, inactiveAnnualIds, revisionFamilia = null, cripto = null, checklist = [], vencimientos = null, avisarVencimientos = true, documentos = null, now = new Date() }: AlertsInput): Alert[] => [
   ...checklistAlerts(checklist, now),
+  ...(documentos ? documentoAlerts(documentos, now) : []),
   ...(vencimientos && avisarVencimientos ? vencimientoAlerts({ vencimientos: vencimientos.lista, evaluacion: vencimientos.evaluacion, now }) : []),
   ...annualPaymentAlerts(categories, transactions, inactiveAnnualIds, now, vencimientos?.evaluacion.reclamados),
   ...subscriptionIncreaseAlerts(subscriptions, transactions),
