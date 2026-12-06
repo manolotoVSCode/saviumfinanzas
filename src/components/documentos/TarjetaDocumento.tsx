@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import { Check, Copy, Banknote, HeartPulse, IdCard, ImagePlus, Landmark, MoreHorizontal, Pencil, Pin, PinOff, Plane, Share2, Trash2, FileText } from 'lucide-react';
+import { Check, Copy, Banknote, HeartPulse, IdCard, ImagePlus, Landmark, Eye, MoreHorizontal, Pencil, Pin, PinOff, Plane, Share2, Trash2, FileText } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
 import { fechaCorta } from '@/lib/documentos/nota';
-import { aFecha, estadoVigencia, textoVigencia } from '@/lib/documentos/vigencia';
+import { estadoVigencia, textoVigencia } from '@/lib/documentos/vigencia';
 import { Categoria, categoriaDe, Documento, TIPOS, tituloDocumento } from '@/lib/documentos/tipos';
 import { CopiarNumero } from './CopiarNumero';
 import { Miniatura } from './Miniatura';
@@ -49,26 +49,6 @@ export function EstadoVigencia({ vence, tipo, hoy }: Pick<Documento, 'vence' | '
   );
 }
 
-/** Barra de vida del documento: de la expedición al vencimiento. Solo si se conocen las dos fechas. */
-function BarraVigencia({ doc, hoy }: { doc: Documento; hoy: Date }) {
-  if (!doc.emitido || !doc.vence) return null;
-  const inicio = aFecha(doc.emitido).getTime();
-  const fin = aFecha(doc.vence).getTime();
-  const avance = Math.max(0, Math.min(1, (hoy.getTime() - inicio) / Math.max(1, fin - inicio)));
-  const e = estadoVigencia(doc, hoy);
-  return (
-    <div className="space-y-1" title={`Expedido el ${fechaCorta(doc.emitido)} · vence el ${fechaCorta(doc.vence)}`}>
-      <div className="h-1 rounded-full bg-muted overflow-hidden" role="meter" aria-label="Vigencia consumida" aria-valuenow={Math.round(avance * 100)} aria-valuemin={0} aria-valuemax={100}>
-        <div className={cn('h-full rounded-full', e === 'vencido' ? 'bg-destructive' : e === 'por_vencer' ? 'bg-amber-500' : 'bg-primary/60')} style={{ width: `${avance * 100}%` }} />
-      </div>
-      <div className="flex justify-between text-[11px] text-muted-foreground tabular-nums">
-        <span>{fechaCorta(doc.emitido)}</span>
-        <span>{fechaCorta(doc.vence)}</span>
-      </div>
-    </div>
-  );
-}
-
 /** El número principal, grande: es lo que más se copia. Un clic lo copia. */
 function NumeroPrincipal({ etiqueta, valor }: { etiqueta: string; valor: string }) {
   const [copiado, setCopiado] = useState(false);
@@ -94,8 +74,8 @@ function NumeroPrincipal({ etiqueta, valor }: { etiqueta: string; valor: string 
 }
 
 /**
- * Un documento como una tarjeta física: banda de color por familia, número principal grande para copiar,
- * foto a la derecha y la vida del documento abajo. Clic en la tarjeta: editar.
+ * Un documento como ficha compacta: banda de color por familia, número principal grande para copiar
+ * y la foto en pequeño a la derecha. «Ver» abre el archivo en grande.
  */
 export function TarjetaDocumento({ doc, hoy, seleccionado, modoSeleccion, onSeleccionar, onVer, onEditar, onCompartir, onFijar, onBorrar }: Props) {
   const info = TIPOS[doc.tipo];
@@ -136,104 +116,64 @@ export function TarjetaDocumento({ doc, hoy, seleccionado, modoSeleccion, onSele
     </DropdownMenu>
   );
 
-  // Solo número (ESTA, CURP, cuentas…): una ficha compacta, sin hueco de foto ni pie de acciones.
-  if (info.sinArchivo && doc.archivos.length === 0) {
-    return (
-      <article onClick={alClic} aria-label={tituloDocumento(doc)}
-        className={cn('group/tarjeta relative flex gap-3', modoSeleccion && 'cursor-pointer', 'overflow-hidden rounded-2xl border bg-card p-3 pl-4 shadow-sm transition-shadow hover:shadow-md', seleccionado && 'ring-2 ring-primary')}>
-        <span className={cn('absolute inset-y-0 left-0 w-1', banda)} aria-hidden />
-        {marca('h-9 w-9')}
-        <div className="min-w-0 flex-1 space-y-1.5">
-          <div className="flex items-start gap-2">
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-1.5">
-                <h3 className="font-semibold leading-tight truncate">{tituloDocumento(doc)}</h3>
-                {doc.fijado && <Pin className="h-3.5 w-3.5 shrink-0 text-primary" aria-label="Fijado arriba" />}
-              </div>
-              {(doc.pais || doc.vence) && (
-                <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
-                  {doc.pais && <span className="text-xs text-muted-foreground truncate">{doc.pais}</span>}
-                  <EstadoVigencia vence={doc.vence} tipo={doc.tipo} hoy={hoy} />
-                </div>
-              )}
-            </div>
-            <div className="-mr-1 -mt-1 flex shrink-0">
-              <Button type="button" variant="ghost" size="icon" className="h-8 w-8" aria-label="Editar" title="Editar" onClick={onEditar}><Pencil className="h-3.5 w-3.5" /></Button>
-              <Button type="button" variant="ghost" size="icon" className="h-8 w-8" aria-label="Compartir" title="Compartir" onClick={onCompartir}><Share2 className="h-3.5 w-3.5" /></Button>
-              {menu}
-            </div>
-          </div>
-          {doc.numero ? <NumeroPrincipal etiqueta={info.numero} valor={doc.numero} /> : !extras.length && <p className="text-sm text-muted-foreground">Sin número</p>}
-          {extras.length > 0 && (
-            <div className="flex flex-wrap gap-1.5">
-              {extras.map((n, i) => <CopiarNumero key={i} etiqueta={n.etiqueta} valor={n.valor} className="max-w-full" />)}
-            </div>
-          )}
-          {doc.notas && <p className="text-xs text-muted-foreground whitespace-pre-line line-clamp-2">{doc.notas}</p>}
-        </div>
-      </article>
-    );
-  }
-
+  // Todas como la de ESTA: compacta, con banda a la izquierda; la foto, en pequeño a la derecha del número.
   return (
-    <article
-      onClick={alClic}
-      className={cn('group/tarjeta relative', modoSeleccion && 'cursor-pointer', 'overflow-hidden rounded-2xl border bg-card shadow-sm transition-shadow hover:shadow-md',
-        seleccionado && 'ring-2 ring-primary')}
-      aria-label={tituloDocumento(doc)}
-    >
-      <div className={cn('h-1.5', banda)} aria-hidden />
-      <div className="p-4 space-y-3">
-        <header className="flex items-start gap-3">
-          {marca('h-9 w-9')}
+    <article onClick={alClic} aria-label={tituloDocumento(doc)}
+      className={cn('group/tarjeta relative flex gap-3', modoSeleccion && 'cursor-pointer', 'overflow-hidden rounded-2xl border bg-card p-3 pl-4 shadow-sm transition-shadow hover:shadow-md', seleccionado && 'ring-2 ring-primary')}>
+      <span className={cn('absolute inset-y-0 left-0 w-1', banda)} aria-hidden />
+      {marca('h-9 w-9')}
+      <div className="min-w-0 flex-1 space-y-1.5">
+        <div className="flex items-start gap-2">
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5">
               <h3 className="font-semibold leading-tight truncate">{tituloDocumento(doc)}</h3>
               {doc.fijado && <Pin className="h-3.5 w-3.5 shrink-0 text-primary" aria-label="Fijado arriba" />}
             </div>
-            <p className="text-xs text-muted-foreground truncate">{doc.pais || info.titulo}{doc.emitido && !doc.vence ? `, expedido el ${fechaCorta(doc.emitido)}` : ''}</p>
+            {(doc.pais || doc.vence || doc.emitido) && (
+              <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
+                {doc.pais && <span className="text-xs text-muted-foreground truncate">{doc.pais}</span>}
+                {doc.emitido && !doc.vence && <span className="text-xs text-muted-foreground">expedido el {fechaCorta(doc.emitido)}</span>}
+                <EstadoVigencia vence={doc.vence} tipo={doc.tipo} hoy={hoy} />
+              </div>
+            )}
           </div>
-          <EstadoVigencia vence={doc.vence} tipo={doc.tipo} hoy={hoy} />
-        </header>
-
-        <div className="flex items-end gap-3">
-          <div className="min-w-0 flex-1 space-y-2">
-            {doc.numero
-              ? <NumeroPrincipal etiqueta={info.numero} valor={doc.numero} />
-              : <p className="text-sm text-muted-foreground">Sin número</p>}
+          <div className="-mr-1 -mt-1 flex shrink-0">
+            {doc.archivos.length > 0 && (
+              <Button type="button" variant="ghost" size="icon" className="h-8 w-8" aria-label="Ver documento" title="Ver documento" onClick={() => onVer(doc.archivos[0])}><Eye className="h-3.5 w-3.5" /></Button>
+            )}
+            <Button type="button" variant="ghost" size="icon" className="h-8 w-8" aria-label="Editar" title="Editar" onClick={onEditar}><Pencil className="h-3.5 w-3.5" /></Button>
+            <Button type="button" variant="ghost" size="icon" className="h-8 w-8" aria-label="Compartir" title="Compartir" onClick={onCompartir}><Share2 className="h-3.5 w-3.5" /></Button>
+            {menu}
           </div>
-          {doc.archivos.length > 0 ? (
-            <div className="relative shrink-0">
-              <Miniatura ruta={doc.archivos[0]} className="h-16 w-24 rounded-lg" onClick={() => onVer(doc.archivos[0])} />
-              {doc.archivos.length > 1 && (
-                <button type="button" onClick={() => onVer(doc.archivos[1])} className="absolute -bottom-1.5 -right-1.5 rounded-full border bg-background px-1.5 text-[11px] font-medium shadow-sm hover:bg-muted" aria-label="Ver la siguiente foto">
-                  +{doc.archivos.length - 1}
-                </button>
-              )}
-            </div>
-          ) : pideFoto && (
-            <button type="button" onClick={onEditar}
-              className="flex h-16 w-24 shrink-0 flex-col items-center justify-center gap-0.5 rounded-lg border-2 border-dashed text-[11px] text-muted-foreground hover:border-primary hover:text-foreground">
-              <ImagePlus className="h-4 w-4" aria-hidden />Añadir foto
-            </button>
-          )}
         </div>
-
+        {(doc.numero || doc.archivos.length > 0 || pideFoto) && (
+          <div className="flex items-center gap-3">
+            <div className="min-w-0 flex-1">
+              {doc.numero && <NumeroPrincipal etiqueta={info.numero} valor={doc.numero} />}
+            </div>
+            {doc.archivos.length > 0 ? (
+              <div className="relative shrink-0">
+                <Miniatura ruta={doc.archivos[0]} className="h-12 w-[72px] rounded-lg" onClick={() => onVer(doc.archivos[0])} />
+                {doc.archivos.length > 1 && (
+                  <button type="button" onClick={() => onVer(doc.archivos[1])} className="absolute -bottom-1.5 -right-1.5 rounded-full border bg-background px-1.5 text-[11px] font-medium shadow-sm hover:bg-muted" aria-label="Ver la siguiente foto">
+                    +{doc.archivos.length - 1}
+                  </button>
+                )}
+              </div>
+            ) : pideFoto && (
+              <button type="button" onClick={onEditar}
+                className="flex h-12 w-[72px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-lg border-2 border-dashed text-[10px] text-muted-foreground hover:border-primary hover:text-foreground">
+                <ImagePlus className="h-3.5 w-3.5" aria-hidden />Añadir foto
+              </button>
+            )}
+          </div>
+        )}
         {extras.length > 0 && (
           <div className="flex flex-wrap gap-1.5">
             {extras.map((n, i) => <CopiarNumero key={i} etiqueta={n.etiqueta} valor={n.valor} className="max-w-full" />)}
           </div>
         )}
-
-        <BarraVigencia doc={doc} hoy={hoy} />
-
         {doc.notas && <p className="text-xs text-muted-foreground whitespace-pre-line line-clamp-2">{doc.notas}</p>}
-
-        <footer className="flex items-center gap-1 border-t pt-2 -mb-1">
-          <Button type="button" variant="ghost" size="sm" className="h-8 px-2" onClick={onEditar}><Pencil className="h-3.5 w-3.5 mr-1.5" />Editar</Button>
-          <Button type="button" variant="ghost" size="sm" className="h-8 px-2" onClick={onCompartir}><Share2 className="h-3.5 w-3.5 mr-1.5" />Compartir</Button>
-          <div className="ml-auto">{menu}</div>
-        </footer>
       </div>
     </article>
   );

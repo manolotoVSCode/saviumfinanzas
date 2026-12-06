@@ -3,7 +3,7 @@ import { RotateCcw, RotateCw, Maximize } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
-import { Cuadro, cuadroInicial, enderezarSinBloquear, tamanoSalida } from '@/lib/documentos/encuadre';
+import { Cuadro, cuadroInicial, detectarCuadro, enderezarSinBloquear, tamanoSalida } from '@/lib/documentos/encuadre';
 import { Formato, FORMATOS } from '@/lib/documentos/tipos';
 import { aCanvas, aJpeg, girar } from './imagen';
 
@@ -48,10 +48,21 @@ export function EncuadreDialog({ origen, formatoInicial, completo = false, pagin
 
   const bordes = (c: HTMLCanvasElement): Cuadro => [{ x: 0, y: 0 }, { x: c.width, y: 0 }, { x: c.width, y: c.height }, { x: 0, y: c.height }];
 
+  /** Bordes del documento buscados en una copia de ~300 px; si no está claro, el marco de siempre. */
+  const propuesto = (c: HTMLCanvasElement): Cuadro => {
+    const escala = Math.max(1, Math.max(c.width, c.height) / 300);
+    const p = document.createElement('canvas');
+    p.width = Math.round(c.width / escala);
+    p.height = Math.round(c.height / escala);
+    const ctx = p.getContext('2d')!;
+    ctx.drawImage(c, 0, 0, p.width, p.height);
+    return detectarCuadro(ctx.getImageData(0, 0, p.width, p.height), escala) ?? cuadroInicial(c.width, c.height);
+  };
+
   const usar = (c: HTMLCanvasElement, enBordes: boolean) => {
     setCanvas(c);
     setUrl(c.toDataURL('image/jpeg', 0.8));
-    setCuadro(enBordes ? bordes(c) : cuadroInicial(c.width, c.height));
+    setCuadro(enBordes ? bordes(c) : propuesto(c));
   };
 
   useEffect(() => {
@@ -99,7 +110,7 @@ export function EncuadreDialog({ origen, formatoInicial, completo = false, pagin
       <DialogContent className="max-w-3xl">
         <DialogHeader>
           <DialogTitle>Recortar{pagina ? ` · página ${pagina.actual} de ${pagina.total}` : ''}</DialogTitle>
-          <DialogDescription>Arrastra cada esquina al borde del documento. Se enderezará con la proporción elegida.</DialogDescription>
+          <DialogDescription>Ya marqué dónde parece estar el documento. Si el recuadro está bien, pulsa «Usar así»; si no, arrastra las esquinas. Para guardar la foto sin recortar, usa el botón de foto completa.</DialogDescription>
         </DialogHeader>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -149,8 +160,8 @@ export function EncuadreDialog({ origen, formatoInicial, completo = false, pagin
 
         <DialogFooter>
           <Button type="button" variant="outline" onClick={onCancelar}>{pagina ? 'Omitir esta página' : 'Cancelar'}</Button>
-          <Button type="button" variant="outline" onClick={() => confirmar(true)} disabled={procesando}>Recortar y marcar otra parte</Button>
-          <Button type="button" onClick={() => confirmar()} disabled={procesando}>{procesando ? 'Recortando…' : pagina && pagina.actual < pagina.total ? 'Recortar y seguir' : 'Usar este recorte'}</Button>
+          <Button type="button" variant="outline" onClick={() => confirmar(true)} disabled={procesando} title="Por ejemplo, frente y reverso en la misma foto">Usar y marcar otra parte</Button>
+          <Button type="button" onClick={() => confirmar()} disabled={procesando}>{procesando ? 'Recortando…' : pagina && pagina.actual < pagina.total ? 'Usar así y seguir' : 'Usar así'}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

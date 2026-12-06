@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Crop, FileText, ImagePlus, Plus, X } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, ArrowRight, Crop, ImagePlus, Plus, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -9,10 +9,11 @@ import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { descargarArchivo, type ArchivoEditor } from '@/hooks/useDocumentos';
+import { revisarDocumento } from '@/lib/documentos/revisar';
 import { DatoExtra, Documento, DocumentoNuevo, ORDEN_TIPOS, Persona, TipoDocumento, TIPOS } from '@/lib/documentos/tipos';
 import { EncuadreDialog } from './EncuadreDialog';
 import { cargarImagen, esPdf } from './imagen';
-import { contarPaginas, paginasPdf } from './paginasPdf';
+import { paginasPdf } from './paginasPdf';
 import { Miniatura } from './Miniatura';
 
 interface Props {
@@ -42,17 +43,17 @@ export function DocumentoDialog({ abierto, documento, personas, personaInicial, 
    */
   const [cola, setCola] = useState<{ paginas: HTMLCanvasElement[]; actual: number; indice: number | null; hechas: Blob[]; completo: boolean } | null>(null);
   const [abriendo, setAbriendo] = useState(false);
+  /** Avisos de la revisión al guardar; mientras se ven, el botón pasa a «Guardar igualmente». */
+  const [avisos, setAvisos] = useState<string[]>([]);
   /** En los tipos de solo número, la sección de fotos va plegada hasta que se pide. */
   const [conFotos, setConFotos] = useState(false);
-  /** PDF recién elegido, a la espera de decidir: guardarlo completo o recortar sus páginas. */
-  const [pdfPendiente, setPdfPendiente] = useState<{ archivo: File; hojas: number } | null>(null);
   const entrada = useRef<HTMLInputElement>(null);
   const primeraPersona = personas[0]?.id ?? '';
 
   // Solo al abrir: una recarga de la lista no debe borrar lo que se está escribiendo.
   useEffect(() => {
     if (!abierto) return;
-    setPdfPendiente(null);
+    setAvisos([]);
     if (documento) {
       const { id: _i, created_at: _c, archivos: a, ...resto } = documento;
       setD(resto);
@@ -67,7 +68,7 @@ export function DocumentoDialog({ abierto, documento, personas, personaInicial, 
   }, [abierto, documento?.id]);
 
   const info = TIPOS[d.tipo];
-  const cambiar = <K extends keyof typeof d>(k: K, v: (typeof d)[K]) => setD(prev => ({ ...prev, [k]: v }));
+  const cambiar = <K extends keyof typeof d>(k: K, v: (typeof d)[K]) => { setAvisos([]); setD(prev => ({ ...prev, [k]: v })); };
 
   const cambiarTipo = (tipo: TipoDocumento) => setD(prev => ({
     ...prev,
@@ -105,12 +106,9 @@ export function DocumentoDialog({ abierto, documento, personas, personaInicial, 
     if (!f) return;
     if (f.size > 25 * 1024 * 1024) { toast({ title: 'El archivo pasa de 25 MB', variant: 'destructive' }); return; }
     if (!esPdf(f)) { void abrir(async () => f, null, false); return; }
-    // Un PDF puede guardarse tal cual (actas, títulos) o recortarse página a página.
-    setAbriendo(true);
-    contarPaginas(f)
-      .then(hojas => setPdfPendiente({ archivo: f, hojas }))
-      .catch(err => toast({ title: 'No se pudo leer el PDF', description: err instanceof Error ? err.message : undefined, variant: 'destructive' }))
-      .finally(() => setAbriendo(false));
+    // Un PDF se guarda completo; si solo interesa una parte, se recorta luego con las tijeras de su miniatura.
+    setArchivos(a => [...a, { clase: 'nuevo', blob: f, tipo: 'application/pdf' }]);
+    toast({ title: 'PDF añadido completo', description: 'Si solo quieres una parte, pulsa Recortar en su miniatura.' });
   };
 
   /** Vuelve a recortar un archivo ya puesto; las páginas recortadas lo sustituyen en su lugar. */
@@ -138,21 +136,14 @@ export function DocumentoDialog({ abierto, documento, personas, personaInicial, 
     return b;
   });
 
-  const guardarPdfCompleto = () => {
-    if (!pdfPendiente) return;
-    setArchivos(a => [...a, { clase: 'nuevo', blob: pdfPendiente.archivo, tipo: 'application/pdf' }]);
-    setPdfPendiente(null);
-  };
-  const recortarPdf = () => {
-    if (!pdfPendiente) return;
-    const f = pdfPendiente.archivo;
-    setPdfPendiente(null);
-    void abrir(async () => f, null, false);
-  };
-
   const guardar = async () => {
     if (!d.persona_id) { toast({ title: 'Elige de quién es', variant: 'destructive' }); return; }
-    if (d.emitido && d.vence && d.emitido > d.vence) { toast({ title: 'La expedición es posterior al vencimiento', variant: 'destructive' }); return; }
+    // Primera vez: si algo no cuadra, se enseña y se pide confirmar; la segunda, se guarda igualmente.
+    if (!avisos.length) {
+      const nuevos = revisarDocumento(d, personas.find(p => p.id === d.persona_id), new Date());
+      if (nuevos.length) { setAvisos(nuevos); return; }
+    }
+    setAvisos([]);
     await onGuardar(documento?.id ?? null, d, archivos);
     onCerrar();
   };
@@ -224,21 +215,8 @@ export function DocumentoDialog({ abierto, documento, personas, personaInicial, 
               <ImagePlus className="h-4 w-4 mr-1.5" />Añadir foto o PDF (opcional)
             </Button>
           ) : <div className="space-y-2">
-            <Label>Fotos o PDF (las fotos se recortan; un PDF puede guardarse completo) {info.sinArchivo && <span className="text-muted-foreground font-normal">(opcional en este tipo)</span>}</Label>
-            {pdfPendiente && (
-              <div className="flex flex-wrap items-center gap-3 rounded-xl border bg-muted/40 p-3">
-                <FileText className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden />
-                <p className="min-w-0 flex-1 text-sm">
-                  <span className="font-medium">{pdfPendiente.archivo.name}</span>
-                  <span className="text-muted-foreground"> · {pdfPendiente.hojas} hoja{pdfPendiente.hojas === 1 ? '' : 's'}</span>
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  <Button type="button" size="sm" variant={info.pdfCompleto || pdfPendiente.hojas > 2 ? 'default' : 'outline'} onClick={guardarPdfCompleto}>Guardar el PDF completo</Button>
-                  <Button type="button" size="sm" variant={info.pdfCompleto || pdfPendiente.hojas > 2 ? 'outline' : 'default'} onClick={recortarPdf}>Recortar páginas</Button>
-                  <Button type="button" size="sm" variant="ghost" onClick={() => setPdfPendiente(null)}>Cancelar</Button>
-                </div>
-              </div>
-            )}
+            <Label>Fotos o PDF {info.sinArchivo && <span className="text-muted-foreground font-normal">(opcional en este tipo)</span>}</Label>
+            <p className="text-xs text-muted-foreground">Sube una foto o un PDF. La foto se recorta sola por los bordes del documento y tú confirmas; el PDF se guarda completo. Con las tijeras de cada miniatura puedes volver a recortar.</p>
             <div className="flex flex-wrap gap-2">
               {archivos.map((a, i) => (
                 <div key={a.clase === 'guardado' ? a.ruta : i} className="relative">
@@ -251,7 +229,7 @@ export function DocumentoDialog({ abierto, documento, personas, personaInicial, 
                   </div>
                 </div>
               ))}
-              <button type="button" onClick={() => entrada.current?.click()} disabled={abriendo || !!pdfPendiente}
+              <button type="button" onClick={() => entrada.current?.click()} disabled={abriendo}
                 className="h-24 w-36 rounded-md border-2 border-dashed flex flex-col items-center justify-center gap-1 text-sm text-muted-foreground hover:border-primary hover:text-foreground">
                 <ImagePlus className="h-5 w-5" />
                 {abriendo ? 'Abriendo…' : archivos.length === 0 ? 'Frente o página' : 'Reverso u otra'}
@@ -270,9 +248,16 @@ export function DocumentoDialog({ abierto, documento, personas, personaInicial, 
             Fijar arriba, antes que los demás de su grupo
           </label>
 
+          {avisos.length > 0 && (
+            <div role="alert" className="rounded-xl border border-amber-500/60 bg-amber-500/5 p-3 text-sm space-y-1">
+              <p className="flex items-center gap-2 font-medium"><AlertTriangle className="h-4 w-4 text-amber-600" aria-hidden />Revisa antes de guardar</p>
+              <ul className="list-disc pl-6 text-muted-foreground">{avisos.map(a => <li key={a}>{a}</li>)}</ul>
+            </div>
+          )}
+
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onCerrar}>Cancelar</Button>
-            <Button type="button" onClick={guardar} disabled={guardando}>{guardando ? 'Guardando…' : 'Guardar'}</Button>
+            <Button type="button" onClick={guardar} disabled={guardando}>{guardando ? 'Guardando…' : avisos.length ? 'Guardar igualmente' : 'Guardar'}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

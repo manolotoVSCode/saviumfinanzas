@@ -139,3 +139,46 @@ export function cuadroInicial(ancho: number, alto: number): Cuadro {
   const my = alto * 0.06;
   return [{ x: mx, y: my }, { x: ancho - mx, y: my }, { x: ancho - mx, y: alto - my }, { x: mx, y: alto - my }];
 }
+
+/** Tramo continuo más largo de valores verdaderos: [inicio, fin] o null. */
+const tramoMayor = (v: boolean[]): [number, number] | null => {
+  let mejor: [number, number] | null = null;
+  let ini = -1;
+  for (let i = 0; i <= v.length; i++) {
+    if (i < v.length && v[i]) { if (ini < 0) ini = i; continue; }
+    if (ini >= 0 && (!mejor || i - 1 - ini > mejor[1] - mejor[0])) mejor = [ini, i - 1];
+    ini = -1;
+  }
+  return mejor;
+};
+
+/**
+ * Busca el documento en una foto (reducida, ~300 px): toma como fondo el color del borde de la foto y se
+ * queda con el rectángulo de lo que se distingue de él. Devuelve el cuadro en la escala `escala` (para pasar
+ * a la foto grande), o null si no está claro (fondo parecido al documento o foto ya recortada).
+ */
+export function detectarCuadro(img: { data: Uint8ClampedArray | number[]; width: number; height: number }, escala = 1): Cuadro | null {
+  const { data, width: an, height: al } = img;
+  if (an < 20 || al < 20) return null;
+  const px = (x: number, y: number) => { const k = (y * an + x) * 4; return [data[k], data[k + 1], data[k + 2]]; };
+  // Fondo: media del marco exterior de 3 píxeles.
+  let r = 0, g = 0, b = 0, n = 0;
+  for (let y = 0; y < al; y++) for (let x = 0; x < an; x++) {
+    if (x > 2 && y > 2 && x < an - 3 && y < al - 3) continue;
+    const [pr, pg, pb] = px(x, y); r += pr; g += pg; b += pb; n++;
+  }
+  r /= n; g /= n; b /= n;
+  const filas = new Array<number>(al).fill(0);
+  const cols = new Array<number>(an).fill(0);
+  for (let y = 0; y < al; y++) for (let x = 0; x < an; x++) {
+    const [pr, pg, pb] = px(x, y);
+    if (Math.abs(pr - r) + Math.abs(pg - g) + Math.abs(pb - b) > 60) { filas[y]++; cols[x]++; }
+  }
+  const fy = tramoMayor(filas.map(c => c > an * 0.2));
+  const fx = tramoMayor(cols.map(c => c > al * 0.2));
+  if (!fx || !fy) return null;
+  const area = ((fx[1] - fx[0] + 1) * (fy[1] - fy[0] + 1)) / (an * al);
+  if (area < 0.12 || area > 0.94) return null;
+  const x0 = fx[0] * escala, x1 = (fx[1] + 1) * escala, y0 = fy[0] * escala, y1 = (fy[1] + 1) * escala;
+  return [{ x: x0, y: y0 }, { x: x1, y: y0 }, { x: x1, y: y1 }, { x: x0, y: y1 }];
+}

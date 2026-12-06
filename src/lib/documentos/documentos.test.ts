@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { aplicar, Cuadro, cuadroInicial, enderezar, enderezarSinBloquear, homografia, tamanoSalida } from './encuadre';
+import { aplicar, Cuadro, cuadroInicial, detectarCuadro, enderezar, enderezarSinBloquear, homografia, tamanoSalida } from './encuadre';
 import { lineasNota, nombreArchivo, textoNota } from './nota';
 import { filtrarDocumentos, paisesDe } from './buscar';
 import { aWinAnsi, crearPdf, partir } from './pdf';
@@ -194,5 +194,26 @@ describe('buscar', () => {
     expect(paisesDe(docs)).toEqual(['España', 'México']);
     expect(ids(filtrarDocumentos(docs, [persona], '', 'México'))).toEqual(['2', '3']);
     expect(ids(filtrarDocumentos(docs, [persona], 'banco', 'España'))).toEqual([]);
+  });
+});
+
+describe('detectarCuadro', () => {
+  const foto = (an: number, al: number, rect: [number, number, number, number] | null) => {
+    const data = new Uint8ClampedArray(an * al * 4);
+    for (let y = 0; y < al; y++) for (let x = 0; x < an; x++) {
+      const dentro = rect && x >= rect[0] && x < rect[2] && y >= rect[1] && y < rect[3];
+      const k = (y * an + x) * 4;
+      data[k] = dentro ? 230 : 40; data[k + 1] = dentro ? 230 : 60; data[k + 2] = dentro ? 220 : 50; data[k + 3] = 255;
+    }
+    return { data, width: an, height: al };
+  };
+  it('encuentra una tarjeta clara sobre una mesa oscura, en la escala pedida', () => {
+    expect(detectarCuadro(foto(200, 150, [40, 30, 160, 110]), 10)).toEqual([
+      { x: 400, y: 300 }, { x: 1600, y: 300 }, { x: 1600, y: 1100 }, { x: 400, y: 1100 },
+    ]);
+  });
+  it('sin documento distinguible (todo fondo) o ya recortada (casi toda la foto) no propone nada', () => {
+    expect(detectarCuadro(foto(200, 150, null))).toBeNull();
+    expect(detectarCuadro(foto(200, 150, [1, 1, 199, 149]))).toBeNull();
   });
 });

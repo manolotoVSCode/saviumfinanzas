@@ -4,6 +4,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
 import { financeQueryKeys, STALE_TIME } from '@/lib/finance/queryKeys';
 import { esTablaInexistente } from '@/lib/finance/familia';
+import { crearMini, rutaMini } from '@/components/documentos/mini';
 import type { DatoExtra, Documento, DocumentoNuevo, Persona } from '@/lib/documentos/tipos';
 
 export const BUCKET_DOCUMENTOS = 'documentos';
@@ -37,6 +38,20 @@ export const fetchDocumentos = async (userId: string): Promise<DatosDocumentos> 
 export type ArchivoEditor =
   | { clase: 'guardado'; ruta: string }
   | { clase: 'nuevo'; blob: Blob; tipo: 'image/jpeg' | 'application/pdf' };
+
+/** Cada archivo con su miniatura (`.mini.jpg`), para borrar los dos juntos. Si la miniatura no existe, Storage la ignora. */
+const conMinis = (rutas: string[]) => rutas.flatMap(r => [r, rutaMini(r)]);
+
+/** Sube la miniatura de un archivo. Si falla no pasa nada: se rehace al mostrarla. */
+export async function subirMini(ruta: string, archivo: Blob): Promise<Blob | null> {
+  try {
+    const mini = await crearMini(archivo);
+    await supabase.storage.from(BUCKET_DOCUMENTOS).upload(rutaMini(ruta), mini, { contentType: 'image/jpeg', upsert: true });
+    return mini;
+  } catch {
+    return null;
+  }
+}
 
 const extension = (tipo: string) => (tipo === 'application/pdf' ? 'pdf' : 'jpg');
 
@@ -90,7 +105,7 @@ export const useDocumentos = () => {
       const rutas = (query.data?.documentos ?? []).filter(d => d.persona_id === id).flatMap(d => d.archivos);
       const { error } = await tabla('personas').delete().eq('id', id).eq('user_id', userId!);
       if (error) throw error;
-      if (rutas.length) await supabase.storage.from(BUCKET_DOCUMENTOS).remove(rutas);
+      if (rutas.length) await supabase.storage.from(BUCKET_DOCUMENTOS).remove(conMinis(rutas));
     },
     onSuccess: recargar,
     onError: fallo('No se pudo borrar la persona'),
@@ -114,6 +129,7 @@ export const useDocumentos = () => {
           if (error) throw error;
           subidos.push(ruta);
           rutas.push(ruta);
+          await subirMini(ruta, a.blob);
         }
         const fila = {
           ...datos,
@@ -131,9 +147,9 @@ export const useDocumentos = () => {
           : await tabla('documentos').insert({ ...fila, id: docId, user_id: userId! });
         if (error) throw error;
         const quitados = anteriores.filter(r => !rutas.includes(r));
-        if (quitados.length) await supabase.storage.from(BUCKET_DOCUMENTOS).remove(quitados);
+        if (quitados.length) await supabase.storage.from(BUCKET_DOCUMENTOS).remove(conMinis(quitados));
       } catch (e) {
-        if (subidos.length) await supabase.storage.from(BUCKET_DOCUMENTOS).remove(subidos);
+        if (subidos.length) await supabase.storage.from(BUCKET_DOCUMENTOS).remove(conMinis(subidos));
         throw e;
       }
     },
@@ -145,7 +161,7 @@ export const useDocumentos = () => {
     mutationFn: async (doc: Documento) => {
       const { error } = await tabla('documentos').delete().eq('id', doc.id).eq('user_id', userId!);
       if (error) throw error;
-      if (doc.archivos.length) await supabase.storage.from(BUCKET_DOCUMENTOS).remove(doc.archivos);
+      if (doc.archivos.length) await supabase.storage.from(BUCKET_DOCUMENTOS).remove(conMinis(doc.archivos));
     },
     onSuccess: recargar,
     onError: fallo('No se pudo borrar el documento'),

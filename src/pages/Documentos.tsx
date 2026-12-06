@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Droplet, FileText, ListChecks, Search, Pencil, Plus, Share2, Trash2, UserPlus, X } from 'lucide-react';
+import { Droplet, FileText, LayoutGrid, ListChecks, Rows3, Search, Pencil, Plus, Share2, Trash2, UserPlus, X } from 'lucide-react';
 import Layout from '@/components/Layout';
 import { PageHeader } from '@/components/PageHeader';
 import { Button } from '@/components/ui/button';
@@ -14,8 +14,11 @@ import { ESTILO_CATEGORIA, TarjetaDocumento } from '@/components/documentos/Tarj
 import { cn } from '@/lib/utils';
 import { estadoVigencia } from '@/lib/documentos/vigencia';
 import { VisorArchivo } from '@/components/documentos/VisorArchivo';
+import { TablaDocumentos } from '@/components/documentos/TablaDocumentos';
 import { useDocumentos } from '@/hooks/useDocumentos';
 import { Categoria, CATEGORIAS, categoriaDe, Documento, ORDEN_TIPOS, PARENTESCOS, Persona, tituloDocumento } from '@/lib/documentos/tipos';
+
+const CLAVE_VISTA = 'savium.documentos.vista';
 
 /** Color estable por persona, por su posición en la familia. */
 const TONOS = ['bg-sky-600', 'bg-violet-600', 'bg-emerald-600', 'bg-amber-600', 'bg-rose-600', 'bg-teal-600'];
@@ -69,7 +72,7 @@ const Documentos = () => {
   const [editor, setEditor] = useState<{ abierto: boolean; doc: Documento | null; personaId?: string }>({ abierto: false, doc: null });
   const [seleccion, setSeleccion] = useState<Set<string>>(new Set());
   const [aCompartir, setACompartir] = useState<Documento[]>([]);
-  const [visor, setVisor] = useState<string | null>(null);
+  const [visor, setVisor] = useState<{ doc: Documento; i: number } | null>(null);
   const [borrado, setBorrado] = useState<Borrado | null>(null);
   /** Persona elegida arriba; null = toda la familia. */
   const [filtro, setFiltro] = useState<string | null>(null);
@@ -78,6 +81,9 @@ const Documentos = () => {
   const modoSeleccion = eligiendo || seleccion.size > 0;
   const terminarSeleccion = () => { setSeleccion(new Set()); setEligiendo(false); };
 
+  /** Fichas o tabla; se recuerda en este navegador. */
+  const [vista, setVistaEstado] = useState<'fichas' | 'tabla'>(() => (localStorage.getItem(CLAVE_VISTA) === 'tabla' ? 'tabla' : 'fichas'));
+  const setVista = (v: 'fichas' | 'tabla') => { setVistaEstado(v); localStorage.setItem(CLAVE_VISTA, v); };
   const [texto, setTexto] = useState('');
   const [pais, setPais] = useState<string | null>(null);
   const paises = useMemo(() => paisesDe(documentos), [documentos]);
@@ -139,6 +145,14 @@ const Documentos = () => {
               <div className="relative w-full sm:w-72">
                 <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
                 <Input type="search" value={texto} onChange={e => setTexto(e.target.value)} placeholder="Buscar: pasaporte, CLABE, un número…" aria-label="Buscar documentos" className="pl-9" />
+              </div>
+              <div role="radiogroup" aria-label="Vista" className="inline-flex rounded-lg bg-muted p-1 gap-1 sm:order-last sm:ml-auto">
+                {([['fichas', 'Fichas', LayoutGrid], ['tabla', 'Tabla', Rows3]] as const).map(([v, t, I]) => (
+                  <button key={v} type="button" role="radio" aria-checked={vista === v} onClick={() => setVista(v)}
+                    className={cn('inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-sm font-medium transition-colors', vista === v ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground')}>
+                    <I className="h-4 w-4" aria-hidden />{t}
+                  </button>
+                ))}
               </div>
               {paises.length > 1 && (
                 <div role="group" aria-label="País" className="flex flex-wrap gap-1.5">
@@ -202,6 +216,9 @@ const Documentos = () => {
                     className="w-full rounded-2xl border-2 border-dashed p-6 text-sm text-muted-foreground hover:border-primary hover:text-foreground">
                     Añade su primer documento: pasaporte, identificación o un número que uses a menudo
                   </button>
+                ) : vista === 'tabla' ? (
+                  <TablaDocumentos docs={docs} hoy={hoy} modoSeleccion={modoSeleccion} seleccion={seleccion} onSeleccionar={alternar}
+                    onVer={d => setVisor({ doc: d, i: 0 })} onEditar={d => setEditor({ abierto: true, doc: d })} onCompartir={d => setACompartir([d])} />
                 ) : (
                   (Object.keys(CATEGORIAS) as Categoria[]).map(cat => {
                     const deCat = docs.filter(d => categoriaDe(d.tipo) === cat);
@@ -219,7 +236,7 @@ const Documentos = () => {
                               seleccionado={seleccion.has(d.id)}
                               modoSeleccion={modoSeleccion}
                               onSeleccionar={v => alternar(d.id, v)}
-                              onVer={setVisor}
+                              onVer={ruta => setVisor({ doc: d, i: Math.max(0, d.archivos.indexOf(ruta)) })}
                               onEditar={() => setEditor({ abierto: true, doc: d })}
                               onCompartir={() => setACompartir([d])}
                               onFijar={() => fijar({ id: d.id, fijado: !d.fijado })}
@@ -250,7 +267,7 @@ const Documentos = () => {
       <DocumentoDialog abierto={editor.abierto} documento={editor.doc} personas={personas} personaInicial={editor.personaId} guardando={guardando}
         onGuardar={(id, datos, archivos) => guardarDocumento({ id, datos, archivos })} onCerrar={() => setEditor({ abierto: false, doc: null })} />
       <CompartirDialog documentos={aCompartir} personas={personas} onCerrar={() => setACompartir([])} />
-      <VisorArchivo ruta={visor} onCerrar={() => setVisor(null)} />
+      <VisorArchivo titulo={visor ? tituloDocumento(visor.doc) : undefined} rutas={visor?.doc.archivos ?? []} inicial={visor?.i ?? 0} onCerrar={() => setVisor(null)} />
 
       <AlertDialog open={!!borrado} onOpenChange={a => !a && setBorrado(null)}>
         <AlertDialogContent>
