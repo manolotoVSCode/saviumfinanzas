@@ -8,6 +8,8 @@ export interface Criptomoneda {
   divisa_compra: string;
   fecha_compra: string;
   notas?: string;
+  /** Id de CoinGecko (buscador); null en las de siempre y en EUR/USD. */
+  coingecko_id?: string | null;
   created_at: string;
   updated_at: string;
 }

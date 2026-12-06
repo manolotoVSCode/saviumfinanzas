@@ -9,6 +9,19 @@ interface ChangelogEntry {
 
 const changelog: ChangelogEntry[] = [
   {
+    version: '11.15',
+    date: 'Diciembre 2026',
+    changes: [
+      { icon: <Shield className="h-4 w-4" />, text: 'Documentos: todas las fichas compactas, sin «Sin número»; botón Ver para abrir fotos y PDF en grande y pasar de uno a otro', type: 'improvement' },
+      { icon: <Zap className="h-4 w-4" />, text: 'Documentos: miniaturas ligeras (unos KB) para fotos y PDF; la lista ya no descarga los archivos completos', type: 'improvement' },
+      { icon: <Shield className="h-4 w-4" />, text: 'Documentos: vista Tabla por persona, ordenable por vencimiento, con copiar número de un clic', type: 'feature' },
+      { icon: <Shield className="h-4 w-4" />, text: 'Documentos: al subir una foto se marca sola el documento; un PDF se guarda completo y se recorta solo si quieres', type: 'improvement' },
+      { icon: <Bug className="h-4 w-4" />, text: 'Documentos: al guardar revisa la letra del DNI o NIE, la CURP (y su fecha de nacimiento), RFC, NSS, CLABE, IBAN y las fechas', type: 'feature' },
+      { icon: <Bell className="h-4 w-4" />, text: 'Dashboard: aviso de documentos vencidos o que vencen en menos de 3 meses', type: 'feature' },
+      { icon: <Wallet className="h-4 w-4" />, text: 'Criptomonedas: buscador de cualquier moneda de CoinGecko y saldos en efectivo EUR o USD dentro de un exchange', type: 'feature' },
+    ],
+  },
+  {
     version: '11.14',
     date: 'Diciembre 2026',
     changes: [

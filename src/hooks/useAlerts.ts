@@ -17,6 +17,7 @@ import { fetchChecklist } from './useChecklist';
 import { useVencimientos } from './useVencimientos';
 import { useAnualesInactivos } from './useAnualesInactivos';
 import { fetchDocumentos } from './useDocumentos';
+import { pedidoPrecios } from '@/lib/finance/cripto';
 
 const fetchDismissals = async (): Promise<string[]> => {
   const { data, error } = await supabase.from('alert_dismissals').select('alert_key');
@@ -73,14 +74,14 @@ export const useAlerts = () => {
     staleTime: STALE_TIME,
     enabled: !!user && umbrales.length > 0,
   });
-  const simbolos = useMemo(() => [...new Set((criptosQuery.data ?? []).map(c => c.simbolo))].sort(), [criptosQuery.data]);
+  const clavePrecios = useMemo(() => JSON.stringify(pedidoPrecios(criptosQuery.data ?? [])), [criptosQuery.data]);
   const preciosQuery = useQuery({
-    queryKey: [...QK.criptoPrecios, simbolos.join(',')],
-    queryFn: () => fetchPrecios(simbolos),
+    queryKey: [...QK.criptoPrecios, clavePrecios],
+    queryFn: () => fetchPrecios(criptosQuery.data ?? []),
     staleTime: STALE_TIME,
     placeholderData: keepPreviousData,
     retry: 1,
-    enabled: !!user && umbrales.length > 0 && simbolos.length > 0,
+    enabled: !!user && umbrales.length > 0 && (criptosQuery.data?.length ?? 0) > 0,
   });
   const cripto = useMemo((): CriptoAlertasInput | null => {
     if (umbrales.length === 0 || !criptosQuery.data || !preciosQuery.data) return null;

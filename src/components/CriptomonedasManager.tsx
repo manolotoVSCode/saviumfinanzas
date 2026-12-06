@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from 'react';
-import { Plus, Edit, Trash2, Bell, BellRing } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Plus, Edit, Trash2, Bell, BellRing, Search } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
@@ -16,40 +16,85 @@ import { toFechaISO } from '@/lib/finance/fechas';
 import { useAlertasCripto } from '@/hooks/useAlertasCripto';
 import { nivelConSigno, pctConSigno, PosicionCripto, posicionesCripto, UmbralCripto } from '@/lib/finance/alerts';
 import { CurrencyCode } from '@/lib/finance/dashboardMetrics';
+import { buscarMonedas, COINGECKO_BASE, esFiat, MonedaCoinGecko } from '@/lib/finance/cripto';
 
-const CRIPTOMONEDAS_DISPONIBLES = [
-  { simbolo: 'BTC', nombre: 'Bitcoin' },
-  { simbolo: 'ETH', nombre: 'Ethereum' },
-  { simbolo: 'SHIB', nombre: 'Shiba Inu' },
-];
+/** Buscador de monedas de CoinGecko con espera de 350 ms entre teclas. */
+const BuscadorMoneda: React.FC<{ onElegir: (m: MonedaCoinGecko) => void }> = ({ onElegir }) => {
+  const [texto, setTexto] = useState('');
+  const [resultados, setResultados] = useState<MonedaCoinGecko[]>([]);
+  const [estado, setEstado] = useState<'quieto' | 'buscando' | 'error'>('quieto');
+  useEffect(() => {
+    if (texto.trim().length < 2) { setResultados([]); setEstado('quieto'); return; }
+    const control = new AbortController();
+    const t = setTimeout(() => {
+      setEstado('buscando');
+      buscarMonedas(texto, control.signal)
+        .then(r => { setResultados(r); setEstado('quieto'); })
+        .catch(e => { if (e?.name !== 'AbortError') setEstado('error'); });
+    }, 350);
+    return () => { clearTimeout(t); control.abort(); };
+  }, [texto]);
+  return (
+    <div className="space-y-2">
+      <div className="relative">
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+        <Input autoFocus value={texto} onChange={e => setTexto(e.target.value)} placeholder="Busca por nombre o símbolo: solana, XRP, cardano…" className="pl-9" aria-label="Buscar criptomoneda" />
+      </div>
+      {estado === 'buscando' && <p className="text-xs text-muted-foreground">Buscando…</p>}
+      {estado === 'error' && <p className="text-xs text-destructive">No se pudo consultar CoinGecko. Inténtalo de nuevo en un momento.</p>}
+      {resultados.length > 0 && (
+        <ul className="max-h-56 overflow-y-auto rounded-lg border divide-y" role="listbox" aria-label="Resultados">
+          {resultados.map(m => (
+            <li key={m.id}>
+              <button type="button" role="option" aria-selected={false} onClick={() => onElegir(m)}
+                className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-muted">
+                {m.imagen ? <img src={m.imagen} alt="" className="h-5 w-5 rounded-full" /> : <span className="h-5 w-5" />}
+                <span className="font-medium">{m.simbolo}</span>
+                <span className="truncate text-muted-foreground">{m.nombre}</span>
+                {m.rango && <span className="ml-auto text-xs text-muted-foreground">#{m.rango}</span>}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+};
 
 interface CriptoFormProps {
   cripto?: Criptomoneda;
-  onSave: (data: any) => Promise<void>;
+  onSave: (data: Partial<Criptomoneda>) => Promise<void>;
   onClose: () => void;
 }
 
 const CriptoForm: React.FC<CriptoFormProps> = ({ cripto, onSave, onClose }) => {
+  const [clase, setClase] = useState<'cripto' | 'efectivo'>(cripto && esFiat(cripto.simbolo) ? 'efectivo' : 'cripto');
+  const [moneda, setMoneda] = useState<{ simbolo: string; nombre: string; coingecko_id: string | null } | null>(
+    cripto && !esFiat(cripto.simbolo) ? { simbolo: cripto.simbolo, nombre: cripto.nombre, coingecko_id: cripto.coingecko_id ?? null } : null,
+  );
   const [formData, setFormData] = useState({
-    simbolo: cripto?.simbolo || '',
-    nombre: cripto?.nombre || '',
     cantidad: cripto?.cantidad?.toString() || '',
     precio_compra: cripto?.precio_compra?.toString() || '',
     divisa_compra: cripto?.divisa_compra || 'USD',
     fecha_compra: cripto?.fecha_compra || toFechaISO(new Date()),
     notas: cripto?.notas || '',
   });
+  const efectivo = clase === 'efectivo';
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+    if (!efectivo && !moneda) return;
+    const divisa = formData.divisa_compra as 'USD' | 'EUR';
+    const base = efectivo
+      // Efectivo: la cantidad es el saldo; «compra» a 1 en su propia moneda, así no tiene ganancia ni pérdida.
+      ? { simbolo: divisa, nombre: divisa === 'EUR' ? 'Euros (efectivo)' : 'Dólares (efectivo)', precio_compra: 1, divisa_compra: divisa }
+      : { simbolo: moneda!.simbolo, nombre: moneda!.nombre, precio_compra: parseFloat(formData.precio_compra), divisa_compra: divisa };
     try {
       await onSave({
-        simbolo: formData.simbolo,
-        nombre: formData.nombre,
+        ...base,
+        // Solo se manda si hay id: así las de siempre se guardan aunque falte la columna nueva.
+        ...(!efectivo && moneda?.coingecko_id ? { coingecko_id: moneda.coingecko_id } : {}),
         cantidad: parseFloat(formData.cantidad),
-        precio_compra: parseFloat(formData.precio_compra),
-        divisa_compra: formData.divisa_compra,
         fecha_compra: formData.fecha_compra,
         notas: formData.notas,
       });
@@ -59,80 +104,88 @@ const CriptoForm: React.FC<CriptoFormProps> = ({ cripto, onSave, onClose }) => {
     }
   };
 
-  const handleCriptoChange = (simbolo: string) => {
-    const cryptoInfo = CRIPTOMONEDAS_DISPONIBLES.find(c => c.simbolo === simbolo);
-    if (cryptoInfo) {
-      setFormData(prev => ({
-        ...prev,
-        simbolo: cryptoInfo.simbolo,
-        nombre: cryptoInfo.nombre,
-      }));
-    }
-  };
-
   return (
     <form onSubmit={handleSubmit} method="post" className="space-y-4">
-      <div>
-        <Label htmlFor="simbolo">Criptomoneda</Label>
-        <Select 
-          value={formData.simbolo} 
-          onValueChange={handleCriptoChange}
-          disabled={!!cripto}
-        >
-          <SelectTrigger>
-            <SelectValue placeholder="Selecciona una criptomoneda" />
-          </SelectTrigger>
-          <SelectContent>
-            {CRIPTOMONEDAS_DISPONIBLES.map((crypto) => (
-              <SelectItem key={crypto.simbolo} value={crypto.simbolo}>
-                {crypto.simbolo} - {crypto.nombre}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
+      {!cripto && (
+        <div role="radiogroup" aria-label="Qué agregas" className="inline-flex w-full rounded-lg bg-muted p-1 gap-1">
+          {([['cripto', 'Criptomoneda'], ['efectivo', 'Efectivo EUR o USD']] as const).map(([v, t]) => (
+            <button key={v} type="button" role="radio" aria-checked={clase === v} onClick={() => setClase(v)}
+              className={`flex-1 rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${clase === v ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}>
+              {t}
+            </button>
+          ))}
+        </div>
+      )}
 
-      <div>
-        <Label htmlFor="cantidad">Cantidad</Label>
-        <Input
-          type="number"
-          step="0.00000001"
-          value={formData.cantidad}
-          onChange={(e) => setFormData(prev => ({ ...prev, cantidad: e.target.value }))}
-          placeholder="Ej: 0.5"
-          required
-        />
-      </div>
+      {efectivo ? (
+        <p className="text-sm text-muted-foreground">Saldo en euros o dólares dentro de un exchange (por ejemplo, Binance). Se valora con el tipo de cambio del día y suma al total de cripto.</p>
+      ) : moneda ? (
+        <div className="flex items-center justify-between rounded-lg border px-3 py-2">
+          <p className="text-sm"><span className="font-semibold">{moneda.simbolo}</span> <span className="text-muted-foreground">{moneda.nombre}</span></p>
+          {!cripto && <Button type="button" variant="ghost" size="sm" onClick={() => setMoneda(null)}>Cambiar</Button>}
+        </div>
+      ) : (
+        <BuscadorMoneda onElegir={m => setMoneda({ simbolo: m.simbolo, nombre: m.nombre, coingecko_id: COINGECKO_BASE[m.simbolo] === m.id ? null : m.id })} />
+      )}
 
-      <div className="grid grid-cols-2 gap-4">
+      <div className={efectivo ? 'grid grid-cols-2 gap-4' : ''}>
         <div>
-          <Label htmlFor="precio_compra">Precio de Compra</Label>
+          <Label htmlFor="cantidad">{efectivo ? 'Saldo' : 'Cantidad'}</Label>
           <Input
+            id="cantidad"
             type="number"
-            step="0.01"
-            value={formData.precio_compra}
-            onChange={(e) => setFormData(prev => ({ ...prev, precio_compra: e.target.value }))}
-            placeholder="Ej: 50000"
+            step={efectivo ? '0.01' : '0.00000001'}
+            value={formData.cantidad}
+            onChange={(e) => setFormData(prev => ({ ...prev, cantidad: e.target.value }))}
+            placeholder={efectivo ? 'Ej: 1000' : 'Ej: 0.5'}
             required
           />
         </div>
-        <div>
-          <Label htmlFor="divisa_compra">Divisa</Label>
-          <Select value={formData.divisa_compra} onValueChange={(value) => setFormData(prev => ({ ...prev, divisa_compra: value }))}>
-            <SelectTrigger>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="USD">USD ($)</SelectItem>
-              <SelectItem value="EUR">EUR (€)</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
+        {efectivo && (
+          <div>
+            <Label htmlFor="divisa_efectivo">Moneda</Label>
+            <Select value={formData.divisa_compra} onValueChange={(value) => setFormData(prev => ({ ...prev, divisa_compra: value }))}>
+              <SelectTrigger id="divisa_efectivo"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="EUR">EUR (€)</SelectItem>
+                <SelectItem value="USD">USD ($)</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        )}
       </div>
 
+      {!efectivo && (
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <Label htmlFor="precio_compra">Precio de compra</Label>
+            <Input
+              id="precio_compra"
+              type="number"
+              step="any"
+              value={formData.precio_compra}
+              onChange={(e) => setFormData(prev => ({ ...prev, precio_compra: e.target.value }))}
+              placeholder="Ej: 50000"
+              required
+            />
+          </div>
+          <div>
+            <Label htmlFor="divisa_compra">Divisa</Label>
+            <Select value={formData.divisa_compra} onValueChange={(value) => setFormData(prev => ({ ...prev, divisa_compra: value }))}>
+              <SelectTrigger id="divisa_compra"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="USD">USD ($)</SelectItem>
+                <SelectItem value="EUR">EUR (€)</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+      )}
+
       <div>
-        <Label htmlFor="fecha_compra">Fecha de Compra</Label>
+        <Label htmlFor="fecha_compra">{efectivo ? 'Fecha del saldo' : 'Fecha de compra'}</Label>
         <Input
+          id="fecha_compra"
           type="date"
           value={formData.fecha_compra}
           onChange={(e) => setFormData(prev => ({ ...prev, fecha_compra: e.target.value }))}
@@ -143,15 +196,16 @@ const CriptoForm: React.FC<CriptoFormProps> = ({ cripto, onSave, onClose }) => {
       <div>
         <Label htmlFor="notas">Notas (opcional)</Label>
         <Textarea
+          id="notas"
           value={formData.notas}
           onChange={(e) => setFormData(prev => ({ ...prev, notas: e.target.value }))}
-          placeholder="Notas adicionales sobre esta compra..."
+          placeholder={efectivo ? 'Dónde está (p. ej. Binance)' : 'Notas adicionales sobre esta compra...'}
         />
       </div>
 
       <div className="flex gap-2 pt-4">
-        <Button type="submit" className="flex-1">
-          {cripto ? 'Actualizar' : 'Agregar'} Criptomoneda
+        <Button type="submit" className="flex-1" disabled={!efectivo && !moneda}>
+          {cripto ? 'Actualizar' : 'Agregar'}
         </Button>
         <Button type="button" variant="outline" onClick={onClose}>
           Cancelar
@@ -275,12 +329,12 @@ const CriptomonedasManager: React.FC = () => {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingCripto, setEditingCripto] = useState<Criptomoneda | undefined>();
 
-  const handleAddCripto = async (data: any) => {
-    await addCriptomoneda(data);
+  const handleAddCripto = async (data: Partial<Criptomoneda>) => {
+    await addCriptomoneda(data as Omit<Criptomoneda, "id" | "user_id" | "created_at" | "updated_at">);
     setDialogOpen(false);
   };
 
-  const handleEditCripto = async (data: any) => {
+  const handleEditCripto = async (data: Partial<Criptomoneda>) => {
     if (editingCripto) {
       await updateCriptomoneda(editingCripto.id, data);
       setEditingCripto(undefined);
@@ -367,6 +421,7 @@ const CriptomonedasManager: React.FC = () => {
                       )}
                     </div>
                     <div className="flex gap-2">
+                      {!esFiat(cripto.simbolo) && (
                       <Dialog open={alertaDe === cripto.id} onOpenChange={(open) => setAlertaDe(open ? cripto.id : undefined)}>
                         <DialogTrigger asChild>
                           {umbralPorSimbolo.has(cripto.simbolo) ? (
@@ -393,6 +448,7 @@ const CriptomonedasManager: React.FC = () => {
                           />
                         </DialogContent>
                       </Dialog>
+                      )}
                       <Dialog open={editingCripto?.id === cripto.id} onOpenChange={(open) => !open && setEditingCripto(undefined)}>
                         <DialogTrigger asChild>
                           <Button 

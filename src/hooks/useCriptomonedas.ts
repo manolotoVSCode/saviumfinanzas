@@ -6,6 +6,7 @@ import { useExchangeRates } from '@/hooks/useExchangeRates';
 import { useToast } from '@/hooks/use-toast';
 import { financeQueryKeys, STALE_TIME } from '@/lib/finance/queryKeys';
 import { Criptomoneda, CryptoPrices, CryptoWithPrice } from '@/types/crypto';
+import { esFiat, pedidoPrecios } from '@/lib/finance/cripto';
 
 const EMPTY_CRIPTOS: Criptomoneda[] = [];
 const EMPTY_PRECIOS: CryptoPrices = {};
@@ -20,8 +21,11 @@ export const fetchCriptomonedas = async (): Promise<Criptomoneda[]> => {
   return (data ?? []) as Criptomoneda[];
 };
 
-export const fetchPrecios = async (symbols: string[]): Promise<CryptoPrices> => {
-  const { data, error } = await supabase.functions.invoke('crypto-prices', { body: { symbols } });
+/** Precios en USD por símbolo. EUR y USD (efectivo en un exchange) no se piden: se valoran con el tipo de cambio. */
+export const fetchPrecios = async (criptos: Pick<Criptomoneda, 'simbolo' | 'coingecko_id'>[]): Promise<CryptoPrices> => {
+  const { symbols, ids } = pedidoPrecios(criptos);
+  if (symbols.length === 0) return {};
+  const { data, error } = await supabase.functions.invoke('crypto-prices', { body: { symbols, ids } });
   if (error) throw error;
   return (data ?? {}) as CryptoPrices;
 };
@@ -45,15 +49,16 @@ export const useCriptomonedas = () => {
   });
   const criptos = criptosQuery.data ?? EMPTY_CRIPTOS;
 
-  const simbolos = useMemo(() => [...new Set(criptos.map(c => c.simbolo))].sort(), [criptos]);
+  // La clave lleva símbolo e id: elegir otra moneda con el mismo símbolo vuelve a pedir el precio.
+  const clavePrecios = useMemo(() => JSON.stringify(pedidoPrecios(criptos)), [criptos]);
 
   const preciosQuery = useQuery({
-    queryKey: [...QK.criptoPrecios, simbolos.join(',')],
-    queryFn: () => fetchPrecios(simbolos),
+    queryKey: [...QK.criptoPrecios, clavePrecios],
+    queryFn: () => fetchPrecios(criptos),
     staleTime: STALE_TIME,
     placeholderData: keepPreviousData,
     retry: 1,
-    enabled: !!user && simbolos.length > 0,
+    enabled: !!user && criptos.length > 0,
   });
   const precios = preciosQuery.data ?? EMPTY_PRECIOS;
 
@@ -115,7 +120,10 @@ export const useCriptomonedas = () => {
 
   // Lista enriquecida con precios actuales y valores en USD
   const criptomonedas: CryptoWithPrice[] = useMemo(() => criptos.map(cripto => {
-    const precioActual = precios[cripto.simbolo]?.price;
+    // Efectivo (EUR/USD): su «precio» en USD es el tipo de cambio.
+    const precioActual = esFiat(cripto.simbolo)
+      ? convertCurrency(1, cripto.simbolo.toUpperCase() as 'EUR' | 'USD', 'USD')
+      : precios[cripto.simbolo]?.price;
 
     // Convertir precio de compra a USD si está en EUR
     const precioCompraUSD = cripto.divisa_compra === 'EUR'
