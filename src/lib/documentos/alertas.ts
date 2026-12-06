@@ -36,3 +36,14 @@ export const documentoAlerts = (
   }
   return salida.sort((a, b) => a.date.getTime() - b.date.getTime());
 };
+
+/**
+ * Para el aviso del Dashboard: documentos vencidos o que vencen antes de `meses` meses desde hoy
+ * (por calendario: el 6 de diciembre cubre hasta el 6 de marzo), del que vence antes al que vence después.
+ */
+export const vencenPronto = <T extends Pick<Documento, 'vence'>>(docs: T[], now: Date, meses = 3): T[] => {
+  const limite = new Date(now.getFullYear(), now.getMonth() + meses, now.getDate());
+  return docs
+    .filter(d => d.vence && aFecha(d.vence) <= limite)
+    .sort((a, b) => a.vence!.localeCompare(b.vence!));
+};

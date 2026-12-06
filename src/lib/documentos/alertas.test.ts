@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { documentoAlerts } from './alertas';
+import { documentoAlerts, vencenPronto } from './alertas';
 import { computeAlerts } from '@/lib/finance/alerts';
 
 const HOY = new Date(2026, 11, 5);
@@ -41,5 +41,18 @@ describe('documentoAlerts', () => {
     expect(computeAlerts(base).some(a => a.type === 'documento')).toBe(false);
     const con = computeAlerts({ ...base, documentos: { personas, documentos: [doc('b', 'licencia', '2026-11-20')] } });
     expect(con.filter(a => a.type === 'documento')).toHaveLength(1);
+  });
+});
+
+describe('vencenPronto', () => {
+  const hoy = new Date(2026, 11, 6);
+  it('incluye vencidos y los que vencen en los próximos 3 meses de calendario, ordenados', () => {
+    const r = vencenPronto([
+      { id: 'a', vence: '2027-03-07' },   // un día después del límite
+      { id: 'b', vence: '2027-03-06' },   // justo en el límite
+      { id: 'c', vence: '2026-11-01' },   // vencido
+      { id: 'd', vence: null },
+    ], hoy);
+    expect(r.map(d => d.id)).toEqual(['c', 'b']);
   });
 });

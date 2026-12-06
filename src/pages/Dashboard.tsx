@@ -6,6 +6,7 @@ import { useFinanceDataSupabase } from '@/hooks/useFinanceDataSupabase';
 import { useAppConfig } from '@/hooks/useAppConfig';
 import { PendingsWidget } from '@/components/dashboard/PendingsWidget';
 import { PagosGrandesWidget } from '@/components/dashboard/PagosGrandesWidget';
+import { DocumentosPorVencerWidget } from '@/components/dashboard/DocumentosPorVencerWidget';
 import { PatrimonioResumen } from '@/components/dashboard/PatrimonioResumen';
 
 const Dashboard = () => {
@@ -33,6 +34,7 @@ const Dashboard = () => {
           subtitle={<FraseSavium maquina />}
         />
         <PagosGrandesWidget />
+        <DocumentosPorVencerWidget />
         <PendingsWidget />
         <PatrimonioResumen
           metrics={financeData.dashboardMetrics}
