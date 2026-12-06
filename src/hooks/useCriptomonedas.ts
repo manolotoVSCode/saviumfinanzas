@@ -6,7 +6,7 @@ import { useExchangeRates } from '@/hooks/useExchangeRates';
 import { useToast } from '@/hooks/use-toast';
 import { financeQueryKeys, STALE_TIME } from '@/lib/finance/queryKeys';
 import { Criptomoneda, CryptoPrices, CryptoWithPrice } from '@/types/crypto';
-import { esFiat, pedidoPrecios } from '@/lib/finance/cripto';
+import { esFiat, pedidoPrecios, preciosCoinGecko, repartirPedido } from '@/lib/finance/cripto';
 
 const EMPTY_CRIPTOS: Criptomoneda[] = [];
 const EMPTY_PRECIOS: CryptoPrices = {};
@@ -23,11 +23,15 @@ export const fetchCriptomonedas = async (): Promise<Criptomoneda[]> => {
 
 /** Precios en USD por símbolo. EUR y USD (efectivo en un exchange) no se piden: se valoran con el tipo de cambio. */
 export const fetchPrecios = async (criptos: Pick<Criptomoneda, 'simbolo' | 'coingecko_id'>[]): Promise<CryptoPrices> => {
-  const { symbols, ids } = pedidoPrecios(criptos);
-  if (symbols.length === 0) return {};
-  const { data, error } = await supabase.functions.invoke('crypto-prices', { body: { symbols, ids } });
-  if (error) throw error;
-  return (data ?? {}) as CryptoPrices;
+  const { base, otras } = repartirPedido(pedidoPrecios(criptos));
+  const [deFuncion, directos] = await Promise.all([
+    base.length
+      ? supabase.functions.invoke('crypto-prices', { body: { symbols: base } }).then(({ data, error }) => { if (error) throw error; return (data ?? {}) as CryptoPrices; })
+      : Promise.resolve({} as CryptoPrices),
+    // Si CoinGecko falla, las de siempre siguen con precio.
+    preciosCoinGecko(otras).catch(() => ({} as CryptoPrices)),
+  ]);
+  return { ...directos, ...deFuncion };
 };
 
 /**

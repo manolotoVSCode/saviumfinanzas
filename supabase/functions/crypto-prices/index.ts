@@ -43,31 +43,34 @@ serve(async (req) => {
       );
     }
 
-    // symbols: los de siempre (la App del iPhone solo manda estos). ids: { SIMBOLO: id de CoinGecko }
-    // para cualquier otra moneda elegida en el buscador de la web.
-    const { symbols, ids } = await req.json();
+    const { symbols } = await req.json();
+    
     if (!symbols || !Array.isArray(symbols) || symbols.length === 0) {
       return new Response(
         JSON.stringify({ error: 'symbols array is required' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        { 
+          status: 400, 
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
+        }
       );
     }
 
-    const symbolToId: Record<string, string> = { BTC: 'bitcoin', ETH: 'ethereum', SHIB: 'shiba-inu' };
-    if (ids && typeof ids === 'object') {
-      for (const [sym, id] of Object.entries(ids as Record<string, unknown>)) {
-        if (typeof id === 'string' && /^[a-z0-9-]{1,80}$/.test(id)) symbolToId[sym.toUpperCase()] = id;
-      }
-    }
-    const pedidos = [...new Set((symbols as string[]).map((s) => String(s).toUpperCase()))]
-      .filter((s) => symbolToId[s])
-      .slice(0, 100);
-    const coinIds = [...new Set(pedidos.map((s) => symbolToId[s]))];
+    // Mapear símbolos a IDs de CoinGecko
+    const symbolToId: Record<string, string> = {
+      'BTC': 'bitcoin',
+      'ETH': 'ethereum', 
+      'SHIB': 'shiba-inu'
+    };
 
+    const coinIds = symbols.map((symbol: string) => symbolToId[symbol.toUpperCase()]).filter(Boolean);
+    
     if (coinIds.length === 0) {
       return new Response(
         JSON.stringify({ error: 'No valid symbols provided' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        { 
+          status: 400, 
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
+        }
       );
     }
 
@@ -99,10 +102,15 @@ serve(async (req) => {
 
     // Transformar respuesta para usar símbolos como claves
     const result: Record<string, { price: number; change24h: number }> = {};
-    for (const symbol of pedidos) {
-      const p = priceData[symbolToId[symbol]];
-      if (p) result[symbol] = { price: p.usd, change24h: p.usd_24h_change || 0 };
-    }
+    
+    Object.entries(symbolToId).forEach(([symbol, coinId]) => {
+      if (priceData[coinId]) {
+        result[symbol] = {
+          price: priceData[coinId].usd,
+          change24h: priceData[coinId].usd_24h_change || 0
+        };
+      }
+    });
 
     return new Response(
       JSON.stringify(result),
