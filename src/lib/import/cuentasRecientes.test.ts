@@ -1,53 +1,30 @@
-import { beforeEach, describe, expect, it } from 'vitest';
-import { cuentasPorActividad, cuentasRecientes, ordenarPorRecientes, registrarCuentaReciente } from './cuentasRecientes';
+import { describe, expect, it } from 'vitest';
+import { cuentasPorActividad, ordenarPorUso } from './cuentasRecientes';
 
-const store: Record<string, string> = {};
-// jsdom no está disponible (los tests corren en node): localStorage mínimo.
-(globalThis as any).localStorage = {
-  getItem: (k: string) => store[k] ?? null,
-  setItem: (k: string, v: string) => { store[k] = v; },
-  removeItem: (k: string) => { delete store[k]; },
-};
+const tx = (cuentaId: string, fecha: string) => ({ cuentaId, fecha: new Date(fecha) });
+const veces = (cuentaId: string, n: number) => Array.from({ length: n }, (_, i) => tx(cuentaId, `2026-0${(i % 9) + 1}-10`));
 
-describe('cuentas recientes al importar', () => {
-  beforeEach(() => { Object.keys(store).forEach(k => delete store[k]); });
+describe('ordenarPorUso (selector de cuenta al importar)', () => {
+  const cuentas = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'sin-uso'].map(id => ({ id }));
+  const movimientos = [...veces('g', 1), ...veces('f', 2), ...veces('e', 3), ...veces('d', 4), ...veces('c', 5), ...veces('b', 6), ...veces('a', 7)];
 
-  it('guarda la última usada primero y no repite', () => {
-    registrarCuentaReciente('amex');
-    registrarCuentaReciente('hsbc');
-    registrarCuentaReciente('amex');
-    expect(cuentasRecientes(['amex', 'hsbc'])).toEqual(['amex', 'hsbc']);
+  it('pone arriba las cinco con más movimientos, de más a menos', () => {
+    const r = ordenarPorUso(cuentas, movimientos);
+    expect(r.masUsadas.map(c => c.id)).toEqual(['a', 'b', 'c', 'd', 'e']);
   });
 
-  it('se queda con las tres últimas', () => {
-    ['a', 'b', 'c', 'd'].forEach(registrarCuentaReciente);
-    expect(cuentasRecientes(['a', 'b', 'c', 'd'])).toEqual(['d', 'c', 'b']);
+  it('el resto también va por uso y las cuentas sin movimientos al final', () => {
+    const r = ordenarPorUso(cuentas, movimientos);
+    expect(r.resto.map(c => c.id)).toEqual(['f', 'g', 'sin-uso']);
   });
 
-  it('descarta cuentas que ya no existen', () => {
-    registrarCuentaReciente('borrada');
-    registrarCuentaReciente('amex');
-    expect(cuentasRecientes(['amex'])).toEqual(['amex']);
-  });
-
-  it('sin historial no hay recientes y el resto conserva su orden', () => {
-    const cuentas = [{ id: 'a' }, { id: 'b' }, { id: 'c' }];
-    expect(cuentasRecientes(['a'])).toEqual([]);
-    expect(ordenarPorRecientes(cuentas, [])).toEqual({ recientes: [], resto: cuentas });
-  });
-
-  it('separa recientes del resto respetando ambos órdenes', () => {
-    const cuentas = [{ id: 'a' }, { id: 'b' }, { id: 'c' }];
-    expect(ordenarPorRecientes(cuentas, ['c', 'a'])).toEqual({
-      recientes: [{ id: 'c' }, { id: 'a' }],
-      resto: [{ id: 'b' }],
-    });
+  it('sin movimientos no hay atajos y la lista conserva su orden', () => {
+    expect(ordenarPorUso(cuentas, [])).toEqual({ masUsadas: [], resto: cuentas });
   });
 });
 
 describe('cuentasPorActividad (arranque sin historial)', () => {
   const cuentas = [{ id: 'amex' }, { id: 'hsbc' }, { id: 'vieja' }, { id: 'sin-uso' }];
-  const tx = (cuentaId: string, fecha: string) => ({ cuentaId, fecha: new Date(fecha) });
 
   it('ordena por número de movimientos y deja fuera las cuentas sin transacciones', () => {
     const r = cuentasPorActividad(cuentas, [
@@ -75,7 +52,7 @@ describe('cuentasPorActividad (arranque sin historial)', () => {
     expect(r.slice(0, 2)).toEqual(['amex', 'hsbc']);
   });
 
-  it('se queda con tres como mucho y aguanta fechas inválidas o sin cuenta', () => {
+  it('se queda con cinco como mucho y aguanta fechas inválidas o sin cuenta', () => {
     const r = cuentasPorActividad(cuentas, [
       tx('amex', '2026-08-31'), tx('amex', '2026-08-01'), tx('amex', '2026-07-01'),
       tx('hsbc', '2026-08-30'), tx('hsbc', '2026-08-02'),

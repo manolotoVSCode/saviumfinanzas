@@ -16,7 +16,7 @@ import { DateHint, parseBankStatement, ParseMeta, SkippedRow } from '@/lib/impor
 import { buildHistoryIndex, suggestCategory } from '@/lib/import/importCategorizer';
 import { esEntrada, montoConSigno, ParsedRow, toParsedRows } from '@/lib/import/toParsedRows';
 import { posiblesDuplicados } from '@/lib/import/posiblesDuplicados';
-import { cuentasPorActividad, cuentasRecientes, ordenarPorRecientes, registrarCuentaReciente } from '@/lib/import/cuentasRecientes';
+import { ordenarPorUso } from '@/lib/import/cuentasRecientes';
 import { Account, Category, Transaction } from '@/types/finance';
 import { CreateRuleFromRowDialog, NewRule } from './CreateRuleFromRowDialog';
 import { ImportPreviewTable, SortColumn, SortDirection } from './ImportPreviewTable';
@@ -64,17 +64,12 @@ const BankStatementImporter = ({ accounts, categories, transactions, onImportTra
 
   const selectedAccount = useMemo(() => accounts.find(a => a.id === selectedAccountId), [accounts, selectedAccountId]);
 
-  // Atajos a las últimas cuentas importadas: con 27 cuentas, buscar AMEX o HSBC
-  // en el desplegable era el primer peaje de cada importación. Sin historial
-  // guardado (primera vez, otro equipo) se deducen de las transacciones, que ya
-  // dicen en qué cuentas hay movimiento.
-  const { recientes, deducidas } = useMemo(() => {
-    if (!open) return { recientes: [] as string[], deducidas: false };
-    const guardadas = cuentasRecientes(accounts.map(a => a.id));
-    if (guardadas.length > 0) return { recientes: guardadas, deducidas: false };
-    return { recientes: cuentasPorActividad(accounts, transactions), deducidas: true };
-  }, [open, accounts, transactions]);
-  const cuentasAgrupadas = useMemo(() => ordenarPorRecientes(accounts, recientes), [accounts, recientes]);
+  // Atajos a las cuentas con más movimientos (las que se alimentan de estados de
+  // cuenta) y el desplegable entero de más a menos uso.
+  const cuentasAgrupadas = useMemo(
+    () => (open ? ordenarPorUso(accounts, transactions) : { masUsadas: [] as Account[], resto: accounts }),
+    [open, accounts, transactions],
+  );
 
   /** Atajo: elige la cuenta y salta directo a soltar el archivo. */
   const usarCuenta = (id: string) => {
@@ -241,7 +236,6 @@ const BankStatementImporter = ({ accounts, categories, transactions, onImportTra
       // addTransactionsBatch relanza si falla y, si va bien, ya invalidó `transacciones`.
       await onImportTransactions(transactionsToImport);
       // Solo tras importar de verdad: los atajos reflejan importaciones, no tanteos.
-      registrarCuentaReciente(selectedAccountId);
 
       // Vincular pendientes: localizar la transacción recién creada (cuenta+fecha+comentario+monto)
       // y marcar el pendiente como cobrado. Un fallo aquí no debe dejar el
@@ -428,11 +422,11 @@ const BankStatementImporter = ({ accounts, categories, transactions, onImportTra
 
         {step === 'select-account' && (
           <div className="space-y-4 py-4">
-            {cuentasAgrupadas.recientes.length > 0 && (
+            {cuentasAgrupadas.masUsadas.length > 0 && (
               <div className="space-y-2">
-                <Label>{deducidas ? 'Con más movimientos' : 'Últimas usadas'}</Label>
+                <Label>Más usadas</Label>
                 <div className="flex flex-wrap gap-2">
-                  {cuentasAgrupadas.recientes.map(account => (
+                  {cuentasAgrupadas.masUsadas.map(account => (
                     <Button key={account.id} variant="outline" size="sm" className="h-9" onClick={() => usarCuenta(account.id)}>
                       {account.nombre}
                       <span className="ml-1 text-xs text-muted-foreground">{account.divisa}</span>
@@ -447,10 +441,10 @@ const BankStatementImporter = ({ accounts, categories, transactions, onImportTra
               <Select value={selectedAccountId} onValueChange={setSelectedAccountId}>
                 <SelectTrigger><SelectValue placeholder="Selecciona una cuenta" /></SelectTrigger>
                 <SelectContent>
-                  {cuentasAgrupadas.recientes.length > 0 && (
+                  {cuentasAgrupadas.masUsadas.length > 0 && (
                     <SelectGroup>
-                      <SelectLabel>{deducidas ? 'Con más movimientos' : 'Últimas usadas'}</SelectLabel>
-                      {cuentasAgrupadas.recientes.map(account => (
+                      <SelectLabel>Más usadas</SelectLabel>
+                      {cuentasAgrupadas.masUsadas.map(account => (
                         <SelectItem key={account.id} value={account.id}>
                           {account.nombre} ({account.tipo}) - {account.divisa}
                         </SelectItem>
@@ -458,7 +452,7 @@ const BankStatementImporter = ({ accounts, categories, transactions, onImportTra
                     </SelectGroup>
                   )}
                   <SelectGroup>
-                    {cuentasAgrupadas.recientes.length > 0 && <SelectLabel>Todas</SelectLabel>}
+                    {cuentasAgrupadas.masUsadas.length > 0 && <SelectLabel>Las demás</SelectLabel>}
                     {cuentasAgrupadas.resto.map(account => (
                       <SelectItem key={account.id} value={account.id}>
                         {account.nombre} ({account.tipo}) - {account.divisa}
