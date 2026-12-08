@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useClassificationRules } from '@/hooks/useClassificationRules';
@@ -70,6 +70,11 @@ const BankStatementImporter = ({ accounts, categories, transactions, onImportTra
     () => (open ? ordenarPorUso(accounts, transactions) : { masUsadas: [] as Account[], resto: accounts }),
     [open, accounts, transactions],
   );
+  // El desplegable no repite los atajos; solo conserva la cuenta elegida al volver con «Atrás».
+  const cuentasDesplegable = useMemo(() => {
+    const elegida = cuentasAgrupadas.masUsadas.find(c => c.id === selectedAccountId);
+    return elegida ? [elegida, ...cuentasAgrupadas.resto] : cuentasAgrupadas.resto;
+  }, [cuentasAgrupadas, selectedAccountId]);
 
   /** Atajo: elige la cuenta y salta directo a soltar el archivo. */
   const usarCuenta = (id: string) => {
@@ -427,7 +432,7 @@ const BankStatementImporter = ({ accounts, categories, transactions, onImportTra
                 <Label>Más usadas</Label>
                 <div className="flex flex-wrap gap-2">
                   {cuentasAgrupadas.masUsadas.map(account => (
-                    <Button key={account.id} variant="outline" size="sm" className="h-9" onClick={() => usarCuenta(account.id)}>
+                    <Button key={account.id} variant={account.id === selectedAccountId ? 'default' : 'outline'} size="sm" className="h-9" onClick={() => usarCuenta(account.id)}>
                       {account.nombre}
                       <span className="ml-1 text-xs text-muted-foreground">{account.divisa}</span>
                     </Button>
@@ -437,28 +442,15 @@ const BankStatementImporter = ({ accounts, categories, transactions, onImportTra
             )}
 
             <div className="space-y-2">
-              <Label>Cuenta</Label>
+              <Label>{cuentasAgrupadas.masUsadas.length > 0 ? 'Otra cuenta' : 'Cuenta'}</Label>
               <Select value={selectedAccountId} onValueChange={setSelectedAccountId}>
                 <SelectTrigger><SelectValue placeholder="Selecciona una cuenta" /></SelectTrigger>
                 <SelectContent>
-                  {cuentasAgrupadas.masUsadas.length > 0 && (
-                    <SelectGroup>
-                      <SelectLabel>Más usadas</SelectLabel>
-                      {cuentasAgrupadas.masUsadas.map(account => (
-                        <SelectItem key={account.id} value={account.id}>
-                          {account.nombre} ({account.tipo}) - {account.divisa}
-                        </SelectItem>
-                      ))}
-                    </SelectGroup>
-                  )}
-                  <SelectGroup>
-                    {cuentasAgrupadas.masUsadas.length > 0 && <SelectLabel>Las demás</SelectLabel>}
-                    {cuentasAgrupadas.resto.map(account => (
-                      <SelectItem key={account.id} value={account.id}>
-                        {account.nombre} ({account.tipo}) - {account.divisa}
-                      </SelectItem>
-                    ))}
-                  </SelectGroup>
+                  {cuentasDesplegable.map(account => (
+                    <SelectItem key={account.id} value={account.id}>
+                      {account.nombre} ({account.tipo}) - {account.divisa}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>

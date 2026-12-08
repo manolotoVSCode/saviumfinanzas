@@ -9,6 +9,13 @@ interface ChangelogEntry {
 
 const changelog: ChangelogEntry[] = [
   {
+    version: '11.18',
+    date: 'Diciembre 2026',
+    changes: [
+      { icon: <Upload className="h-4 w-4" />, text: 'Importar: el desplegable ya no repite las cinco cuentas de los atajos; solo trae las demás, por uso', type: 'improvement' },
+    ],
+  },
+  {
     version: '11.17',
     date: 'Diciembre 2026',
     changes: [
