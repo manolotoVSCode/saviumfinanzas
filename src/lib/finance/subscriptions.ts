@@ -115,10 +115,23 @@ export const calculateNextPayment = (ultimoPago: Date, frecuencia: SubscriptionF
   return next;
 };
 
-/** Último cargo del ciclo anterior al más reciente (icono de tendencia); null si no hay dos ciclos. */
-export const previousPaymentAmount = (originalComments: string[], transactions: Transaction[]): number | null => {
+/** Subcategorías llamadas «Suscripciones» (las únicas de las que se detectan suscripciones). */
+export const idsSubcategoriaSuscripciones = (categories: Category[]): Set<string> =>
+  new Set(categories.filter(c => c.subcategoria.toLowerCase() === 'suscripciones').map(c => c.id));
+
+/**
+ * Cobros de una suscripción: su descripción bancaria Y la subcategoría «Suscripciones»,
+ * igual que en la detección. Sin la subcategoría, una descripción genérica
+ * («AMAZON MX*AMAZON RETAIL») mezclaba las compras normales con los cobros.
+ */
+export const pagosDeSuscripcion = (originalComments: string[], transactions: Transaction[], subsIds: Set<string>): Transaction[] => {
   const comments = new Set(originalComments);
-  const pagos = transactions.filter(t => t.gasto > 0 && comments.has(t.comentario));
+  return transactions.filter(t => t.gasto > 0 && subsIds.has(t.subcategoriaId) && comments.has(t.comentario));
+};
+
+/** Último cargo del ciclo anterior al más reciente (icono de tendencia); null si no hay dos ciclos. */
+export const previousPaymentAmount = (originalComments: string[], transactions: Transaction[], subsIds: Set<string>): number | null => {
+  const pagos = pagosDeSuscripcion(originalComments, transactions, subsIds);
   const ciclos = agruparCiclos(pagos, t => t.fecha);
   if (ciclos.length < 2) return null;
   const anterior = ciclos[ciclos.length - 2];
@@ -132,7 +145,7 @@ export const detectSubscriptions = (
   aliases: AliasEntry[],
   now: Date = new Date(),
 ): DetectedSubscription[] => {
-  const ids = new Set(categories.filter(c => c.subcategoria.toLowerCase() === 'suscripciones').map(c => c.id));
+  const ids = idsSubcategoriaSuscripciones(categories);
   if (ids.size === 0) return [];
 
   const desde = new Date(now);

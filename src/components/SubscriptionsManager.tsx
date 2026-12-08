@@ -14,7 +14,7 @@ import { SubscriptionService, useSubscriptionServices } from '@/hooks/useSubscri
 import { useSubscriptionSync } from '@/hooks/useSubscriptionSync';
 import { supabase } from '@/integrations/supabase/client';
 import { financeQueryKeys } from '@/lib/finance/queryKeys';
-import { calculateNextPayment, previousPaymentAmount, SubscriptionFrequency } from '@/lib/finance/subscriptions';
+import { calculateNextPayment, idsSubcategoriaSuscripciones, previousPaymentAmount, SubscriptionFrequency } from '@/lib/finance/subscriptions';
 import { parseFechaLocal, toFechaISO } from '@/lib/finance/fechas';
 import { Transaction } from '@/types/finance';
 import { CreditCard, Calendar, Clock, Repeat, RefreshCw, Edit2, Check, X, TrendingUp, TrendingDown, Merge } from 'lucide-react';
@@ -43,7 +43,7 @@ interface ServiceView {
   active: boolean;
 }
 
-const toView = (row: SubscriptionService, transactions: Transaction[]): ServiceView => {
+const toView = (row: SubscriptionService, transactions: Transaction[], subsIds: Set<string>): ServiceView => {
   const fecha = parseFechaLocal(row.ultimo_pago_fecha);
   return {
     id: row.id,
@@ -55,7 +55,7 @@ const toView = (row: SubscriptionService, transactions: Transaction[]): ServiceV
       fecha,
       mes: fecha.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' }),
     },
-    previousPaymentAmount: previousPaymentAmount(row.original_comments ?? [], transactions),
+    previousPaymentAmount: previousPaymentAmount(row.original_comments ?? [], transactions, subsIds),
     proximoPago: parseFechaLocal(row.proximo_pago),
     numeroPagos: row.numero_pagos,
     originalComments: row.original_comments ?? [],
@@ -79,7 +79,7 @@ export const SubscriptionsManager = () => {
   const { formatCurrency } = useAppConfig();
   const { user, soloLectura } = useAuth();
   const queryClient = useQueryClient();
-  const { transactions, loading: loadingTx } = useFinanceDataSupabase();
+  const { transactions, categories, loading: loadingTx } = useFinanceDataSupabase();
   const { subscriptions, loading: loadingSubs } = useSubscriptionServices();
   const { sync, syncIfChanged, syncing } = useSubscriptionSync();
 
@@ -98,14 +98,14 @@ export const SubscriptionsManager = () => {
 
   const invalidar = () => queryClient.invalidateQueries({ queryKey: financeQueryKeys(user?.id).subscriptions });
 
-  const services = useMemo(
-    () => subscriptions
-      .map(r => toView(r, transactions))
+  const services = useMemo(() => {
+    const subsIds = idsSubcategoriaSuscripciones(categories);
+    return subscriptions
+      .map(r => toView(r, transactions, subsIds))
       // A-Z: orden fijo. Ordenar por último pago hacía saltar las filas justo
       // después de cada sync, que es lo que mueve esa fecha.
-      .sort((a, b) => a.serviceName.localeCompare(b.serviceName, 'es')),
-    [subscriptions, transactions],
-  );
+      .sort((a, b) => a.serviceName.localeCompare(b.serviceName, 'es'));
+  }, [subscriptions, transactions, categories]);
 
   const toggleActive = useMutation({
     mutationFn: async ({ id, active }: { id: string; active: boolean }) => {

@@ -97,8 +97,18 @@ describe('previousPaymentAmount', () => {
       tx({ id: '4', comentario: 'ANTHROPIC', fecha: dia('2026-08-08'), gasto: 100 }),
       tx({ id: 'x', comentario: 'OTRO', fecha: dia('2026-08-01'), gasto: 5 }),
     ];
-    expect(previousPaymentAmount(['ANTHROPIC'], txs)).toBe(20);
-    expect(previousPaymentAmount(['ANTHROPIC'], txs.slice(3))).toBeNull();
+    const subs = new Set(['sub']);
+    expect(previousPaymentAmount(['ANTHROPIC'], txs, subs)).toBe(20);
+    expect(previousPaymentAmount(['ANTHROPIC'], txs.slice(3), subs)).toBeNull();
+  });
+
+  it('no cuenta cargos con la misma descripción en otra subcategoría', () => {
+    const txs = [
+      tx({ id: '1', comentario: 'AMAZON', fecha: dia('2026-08-13'), gasto: 99 }),
+      tx({ id: '2', comentario: 'AMAZON', fecha: dia('2026-09-13'), gasto: 99 }),
+      tx({ id: '3', comentario: 'AMAZON', fecha: dia('2026-10-02'), gasto: 994, subcategoriaId: 'compras' }),
+    ];
+    expect(previousPaymentAmount(['AMAZON'], txs, new Set(['sub']))).toBe(99);
   });
 });
 

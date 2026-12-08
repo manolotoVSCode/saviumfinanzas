@@ -2,7 +2,7 @@ import { Category, Transaction } from '@/types/finance';
 import { DIAS_ANUAL_VENCIDO, groupAnnualPayments, isAnnualCategory } from './annualPayments';
 import { diasDesdeRevision, estadoRevision } from './familia';
 import { finMesAnterior, toFechaISO } from './fechas';
-import { agruparCiclos } from './subscriptions';
+import { agruparCiclos, idsSubcategoriaSuscripciones, pagosDeSuscripcion } from './subscriptions';
 import { ChecklistItem, checklistAlerts } from './checklist';
 import { vencimientoAlerts } from './vencimientos/alertas';
 import type { Evaluacion } from './vencimientos/cierre';
@@ -143,14 +143,15 @@ export const annualPaymentAlerts = (categories: Category[], transactions: Transa
  * Con ≥2 ciclos, compara el último cargo del último ciclo con el último cargo del
  * ciclo anterior. Con un único ciclo que tiene ≥2 cargos (cambio de plan a mitad de
  * ciclo, p.ej. cancelación + nueva suscripción en la misma ventana de `agruparCiclos`),
- * compara el primer cargo del ciclo con el último.
+ * compara el primer cargo del ciclo con el último. Solo cuentan los cargos de la
+ * subcategoría «Suscripciones» (ver `pagosDeSuscripcion`).
  */
-export const subscriptionIncreaseAlerts = (subscriptions: SubscriptionForAlerts[], transactions: Transaction[]): Alert[] => {
+export const subscriptionIncreaseAlerts = (subscriptions: SubscriptionForAlerts[], transactions: Transaction[], categories: Category[]): Alert[] => {
+  const subsIds = idsSubcategoriaSuscripciones(categories);
   return subscriptions
     .filter(s => s.active && s.original_comments.length > 0)
     .flatMap(s => {
-      const comments = new Set(s.original_comments);
-      const payments = transactions.filter(t => t.gasto > 0 && comments.has(t.comentario));
+      const payments = pagosDeSuscripcion(s.original_comments, transactions, subsIds);
       const ciclos = agruparCiclos(payments, p => p.fecha);
       let prev: Transaction;
       let last: Transaction;
@@ -330,7 +331,7 @@ export const computeAlerts = ({ categories, transactions, subscriptions, inactiv
   ...(documentos ? documentoAlerts(documentos, now) : []),
   ...(vencimientos && avisarVencimientos ? vencimientoAlerts({ vencimientos: vencimientos.lista, evaluacion: vencimientos.evaluacion, now }) : []),
   ...annualPaymentAlerts(categories, transactions, inactiveAnnualIds, now, vencimientos?.evaluacion.reclamados),
-  ...subscriptionIncreaseAlerts(subscriptions, transactions),
+  ...subscriptionIncreaseAlerts(subscriptions, transactions, categories),
   ...categorySpikeAlerts(categories, transactions, now),
   ...familiaRevisionAlerts(revisionFamilia, now),
   ...(cripto ? criptoAlerts(cripto, now) : []),

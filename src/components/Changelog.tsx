@@ -9,6 +9,13 @@ interface ChangelogEntry {
 
 const changelog: ChangelogEntry[] = [
   {
+    version: '11.19',
+    date: 'Diciembre 2026',
+    changes: [
+      { icon: <Bug className="h-4 w-4" />, text: 'Suscripciones: el aviso de subida de precio y la flecha de tendencia solo cuentan los cargos de la subcategoría Suscripciones; las compras con la misma descripción (Amazon) ya no se mezclan', type: 'fix' },
+    ],
+  },
+  {
     version: '11.18',
     date: 'Diciembre 2026',
     changes: [

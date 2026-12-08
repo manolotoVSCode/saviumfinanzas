@@ -67,12 +67,14 @@ describe('annualPaymentAlerts', () => {
 
 describe('subscriptionIncreaseAlerts', () => {
   const netflix = { id: 's1', service_name: 'Netflix', active: true, original_comments: ['NETFLIX.COM'] };
+  // tx() usa subcategoriaId 'c1' por defecto: aquí 'c1' es la subcategoría «Suscripciones».
+  const cats = [cat({ id: 'c1', categoria: 'Compras personales', subcategoria: 'Suscripciones' }), cat({ id: 'amz', categoria: 'Compras personales', subcategoria: 'Amazon' })];
 
   it('avisa cuando el último cobro supera al anterior', () => {
     const [a] = subscriptionIncreaseAlerts([netflix], [
       tx({ id: 'p1', comentario: 'NETFLIX.COM', gasto: 219, fecha: local(2026, 6, 3) }),
       tx({ id: 'p2', comentario: 'NETFLIX.COM', gasto: 249, fecha: local(2026, 7, 3) }),
-    ]);
+    ], cats);
     expect(a.title).toBe('Netflix');
     expect(a.detail).toContain('219.00 a 249.00');
     expect(a.key).toBe('suscripcion_sube:s1:p2');
@@ -82,17 +84,17 @@ describe('subscriptionIncreaseAlerts', () => {
     const igual = subscriptionIncreaseAlerts([netflix], [
       tx({ id: 'p1', comentario: 'NETFLIX.COM', gasto: 249, fecha: local(2026, 6, 3) }),
       tx({ id: 'p2', comentario: 'NETFLIX.COM', gasto: 249, fecha: local(2026, 7, 3) }),
-    ]);
+    ], cats);
     expect(igual).toHaveLength(0);
     const inactiva = subscriptionIncreaseAlerts([{ ...netflix, active: false }], [
       tx({ id: 'p1', comentario: 'NETFLIX.COM', gasto: 1, fecha: local(2026, 6, 3) }),
       tx({ id: 'p2', comentario: 'NETFLIX.COM', gasto: 9, fecha: local(2026, 7, 3) }),
-    ]);
+    ], cats);
     expect(inactiva).toHaveLength(0);
     const divisa = subscriptionIncreaseAlerts([netflix], [
       tx({ id: 'p1', comentario: 'NETFLIX.COM', gasto: 10, divisa: 'USD', fecha: local(2026, 6, 3) }),
       tx({ id: 'p2', comentario: 'NETFLIX.COM', gasto: 249, divisa: 'MXN', fecha: local(2026, 7, 3) }),
-    ]);
+    ], cats);
     expect(divisa).toHaveLength(0);
   });
 
@@ -101,7 +103,7 @@ describe('subscriptionIncreaseAlerts', () => {
       tx({ id: 'p1', comentario: 'NETFLIX.COM', gasto: 20, fecha: new Date('2026-07-01') }),
       tx({ id: 'p2', comentario: 'NETFLIX.COM', gasto: 100, fecha: new Date('2026-07-30') }),
       tx({ id: 'p3', comentario: 'NETFLIX.COM', gasto: 100, fecha: new Date('2026-08-08') }),
-    ]);
+    ], cats);
     expect(a).toBeDefined();
     expect(a.detail).toContain('20.00 a 100.00');
   });
@@ -110,7 +112,7 @@ describe('subscriptionIncreaseAlerts', () => {
     const unSoloCiclo = subscriptionIncreaseAlerts([netflix], [
       tx({ id: 'p2', comentario: 'NETFLIX.COM', gasto: 100, fecha: new Date('2026-07-30') }),
       tx({ id: 'p3', comentario: 'NETFLIX.COM', gasto: 100, fecha: new Date('2026-08-08') }),
-    ]);
+    ], cats);
     expect(unSoloCiclo).toHaveLength(0);
   });
 
@@ -118,10 +120,19 @@ describe('subscriptionIncreaseAlerts', () => {
     const [a] = subscriptionIncreaseAlerts([netflix], [
       tx({ id: 'p2', comentario: 'NETFLIX.COM', gasto: 20, fecha: new Date('2026-07-30') }),
       tx({ id: 'p3', comentario: 'NETFLIX.COM', gasto: 100, fecha: new Date('2026-08-08') }),
-    ]);
+    ], cats);
     expect(a).toBeDefined();
     expect(a.detail).toContain('20.00 a 100.00');
     expect(a.key).toBe('suscripcion_sube:s1:p3');
+  });
+
+  it('ignora compras con la misma descripción fuera de la subcategoría Suscripciones', () => {
+    const prime = { id: 's2', service_name: 'Amazon Prime', active: true, original_comments: ['AMAZON MX*AMAZON RETAIL'] };
+    const a = subscriptionIncreaseAlerts([prime], [
+      tx({ id: 'p1', comentario: 'AMAZON MX*AMAZON RETAIL', gasto: 945, fecha: local(2026, 9, 30) }),
+      tx({ id: 'c1', comentario: 'AMAZON MX*AMAZON RETAIL', gasto: 994, fecha: local(2026, 12, 2), subcategoriaId: 'amz' }),
+    ], cats);
+    expect(a).toHaveLength(0);
   });
 });
 
