@@ -1925,6 +1925,35 @@
         ],
         "reclamados": ["t"]
       }
+    },
+    {
+      "nombre": "suma de cargos > anualidad en 3 mensualidades con IVA aparte",
+      "now": "2026-12-08T00:00:00",
+      "hasta": "2026-12-08",
+      "vencimientos": [
+        { "id": "v", "activo_id": null, "clase": "pago", "tipo": "otro", "concepto": "Concepto", "ancla": "fija", "fecha": "2026-12-06", "cada_meses": 12, "cada_km": null, "ultimo_km": null, "cita": null, "importe": 8555.17, "importe_de": null, "divisa": "MXN", "categoria_ids": ["s1"], "texto": "cuota anual 01", "sumar_texto": "cuota anual, iva aplicable", "proveedor": null, "pronto_pago": null, "pronto_pago_de": null, "avisos": [60, 30, 15, 3], "enlace": null, "activa": true, "archivado": false, "created_at": "2026-01-01T00:00:00Z" }
+      ],
+      "decisiones": [],
+      "lecturas": [],
+      "transacciones": [
+        { "id": "a1", "fecha": "2025-12-06", "comentario": "CUOTA ANUAL MENSUALIDAD 01 DE 03", "gasto": 7880.6, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" },
+        { "id": "i1", "fecha": "2025-12-06", "comentario": "IVA APLICABLE CUOTA ANUAL", "gasto": 1260.9, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" },
+        { "id": "x", "fecha": "2025-12-12", "comentario": "SERVICIO DE FACTURACION POR REDENCION", "gasto": 0.01, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" },
+        { "id": "a2", "fecha": "2026-01-06", "comentario": "CUOTA ANUAL MENSUALIDAD 02 DE 03", "gasto": 7880.6, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" },
+        { "id": "i2", "fecha": "2026-01-06", "comentario": "IVA APLICABLE", "gasto": 1260.9, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" },
+        { "id": "a3", "fecha": "2026-02-06", "comentario": "CUOTA ANUAL MENSUALIDAD 03 DE 03", "gasto": 7880.6, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" },
+        { "id": "i3", "fecha": "2026-02-06", "comentario": "IVA APLICABLE", "gasto": 1260.9, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" },
+        { "id": "b1", "fecha": "2026-12-06", "comentario": "CUOTA ANUAL MENSUALIDAD 01 DE 03", "gasto": 8555.17, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" },
+        { "id": "j1", "fecha": "2026-12-06", "comentario": "IVA APLICABLE", "gasto": 1368.83, "ingreso": 0, "divisa": "MXN", "subcategoriaId": "s1" }
+      ],
+      "esperado": {
+        "ocurrencias": [
+          { "vencimientoId": "v", "ocurrencia": "2025-12-06", "fecha": "2025-12-06", "estado": "cubierto", "candidatos": [], "cubiertoPor": "a1", "hechoEl": null, "importe": 8555.17, "firme": false, "importeCubierto": 27424.5, "decisionId": null },
+          { "vencimientoId": "v", "ocurrencia": "2026-12-06", "fecha": "2026-12-06", "estado": "cubierto", "candidatos": [], "cubiertoPor": "b1", "hechoEl": null, "importe": 27424.5, "firme": false, "importeCubierto": 9924, "decisionId": null },
+          { "vencimientoId": "v", "ocurrencia": "2027-12-06", "fecha": "2027-12-06", "estado": "proximo", "candidatos": [], "cubiertoPor": null, "hechoEl": null, "importe": 27424.5, "firme": false, "importeCubierto": null, "decisionId": null }
+        ],
+        "reclamados": ["a1", "a2", "a3", "b1", "i1", "i2", "i3", "j1"]
+      }
     }
   ]
 }

@@ -9,6 +9,13 @@ interface ChangelogEntry {
 
 const changelog: ChangelogEntry[] = [
   {
+    version: '11.20',
+    date: 'Diciembre 2026',
+    changes: [
+      { icon: <Bell className="h-4 w-4" />, text: 'Vencimientos: «Otros cargos que se suman» junta los plazos y el IVA aparte de un pago (como una anualidad en 3 mensualidades) y muestra el total', type: 'feature' },
+    ],
+  },
+  {
     version: '11.19',
     date: 'Diciembre 2026',
     changes: [

@@ -22,6 +22,11 @@ export interface Vencimiento {
   divisa: string;
   categoria_ids: string[];
   texto: string | null;
+  /**
+   * Solo pagos de ancla fija: otros cargos que se suman al que cubre la ocurrencia (plazos, IVA aparte).
+   * Alternativas separadas por comas; cada una, palabras que debe llevar el movimiento. null = no se suma nada.
+   */
+  sumar_texto: string | null;
   proveedor: string | null;
   pronto_pago: string | null;
   pronto_pago_de: string | null;

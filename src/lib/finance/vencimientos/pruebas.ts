@@ -6,7 +6,7 @@ import { Decision, Vencimiento } from './tipos';
 export const venc = (over: Partial<Vencimiento> = {}): Vencimiento => ({
   id: 'v', activo_id: null, clase: 'pago', tipo: 'otro', concepto: 'Concepto', ancla: 'fija', fecha: '2027-03-31',
   cada_meses: null, cada_km: null, ultimo_km: null, cita: null, importe: null, importe_de: null, divisa: 'MXN',
-  categoria_ids: [], texto: null, proveedor: null, pronto_pago: null, pronto_pago_de: null, avisos: [60, 30, 15, 3],
+  categoria_ids: [], texto: null, sumar_texto: null, proveedor: null, pronto_pago: null, pronto_pago_de: null, avisos: [60, 30, 15, 3],
   enlace: null, activa: true, archivado: false, created_at: '2026-01-01T00:00:00Z', ...over,
 });
 

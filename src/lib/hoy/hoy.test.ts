@@ -16,7 +16,7 @@ const vacia = (x: Partial<EntradaAgenda> = {}): EntradaAgenda => ({
 const pago = (id: string, y: number, m: number, d: number): CxPRow => ({ id, concepto: `Pago ${id}`, tipo: 'Suscripción', monto: 100, divisa: 'MXN', fechaEstimada: new Date(y, m - 1, d) });
 const venc = (id: string, clase: Vencimiento['clase']): Vencimiento => ({
   id, activo_id: null, clase, tipo: 'otro', concepto: `Venc ${id}`, ancla: 'fija', fecha: '2026-01-01', cada_meses: 12, cada_km: null, ultimo_km: null,
-  cita: null, importe: null, importe_de: null, divisa: 'MXN', categoria_ids: [], texto: null, proveedor: null, pronto_pago: null, pronto_pago_de: null,
+  cita: null, importe: null, importe_de: null, divisa: 'MXN', categoria_ids: [], texto: null, sumar_texto: null, proveedor: null, pronto_pago: null, pronto_pago_de: null,
   avisos: [30], enlace: null, activa: true, archivado: false, created_at: '',
 });
 const ocu = (vencimientoId: string, fecha: string, estado: OcurrenciaEvaluada['estado'] = 'proximo'): OcurrenciaEvaluada => ({

@@ -15,7 +15,7 @@ export type DecisionNueva = Omit<Decision, 'id'>;
 /** Sin la migración aplicada no hay vencimientos y todo lo demás sigue igual. */
 const fetchVencimientos = async (datosId: string): Promise<DatosVencimientos> => {
   const [v, d, l] = await Promise.all([
-    supabase.from('vencimientos').select('id, activo_id, clase, tipo, concepto, ancla, fecha, cada_meses, cada_km, ultimo_km, cita, importe, importe_de, divisa, categoria_ids, texto, proveedor, pronto_pago, pronto_pago_de, avisos, enlace, activa, archivado, created_at').eq('user_id', datosId).order('fecha'),
+    supabase.from('vencimientos').select('id, activo_id, clase, tipo, concepto, ancla, fecha, cada_meses, cada_km, ultimo_km, cita, importe, importe_de, divisa, categoria_ids, texto, sumar_texto, proveedor, pronto_pago, pronto_pago_de, avisos, enlace, activa, archivado, created_at').eq('user_id', datosId).order('fecha'),
     supabase.from('vencimiento_decisiones').select('id, vencimiento_id, ocurrencia, tipo, fecha_real, transaccion_id').eq('user_id', datosId).order('created_at'),
     supabase.from('activo_kilometrajes').select('activo_id, fecha, km, km_anual').eq('user_id', datosId).order('fecha'),
   ]);

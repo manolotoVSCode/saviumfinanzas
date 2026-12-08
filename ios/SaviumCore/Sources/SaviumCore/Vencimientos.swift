@@ -19,6 +19,8 @@ public struct Vencimiento: Codable, Sendable, Identifiable, Hashable {
     public let divisa: String
     public let categoriaIds: [String]
     public let texto: String?
+    /// Solo pagos de ancla fija: palabras de los cargos que se suman al que cubre (plazos, IVA aparte), separadas por comas.
+    public let sumarTexto: String?
     public let prontoPago: String?
     public let prontoPagoDe: String?
     public let activa: Bool
@@ -33,7 +35,7 @@ public struct Vencimiento: Codable, Sendable, Identifiable, Hashable {
         case id, clase, concepto, ancla, fecha, cita, importe, divisa, texto, activa, archivado, tipo, proveedor, enlace, avisos
         case activoId = "activo_id", cadaMeses = "cada_meses", cadaKm = "cada_km", ultimoKm = "ultimo_km"
         case importeDe = "importe_de", categoriaIds = "categoria_ids", createdAt = "created_at"
-        case prontoPago = "pronto_pago", prontoPagoDe = "pronto_pago_de"
+        case prontoPago = "pronto_pago", prontoPagoDe = "pronto_pago_de", sumarTexto = "sumar_texto"
     }
 }
 
@@ -203,11 +205,21 @@ public enum Vencimientos {
 
     private struct Criterio {
         let v: Vencimiento, palabras: [String], grupo: String
+        /// Alternativas de palabras de los cargos que se suman.
+        let suma: [[String]]
         init(_ v: Vencimiento) {
             let texto = Vencimientos.normalizarTexto(v.texto ?? "")
             self.v = v
             palabras = texto.split(separator: " ").map(String.init)
             grupo = [v.clase, v.divisa, texto, v.categoriaIds.sorted().joined(separator: ",")].joined(separator: "|")
+            suma = v.clase == "pago" && v.ancla == "fija"
+                ? (v.sumarTexto ?? "").split(separator: ",", omittingEmptySubsequences: false).map { Vencimientos.normalizarTexto(String($0)) }
+                    .filter { !$0.isEmpty }.map { $0.split(separator: " ").map(String.init) }
+                : []
+        }
+        /// Cargo que se suma: mismas subcategorías y divisa, y todas las palabras de alguna alternativa.
+        func coincideSuma(_ m: Mov) -> Bool {
+            importe(m) > 0 && m.divisa == v.divisa && v.categoriaIds.contains(m.categoria) && suma.contains { $0.allSatisfy(m.palabras.contains) }
         }
         func importe(_ m: Mov) -> Double { v.clase == "cobro" ? m.ingreso : m.gasto }
         func coincide(_ m: Mov) -> Bool {
@@ -233,6 +245,8 @@ public enum Vencimientos {
         let muda: Bool
         var absorbido: Mov?
         var dudosa = false, cubiertoPor: Mov?, referencia: Double?, firme = false
+        /// Importe esperado que se muestra; suma de los cargos añadidos al que la cubre.
+        var esperado: Double?, extra = 0.0
         var padre: Fija?
         init(c: Criterio, ocurrencia: String, fecha: String, historica: Bool, candidatos: [Mov], cubiertoPor: Mov?, hechoEl: String?, decisionId: String?, muda: Bool) {
             self.c = c; self.ocurrencia = ocurrencia; self.fecha = fecha; self.historica = historica
@@ -374,11 +388,18 @@ public enum Vencimientos {
         var cubiertas: [String: [(ocurrencia: String, importe: Double)]] = [:]
         func anotar(_ o: Fija, _ m: Mov) { cubiertas[o.c.v.id, default: []].append((o.ocurrencia, o.c.importe(m))) }
         for o in fijas { if let m = o.cubiertoPor { anotar(o, m) } }
+        /// Totales (cargo que cubre + sumados) de los pagos que suman; se llenan tras el reparto.
+        var totales: [String: [(ocurrencia: String, importe: Double, completo: Bool)]] = [:]
         func ponerReferencia(_ o: Fija) {
             let v = o.c.v
             o.firme = v.importe != nil && v.importeDe == o.ocurrencia
             let previa = (cubiertas[v.id] ?? []).filter { $0.ocurrencia < o.ocurrencia }.max { $0.ocurrencia < $1.ocurrencia }
             o.referencia = o.firme ? v.importe : previa?.importe ?? v.importe
+            // El margen se mide con el cargo que cubre; lo esperado es el último total completo.
+            if !o.c.suma.isEmpty && !o.firme {
+                let total = (totales[v.id] ?? []).filter { $0.completo && $0.ocurrencia < o.ocurrencia }.max { $0.ocurrencia < $1.ocurrencia }
+                o.esperado = total?.importe ?? o.referencia
+            } else { o.esperado = o.referencia }
         }
         for ocs in componentes {
             ocs.forEach(ponerReferencia)
@@ -396,6 +417,30 @@ public enum Vencimientos {
             }
             suyos.forEach { reclamados.insert($0.id) }
         }
+
+        // Cargos que se suman (plazos, IVA aparte): desde el cargo que cubre hasta el fin de la ventana de la ocurrencia.
+        // No se toma un cargo que ya cubre, vincula o es candidato de algo, ni dos veces.
+        var ocupados = Set(vinculados)
+        for o in fijas {
+            o.candidatos.forEach { ocupados.insert($0.id) }
+            if let m = o.cubiertoPor { ocupados.insert(m.id) }
+            if let m = o.absorbido { ocupados.insert(m.id) }
+        }
+        var sumados = Set<String>()
+        for o in fijas {
+            guard let base = o.cubiertoPor ?? o.absorbido else { continue }
+            let fin = ventana(o.c.v, o.ocurrencia).hasta!
+            if !o.c.suma.isEmpty {
+                let hastaSuma = max(fin, base.fecha)
+                for m in movs where m.fecha >= base.fecha && m.fecha <= hastaSuma && !ocupados.contains(m.id) && !sumados.contains(m.id)
+                    && o.c.coincideSuma(m) && !rechazado(o.c, m) {
+                    sumados.insert(m.id)
+                    reclamados.insert(m.id)
+                    o.extra += o.c.importe(m)
+                }
+            }
+            totales[o.c.v.id, default: []].append((o.ocurrencia, o.c.importe(base) + o.extra, fin < hoy))
+        }
         fijas.forEach(ponerReferencia)
 
         // Un activo archivado no compite, pero los pagos que le tocarían tampoco son anuales detectados.
@@ -410,7 +455,7 @@ public enum Vencimientos {
             Ocurrencia(vencimientoId: o.c.v.id, ocurrencia: o.ocurrencia, fecha: o.fecha,
                        estado: o.cubiertoPor != nil || o.hechoEl != nil ? .cubierto : o.dudosa ? .porConfirmar : estado(o.c.v, o.fecha),
                        candidatos: o.dudosa ? o.candidatos.map(\.id) : [], cubiertoPor: o.cubiertoPor?.id, hechoEl: o.hechoEl,
-                       importe: o.referencia, firme: o.firme, importeCubierto: (o.cubiertoPor ?? o.absorbido).map { o.c.importe($0) },
+                       importe: o.esperado, firme: o.firme, importeCubierto: (o.cubiertoPor ?? o.absorbido).map { o.c.importe($0) + o.extra },
                        decisionId: o.decisionId)
         }
 

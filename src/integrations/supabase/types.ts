@@ -1218,6 +1218,7 @@ export type Database = {
           importe_de: string | null
           pronto_pago: string | null
           pronto_pago_de: string | null
+          sumar_texto: string | null
           proveedor: string | null
           texto: string | null
           tipo: string
@@ -1246,6 +1247,7 @@ export type Database = {
           importe_de?: string | null
           pronto_pago?: string | null
           pronto_pago_de?: string | null
+          sumar_texto?: string | null
           proveedor?: string | null
           texto?: string | null
           tipo: string
@@ -1274,6 +1276,7 @@ export type Database = {
           importe_de?: string | null
           pronto_pago?: string | null
           pronto_pago_de?: string | null
+          sumar_texto?: string | null
           proveedor?: string | null
           texto?: string | null
           tipo?: string

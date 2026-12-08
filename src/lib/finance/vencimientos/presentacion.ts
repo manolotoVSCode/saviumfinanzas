@@ -126,6 +126,6 @@ export const desdeDetectado = (g: AnnualPaymentGroup) => {
   return {
     activo_id: null, clase: 'pago' as const, tipo: 'otro', concepto: g.concept || g.subcategoryName, ancla: 'fija' as const,
     fecha: toFechaISO(g.nextPayment), cada_meses: 12, cada_km: null, ultimo_km: null, cita: null, importe: g.lastAmount, importe_de: null, divisa: g.divisa,
-    categoria_ids: [g.categoryId], texto: texto || null, proveedor: null, pronto_pago: null, pronto_pago_de: null, avisos: [60, 30, 15, 3], enlace: null, activa: true,
+    categoria_ids: [g.categoryId], texto: texto || null, sumar_texto: null, proveedor: null, pronto_pago: null, pronto_pago_de: null, avisos: [60, 30, 15, 3], enlace: null, activa: true,
   };
 };

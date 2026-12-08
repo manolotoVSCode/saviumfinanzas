@@ -367,3 +367,46 @@ describe('fixture compartido con la app iOS', () => {
     expect([...r.reclamados].sort()).toEqual(c.esperado.reclamados);
   }));
 });
+
+describe('pagos que suman cargos (plazos e IVA aparte)', () => {
+  // Anualidad de tarjeta: 3 mensualidades, cada una con su IVA en otro cargo.
+  const amex = (over: Partial<Vencimiento> = {}) => venc({
+    fecha: '2026-12-06', cada_meses: 12, importe: 8555.17, texto: 'cuota anual 01', sumar_texto: 'cuota anual, iva aplicable', categoria_ids: ['s1'], ...over,
+  });
+  const c = (id: string, fecha: string, gasto: number, comentario: string, over = {}) => mov(id, fecha, gasto, { comentario, ...over });
+  const historia = [
+    c('a1', '2025-12-06', 7880.60, 'CUOTA ANUAL MENSUALIDAD 01 DE 03'), c('i1', '2025-12-06', 1260.90, 'IVA APLICABLE CUOTA ANUAL'),
+    c('x', '2025-12-12', 0.01, 'SERVICIO DE FACTURACION POR REDENCION'),
+    c('a2', '2026-01-06', 7880.60, 'CUOTA ANUAL MENSUALIDAD 02 DE 03'), c('i2', '2026-01-06', 1260.90, 'IVA APLICABLE'),
+    c('a3', '2026-02-06', 7880.60, 'CUOTA ANUAL MENSUALIDAD 03 DE 03'), c('i3', '2026-02-06', 1260.90, 'IVA APLICABLE'),
+    c('b1', '2026-12-06', 8555.17, 'CUOTA ANUAL MENSUALIDAD 01 DE 03'), c('j1', '2026-12-06', 1368.83, 'IVA APLICABLE'),
+  ];
+  const ahora = parseFechaLocal('2026-12-08');
+
+  it('cubre con la primera mensualidad y suma las demás y su IVA', () => {
+    const r = evaluar([amex()], historia, { now: ahora });
+    expect(est(r, '2025-12-06')).toMatchObject({ estado: 'cubierto', cubiertoPor: 'a1' });
+    expect(est(r, '2025-12-06')!.importeCubierto).toBeCloseTo(27424.5, 6);
+    // La de este año va a medias: solo llegó la primera mensualidad con su IVA.
+    expect(est(r, '2026-12-06')).toMatchObject({ estado: 'cubierto', cubiertoPor: 'b1' });
+    expect(est(r, '2026-12-06')!.importeCubierto).toBeCloseTo(9924, 6);
+    expect(est(r, '2026-12-06')!.importe).toBeCloseTo(27424.5, 6);
+    // Lo esperado del año que viene sale del último total completo, no del que va a medias.
+    expect(est(r, '2027-12-06')).toMatchObject({ estado: 'proximo' });
+    expect(est(r, '2027-12-06')!.importe).toBeCloseTo(27424.5, 6);
+    expect([...r.reclamados].sort()).toEqual(['a1', 'a2', 'a3', 'b1', 'i1', 'i2', 'i3', 'j1']);
+  });
+
+  it('sin «otros cargos» solo cuenta el que cubre', () => {
+    const r = evaluar([amex({ sumar_texto: null })], historia, { now: ahora });
+    expect(est(r, '2025-12-06')!.importeCubierto).toBeCloseTo(7880.60, 6);
+    expect(r.reclamados.has('i1')).toBe(false);
+  });
+
+  it('no suma un cargo rechazado ni uno que ya cubre otro vencimiento', () => {
+    const otro = venc({ id: 'w', fecha: '2026-01-06', cada_meses: 12, importe: 1260.90, texto: 'iva aplicable', categoria_ids: ['s1'] });
+    const r = evaluar([amex(), otro], historia, { now: ahora, decisiones: [dec({ id: 'r', tipo: 'rechazado', ocurrencia: '2025-12-06', transaccion_id: 'i1' })] });
+    // i1 rechazado; i2 e i3 son candidatos de «w»: solo se suman a2 y a3.
+    expect(est(r, '2025-12-06')!.importeCubierto).toBeCloseTo(7880.60 * 3, 6);
+  });
+});

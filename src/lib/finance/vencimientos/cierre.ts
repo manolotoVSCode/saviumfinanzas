@@ -46,16 +46,23 @@ export const normalizarTexto = (s: string): string =>
 
 interface Mov { id: string; fecha: string; categoria: string; divisa: string; gasto: number; ingreso: number; palabras: Set<string> }
 
-/** Vencimiento con su criterio ya normalizado. */
-interface Criterio { v: Vencimiento; palabras: string[]; grupo: string }
+/** Vencimiento con su criterio ya normalizado. `suma`: alternativas de palabras de los cargos que se suman. */
+interface Criterio { v: Vencimiento; palabras: string[]; grupo: string; suma: string[][] }
 
 const porFechaId = (a: { fecha: string; id: string }, b: { fecha: string; id: string }) => a.fecha.localeCompare(b.fecha) || a.id.localeCompare(b.id);
 const importeDe = (v: Vencimiento, m: Mov) => (v.clase === 'cobro' ? m.ingreso : m.gasto);
 
 const criterio = (v: Vencimiento): Criterio => {
   const texto = normalizarTexto(v.texto ?? '');
-  return { v, palabras: texto ? texto.split(' ') : [], grupo: JSON.stringify([v.clase, v.divisa, texto, [...v.categoria_ids].sort()]) };
+  const suma = v.clase === 'pago' && v.ancla === 'fija'
+    ? (v.sumar_texto ?? '').split(',').map(normalizarTexto).filter(Boolean).map(x => x.split(' '))
+    : [];
+  return { v, palabras: texto ? texto.split(' ') : [], grupo: JSON.stringify([v.clase, v.divisa, texto, [...v.categoria_ids].sort()]), suma };
 };
+
+/** Cargo que se suma: mismas subcategorías y divisa, y todas las palabras de alguna alternativa. */
+const coincideSuma = ({ v, suma }: Criterio, m: Mov): boolean =>
+  importeDe(v, m) > 0 && m.divisa === v.divisa && v.categoria_ids.includes(m.categoria) && suma.some(ps => ps.every(p => m.palabras.has(p)));
 
 const coincide = ({ v, palabras }: Criterio, m: Mov): boolean =>
   v.clase !== 'documento' && importeDe(v, m) > 0 && m.divisa === v.divisa && v.categoria_ids.includes(m.categoria) && palabras.every(p => m.palabras.has(p));
@@ -78,6 +85,10 @@ const enMargen = (v: Vencimiento, importe: number, referencia: number | null): b
 interface Fija {
   c: Criterio; ocurrencia: string; fecha: string; historica: boolean; candidatos: Mov[];
   dudosa: boolean; cubiertoPor: Mov | null; hechoEl: string | null; referencia: number | null; firme: boolean; decisionId: string | null;
+  /** Importe esperado que se muestra: la referencia, o el total de la anterior si el pago suma cargos. */
+  esperado: number | null;
+  /** Suma de los cargos añadidos al que la cubre (0 si no suma). */
+  extra: number;
   /** Ya hecha o en pausa: no se cierra, pero el movimiento que le toca no debe cerrar otra. */
   muda: boolean;
   absorbido: Mov | null;
@@ -181,7 +192,7 @@ export const evaluarVencimientos = ({ vencimientos, decisiones, lecturas, transa
       fijas.push({
         c, ocurrencia, fecha: conCita ? v.cita! : ocurrencia, historica: ocurrencia < v.fecha, candidatos, dudosa: false,
         cubiertoPor: cierre?.tipo === 'vinculado' ? movPorId.get(cierre.transaccion_id!)! : null,
-        hechoEl: cierre?.tipo === 'hecho' ? cierre.fecha_real ?? ocurrencia : null, referencia: null, firme: false, decisionId: cierre?.id ?? null,
+        hechoEl: cierre?.tipo === 'hecho' ? cierre.fecha_real ?? ocurrencia : null, referencia: null, esperado: null, extra: 0, firme: false, decisionId: cierre?.id ?? null,
         muda: cierre?.tipo === 'hecho' || !v.activa, absorbido: null,
       });
     }
@@ -219,11 +230,17 @@ export const evaluarVencimientos = ({ vencimientos, decisiones, lecturas, transa
   const cubiertas = new Map<string, { ocurrencia: string; importe: number }[]>();
   const anotar = (o: Fija, m: Mov) => cubiertas.set(o.c.v.id, [...(cubiertas.get(o.c.v.id) ?? []), { ocurrencia: o.ocurrencia, importe: importeDe(o.c.v, m) }]);
   for (const o of fijas) if (o.cubiertoPor) anotar(o, o.cubiertoPor);
+  /** Totales (cargo que cubre + sumados) de los pagos que suman; se llenan tras el reparto. */
+  const totales = new Map<string, { ocurrencia: string; importe: number; completo: boolean }[]>();
+  const anterior = (lista: { ocurrencia: string; importe: number }[] | undefined, o: Fija) =>
+    (lista ?? []).filter(x => x.ocurrencia < o.ocurrencia).sort((a, b) => a.ocurrencia.localeCompare(b.ocurrencia)).at(-1);
   const ponerReferencia = (o: Fija) => {
     const { v } = o.c;
     o.firme = v.importe !== null && v.importe_de === o.ocurrencia;
-    const previa = (cubiertas.get(v.id) ?? []).filter(x => x.ocurrencia < o.ocurrencia).sort((a, b) => a.ocurrencia.localeCompare(b.ocurrencia)).at(-1);
-    o.referencia = o.firme ? v.importe : previa?.importe ?? v.importe;
+    o.referencia = o.firme ? v.importe : anterior(cubiertas.get(v.id), o)?.importe ?? v.importe;
+    // El margen se mide con el cargo que cubre; lo que se espera pagar es el último total completo
+    // (cuya ventana ya terminó: los plazos de uno en curso aún no han llegado todos).
+    o.esperado = o.c.suma.length > 0 && !o.firme ? anterior(totales.get(v.id)?.filter(x => x.completo), o)?.importe ?? o.referencia : o.referencia;
   };
   for (const ocs of orden) {
     ocs.forEach(ponerReferencia);
@@ -238,6 +255,31 @@ export const evaluarVencimientos = ({ vencimientos, decisiones, lecturas, transa
       } else o.dudosa = !o.muda;
     });
     suyos.forEach(m => reclamados.add(m.id));
+  }
+
+  // Cargos que se suman (plazos, IVA aparte): desde el cargo que cubre hasta el fin de la ventana de la ocurrencia.
+  // No se toma un cargo que ya cubre, vincula o es candidato de algo, ni dos veces.
+  const ocupados = new Set<string>([...vinculados].filter((id): id is string => id !== null));
+  for (const o of fijas) {
+    o.candidatos.forEach(m => ocupados.add(m.id));
+    if (o.cubiertoPor) ocupados.add(o.cubiertoPor.id);
+    if (o.absorbido) ocupados.add(o.absorbido.id);
+  }
+  const sumados = new Set<string>();
+  for (const o of fijas) {
+    const base = o.cubiertoPor ?? o.absorbido;
+    if (!base) continue;
+    const fin = ventana(o.c.v, o.ocurrencia).hasta!;
+    if (o.c.suma.length > 0) {
+      const hastaSuma = fin > base.fecha ? fin : base.fecha;
+      for (const m of movs) {
+        if (m.fecha < base.fecha || m.fecha > hastaSuma || ocupados.has(m.id) || sumados.has(m.id) || !coincideSuma(o.c, m) || rechazado(o.c, m)) continue;
+        sumados.add(m.id);
+        reclamados.add(m.id);
+        o.extra += importeDe(o.c.v, m);
+      }
+    }
+    totales.set(o.c.v.id, [...(totales.get(o.c.v.id) ?? []), { ocurrencia: o.ocurrencia, importe: importeDe(o.c.v, base) + o.extra, completo: fin < hoy }]);
   }
   fijas.forEach(ponerReferencia);
 
@@ -256,8 +298,8 @@ export const evaluarVencimientos = ({ vencimientos, decisiones, lecturas, transa
       vencimientoId: o.c.v.id, ocurrencia: o.ocurrencia, fecha: o.fecha,
       estado: o.cubiertoPor || o.hechoEl ? 'cubierto' : o.dudosa ? 'por_confirmar' : estado(o.c.v, o.fecha),
       candidatos: o.dudosa ? o.candidatos.map(m => m.id) : [],
-      cubiertoPor: o.cubiertoPor?.id ?? null, hechoEl: o.hechoEl, importe: o.referencia, firme: o.firme,
-      importeCubierto: o.cubiertoPor ?? o.absorbido ? importeDe(o.c.v, (o.cubiertoPor ?? o.absorbido)!) : null, decisionId: o.decisionId,
+      cubiertoPor: o.cubiertoPor?.id ?? null, hechoEl: o.hechoEl, importe: o.esperado, firme: o.firme,
+      importeCubierto: o.cubiertoPor ?? o.absorbido ? importeDe(o.c.v, (o.cubiertoPor ?? o.absorbido)!) + o.extra : null, decisionId: o.decisionId,
     })));
 
   // --- Última vez (mantenimiento): se recorre la historia en orden ------------------------------

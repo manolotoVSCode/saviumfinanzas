@@ -22,7 +22,7 @@ const PERIODOS: [string, string][] = [['0', 'No se repite'], ['1', 'Cada mes'], 
 
 export const vencimientoVacio = (divisa: string): VencimientoNuevo => ({
   activo_id: null, clase: 'pago', tipo: 'otro', concepto: '', ancla: 'fija', fecha: toFechaISO(new Date()), cada_meses: 12, cada_km: null, ultimo_km: null,
-  cita: null, importe: null, importe_de: null, divisa, categoria_ids: [], texto: null, proveedor: null, pronto_pago: null, pronto_pago_de: null,
+  cita: null, importe: null, importe_de: null, divisa, categoria_ids: [], texto: null, sumar_texto: null, proveedor: null, pronto_pago: null, pronto_pago_de: null,
   avisos: [60, 30, 15, 3], enlace: null, activa: true,
 });
 
@@ -70,7 +70,8 @@ export const VencimientoDialog = ({ inicial, siguiente, editando, categorias, gu
     const referencia = editando ? siguiente ?? v.fecha : v.fecha;
     onGuardar({
       ...v, clase, concepto: v.concepto.trim(), importe: n, importe_de: n !== null && firme ? referencia : null, avisos: lista, enlace,
-      texto: conMovimientos ? v.texto?.trim() || null : null, categoria_ids: conMovimientos ? v.categoria_ids : [],
+      texto: conMovimientos ? v.texto?.trim() || null : null,
+      sumar_texto: clase === 'pago' && v.ancla === 'fija' ? v.sumar_texto?.trim() || null : null, categoria_ids: conMovimientos ? v.categoria_ids : [],
       pronto_pago: clase === 'pago' ? v.pronto_pago : null, pronto_pago_de: clase === 'pago' && v.pronto_pago ? (v.pronto_pago === inicial.pronto_pago ? inicial.pronto_pago_de : null) ?? referencia : null,
     });
   };
@@ -153,6 +154,13 @@ export const VencimientoDialog = ({ inicial, siguiente, editando, categorias, gu
               <Label htmlFor="venc-texto">Palabras que debe llevar el movimiento</Label>
               <Input id="venc-texto" value={v.texto ?? ''} maxLength={100} onChange={e => poner({ texto: e.target.value })} placeholder="Opcional si la subcategoría es solo de este pago" />
             </div>
+            {clase === 'pago' && v.ancla === 'fija' && (
+              <div className="space-y-1.5">
+                <Label htmlFor="venc-sumar">Otros cargos que se suman</Label>
+                <Input id="venc-sumar" value={v.sumar_texto ?? ''} maxLength={200} onChange={e => poner({ sumar_texto: e.target.value })} placeholder="Ej.: cuota anual, iva aplicable" />
+                <p className="text-xs text-muted-foreground">Para pagos en plazos o con el IVA aparte. Palabras de cada cargo, separadas por comas; se suman los de las mismas subcategorías desde el primer cargo. El importe de arriba es el del primer cargo.</p>
+              </div>
+            )}
           </>}
           <div className="grid gap-3 sm:grid-cols-2">
             {clase === 'pago' && (

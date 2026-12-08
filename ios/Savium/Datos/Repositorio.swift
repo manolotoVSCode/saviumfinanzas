@@ -132,7 +132,7 @@ struct Repositorio: Sendable {
     }
     func vencimientos() async throws -> [Vencimiento] {
         try await oVacio {
-            try await db.from("vencimientos").select("id, activo_id, clase, tipo, concepto, ancla, fecha, cada_meses, cada_km, ultimo_km, cita, importe, importe_de, divisa, categoria_ids, texto, proveedor, pronto_pago, pronto_pago_de, avisos, enlace, activa, archivado, created_at")
+            try await db.from("vencimientos").select("id, activo_id, clase, tipo, concepto, ancla, fecha, cada_meses, cada_km, ultimo_km, cita, importe, importe_de, divisa, categoria_ids, texto, sumar_texto, proveedor, pronto_pago, pronto_pago_de, avisos, enlace, activa, archivado, created_at")
                 .order("fecha").execute().value
         }
     }
