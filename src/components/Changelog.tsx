@@ -9,6 +9,13 @@ interface ChangelogEntry {
 
 const changelog: ChangelogEntry[] = [
   {
+    version: '11.21',
+    date: 'Diciembre 2026',
+    changes: [
+      { icon: <Smartphone className="h-4 w-4" />, text: 'Panel de Savium Share: las descargas de Android ya se ven (primeras aperturas de la app) mientras no lleguen los informes oficiales de Google Play', type: 'improvement' },
+    ],
+  },
+  {
     version: '11.20',
     date: 'Diciembre 2026',
     changes: [

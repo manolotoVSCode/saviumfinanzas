@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { eachDayOfInterval, format, formatDistanceToNow, parseISO, subDays } from 'date-fns';
 import { es } from 'date-fns/locale';
+import { descargasAndroid } from '@/lib/share/descargasAndroid';
 import { Users, UsersRound, Receipt, Activity, Image as ImageIcon, ShieldAlert, AlertTriangle, Smartphone, MessageSquare, Check, Trash2, RotateCcw, Moon, Download, UserPlus } from 'lucide-react';
 import { AreaChart, Area, BarChart, Bar, XAxis, YAxis, CartesianGrid } from 'recharts';
 import Layout from '@/components/Layout';
@@ -337,6 +338,10 @@ const SaviumShare = () => {
     }
     return rellenarDias([...porDia.values()], dias, { tienda: 0, play: 0, aperturas: 0 });
   }, [data, dias]);
+  const android = useMemo(
+    () => descargasAndroid(data?.play, data?.plataformas?.instalaciones.android),
+    [data],
+  );
   const playDia = useMemo(
     () => (data?.play ? rellenarDias(data.play.por_dia ?? [], dias, { instalaciones: 0, desinstalaciones: 0, activas: 0, cierres: 0, anr: 0 }) : []),
     [data, dias],
@@ -487,8 +492,10 @@ const SaviumShare = () => {
                   <Kpi
                     icon={Download}
                     titulo="Descargas"
-                    valor={numero((data.descargas?.tienda.total ?? 0) + data.play.total)}
-                    detalle={`App Store ${numero(data.descargas?.tienda.total ?? 0)} · Google Play ${numero(data.play.total)}`}
+                    valor={numero((data.descargas?.tienda.total ?? 0) + android.total)}
+                    detalle={android.fuente === 'play'
+                      ? `App Store ${numero(data.descargas?.tienda.total ?? 0)} · Google Play ${numero(android.total)}`
+                      : `App Store ${numero(data.descargas?.tienda.total ?? 0)} · Android ${numero(android.total)} (primeras aperturas)`}
                   />
                 ) : (
                   <Kpi
@@ -578,14 +585,14 @@ const SaviumShare = () => {
                       },
                       ...(data.play
                         ? [{
-                            titulo: 'Google Play',
+                            titulo: android.fuente === 'play' ? 'Google Play' : 'Android',
                             nota: data.play.ultimo_dia
                               ? `Oficial, hasta el ${format(parseISO(data.play.ultimo_dia), 'd MMM', { locale: es })} · ${numero(data.play.desinstalaciones)} desinstalaciones`
-                              : 'Falta configurar el acceso a los informes de Play Console',
+                              : 'Primeras aperturas en tiempo real · faltan los informes oficiales de Play Console',
                             cifras: [
-                              ['Último día', data.play.ultimo],
-                              ['7 días', data.play.semana],
-                              ['Total', data.play.total],
+                              [android.fuente === 'play' ? 'Último día' : 'Hoy', android.primera],
+                              ['7 días', android.semana],
+                              ['Total', android.total],
                             ],
                           }]
                         : []),
@@ -625,7 +632,7 @@ const SaviumShare = () => {
                       <ChartTooltip isAnimationActive={false} content={<ChartTooltipContent labelFormatter={(_, p) => etiquetaDia(p?.[0]?.payload?.dia ?? '')} />} />
                       <ChartLegend content={<ChartLegendContent />} />
                       <Bar dataKey="tienda" fill="hsl(var(--grafica))" radius={[3, 3, 0, 0]} />
-                      {data.play && <Bar dataKey="play" fill="hsl(var(--success))" radius={[3, 3, 0, 0]} />}
+                      {android.fuente === 'play' && <Bar dataKey="play" fill="hsl(var(--success))" radius={[3, 3, 0, 0]} />}
                       <Bar dataKey="aperturas" fill="hsl(var(--muted-foreground))" radius={[3, 3, 0, 0]} />
                     </BarChart>
                   </ChartContainer>
@@ -642,7 +649,8 @@ const SaviumShare = () => {
                 <CardContent className="space-y-6">
                   {!data.play.ultimo_dia ? (
                     <p className="text-sm text-muted-foreground">
-                      Todavía no hay informes. Llegan con dos o tres días de retraso una vez configurado el acceso al bucket de Play Console.
+                      Todavía no hay informes de Play Console (llegan con dos o tres días de retraso una vez configurado el acceso al bucket).
+                      Mientras tanto, las descargas de Android salen de las primeras aperturas de la app.
                     </p>
                   ) : (
                     <>
